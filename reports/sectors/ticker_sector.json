@@ -11,6 +11,10 @@
   "industry": "Semiconductors | Semiconductors",
   "sector": "Information Technology"
  },
+ "ALSN.US": {
+  "industry": "Construction Machinery & Heavy Transportation Equipment | Auto Parts",
+  "sector": "Industrials"
+ },
  "ANET.US": {
   "industry": "Communications Equipment | Computer Hardware",
   "sector": "Information Technology"
@@ -31,6 +35,14 @@
   "industry": "Property & Casualty Insurance | Insurance - Specialty",
   "sector": "Financials"
  },
+ "BA.US": {
+  "industry": "Aerospace & Defense | Aerospace & Defense",
+  "sector": "Industrials"
+ },
+ "BORR.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas Drilling",
+  "sector": "Energy"
+ },
  "CEG.US": {
   "industry": "Electric Utilities | Utilities - Independent Power Producers",
   "sector": "Utilities"
@@ -38,6 +50,10 @@
  "CF.US": {
   "industry": "Fertilizers & Agricultural Chemicals | Agricultural Inputs",
   "sector": "Materials"
+ },
+ "CHG.US": {
+  "industry": "Multi-Utilities | Other",
+  "sector": "Utilities"
  },
  "CMTL.US": {
   "industry": "Communications Equipment | Communication Equipment",
@@ -55,6 +71,10 @@
   "industry": "Internet Services & Infrastructure | Software - Infrastructure",
   "sector": "Information Technology"
  },
+ "DEC.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas Integrated",
+  "sector": "Energy"
+ },
  "DELL.US": {
   "industry": "Technology Hardware, Storage & Peripherals | Computer Hardware",
   "sector": "Information Technology"
@@ -70,6 +90,10 @@
  "EQIX.US": {
   "industry": "Data Center REITs | REIT - Specialty",
   "sector": "Real Estate"
+ },
+ "EQNR.US": {
+  "industry": "Integrated Oil & Gas | Oil & Gas Integrated",
+  "sector": "Energy"
  },
  "ESLT.US": {
   "industry": "Aerospace & Defense | Aerospace & Defense",
@@ -87,9 +111,17 @@
   "industry": "Semiconductors | Solar",
   "sector": "Information Technology"
  },
+ "FTI.US": {
+  "industry": "Oil & Gas Equipment & Services | Oil & Gas Equipment & Services",
+  "sector": "Energy"
+ },
  "GOOGL.US": {
   "industry": "Interactive Media & Services | Internet Content & Information",
   "sector": "Communication Services"
+ },
+ "HTG.US": {
+  "industry": "Retail REITs | Other",
+  "sector": "Real Estate"
  },
  "INTC.US": {
   "industry": "Semiconductors | Semiconductors",
@@ -202,6 +234,10 @@
  "TXN.US": {
   "industry": "Semiconductors | Semiconductors",
   "sector": "Information Technology"
+ },
+ "VAL.US": {
+  "industry": "Oil & Gas Drilling | Oil & Gas Drilling",
+  "sector": "Energy"
  },
  "VSAT.US": {
   "industry": "Communications Equipment | Communication Equipment",
