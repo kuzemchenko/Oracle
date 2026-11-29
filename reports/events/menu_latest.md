@@ -1,4 +1,4 @@
-# Меню событий — 2026-11-28T21:00:21+00:00
+# Меню событий — 2026-11-29T21:00:16+00:00
 
 Что это: сырьё для режима «Круги на воде» — о чём больше всего пишет мировая пресса, что резко выросло за сутки, к чему вырос интерес людей. Выбор 3–5 событий и «почему горячее» — в разговоре.
 
@@ -17,6 +17,7 @@
 - Itau Unibanco Banco (ITUB.US) — РЕЗКОЕ, вверх: за день +11.3% — это 4.2 обычного дневного колебания; за 5 торговых дней +14.5% — это 2.3 обычного недельного колебания
   - причина в базе новостей не найдена
 - Stem (STEM.US) — РЕЗКОЕ, вверх: за день +23.4% — это 3.4 обычного дневного колебания; за 5 торговых дней −2.5% — это 0.2 обычного недельного колебания
+  - «University of Arizona prof uses sports to teach kids STEM» — https://tucson.com/news/local/business/article_7437f3cb-e2cf-4b2b-9ff3-a9ab41dfd356.html
   - «Schenectady students thrive in Rise High STEM program» — https://www.dailygazette.com/spotlightnews/cjfund/schenectady-stem-rise-high/article_4eba9cdd-189a-4f3f-b923-7fa5e101d16e.html
 - Blink Charging (BLNK.US) — РЕЗКОЕ, вниз: за день −18.7% — это 3.4 обычного дневного колебания; за 5 торговых дней −24.1% — это 2.1 обычного недельного колебания
   - причина в базе новостей не найдена
@@ -29,66 +30,68 @@
 - фонд iShares Latin America 40 ETF (ILF.US) — РЕЗКОЕ, вверх: за день +5.4% — это 3.1 обычного дневного колебания; за 5 торговых дней +6.7% — это 1.8 обычного недельного колебания
   - причина в базе новостей не найдена
 
-## GDELT: резко выросло за 24 ч (файлов 191, нет 1)
-- страна: Albania: 2215 статей (было 420, ×5.08); протесты, призывы; https://www.countypress.co.uk/news/national/26771630.police-protesters-clash-thousands-call-resignation-prime-minister/
-- страна: Argentina: 2032 статей (было 926, ×2.17); заявления, призывы; https://www.andoveradvertiser.co.uk/news/national/26771422.international-court-rejects-argentinas-bid-block-falklands-oil-drilling/
-- TRIBUNAL: 936 статей (было 255, ×3.48); призывы, заявления; https://www.andoveradvertiser.co.uk/news/national/26771422.international-court-rejects-argentinas-bid-block-falklands-oil-drilling/
-- DOCTORS WITHOUT BORDERS: 233 статей (было 10, ×8.43); неодобрение, боевые действия; https://www.cjme.com/2026/11/28/doctors-without-borders-condemns-israeli-strike-killing-two-gaza-staff/
-- TAIPEI: 524 статей (было 247, ×2.04); заявления, переговоры; https://focustaiwan.tw:443/society/202611280006
-- TIRANA: 196 статей (было 14, ×6.35); боевые действия, переговоры; http://www.gazettextra.com/news/nation_world/clashes-erupt-in-tirana-as-protesters-call-for-prime-minister-edi-rama-to-resign/article_53cadfd1-8a97-5121-b6e1-90e5d9d1afeb.html
-- HIKER: 245 статей (было 60, ×3.31); намерения сотрудничать, переговоры; https://www.winknews.com/news/international/princess-kate-takes-to-the-mountains-to-face-mortality-in-film-about-cancer-recovery/article_e98a00c0-1226-5b3f-b8b2-d7dd0ceedb0c.html
-- MIZORAM: 170 статей (было 20, ×4.75); переговоры, намерения сотрудничать; https://www.thehindu.com/newsletter/the-morning-brew/here-are-the-latest-news-and-big-news-to-follow/article71755570.ece
-- страна: Grenada: 257 статей (было 80, ×2.77); боевые действия, переговоры; https://grenadachronicle.com/dozens-reported-killed-in-series-of-myanmar-air-attacks/
-- DOMINICAN: 174 статей (было 25, ×4.31); заявления, переговоры; https://www.riotimesonline.com/dominican-republic-russia-war-casualty-count/
-- BUENOS AIRES: 202 статей (было 56, ×2.92); призывы, требования; https://www.andoveradvertiser.co.uk/news/national/26771422.international-court-rejects-argentinas-bid-block-falklands-oil-drilling/
-- INDIANA: 268 статей (было 109, ×2.23); заявления, уступки; https://www.pottsmerc.com/2026/11/27/facebook-marketplace-chicago-home-cooks/
-- MONASTERY: 185 статей (было 46, ×3.11); переговоры, боевые действия; https://grenadachronicle.com/dozens-reported-killed-in-series-of-myanmar-air-attacks/
-- страна: Croatia: 203 статей (было 60, ×2.79); переговоры, расследования; https://www.taipeitimes.com/News/world/archives/2026/11/29/2003868594
-- COSTA RICAN: 228 статей (было 87, ×2.32); призывы, переговоры; https://mymotherlode.com/news/national/11344290/un-rapporteur-albanese-in-limbo-at-airport-after-being-denied-entry-to-costa-rica.html
+## GDELT: резко выросло за 24 ч (файлов 188, нет 4)
+- страна: Iraq: 2308 статей (было 1112, ×2.06); переговоры, заявления; http://www.torontotelegraph.com/news/279467706/de-villepin-who-opposed-bush-over-iraq-seeks-to-stop-le-pen
+- страна: West Bank: 1179 статей (было 529, ×2.18); боевые действия, переговоры; http://www.goskagit.com/news/nation/doctors-without-borders-condemns-israeli-strike-that-killed-2-gaza-staff-and-other-mideast-news/article_bec4fbc8-b5a6-5dfc-9331-9234ccbaa7ed.html
+- RABBI: 341 статей (было 40, ×6.02); переговоры, заявления; https://www.israelnationalnews.com/news/437391
+- SCOTTISH: 769 статей (было 354, ×2.11); переговоры, неодобрение; https://www.readingchronicle.co.uk/news/national/26772695.new-power-station-will-increase-dependence-volatile-gas/
+- JUDAISM: 277 статей (было 29, ×6.06); переговоры, дипломатическое сотрудничество; https://www.wdsu.com/article/netanyahu-power-sharing-deal-eisenkot-israel/74554629
+- страна: Angola: 248 статей (было 16, ×7.44); переговоры, намерения сотрудничать; https://www.standard.net.au/story/9400189/iran-war-to-keep-opec-oil-output-unchanged/
+- ULTRA ORTHODOX: 315 статей (было 54, ×4.53); дипломатическое сотрудничество, переговоры; https://www.rte.ie/news/2026/1129/1601030-israel-coalition-talks/
+- SIKH: 479 статей (было 179, ×2.51); переговоры, заявления; https://economictimes.indiatimes.com/news/international/world-news/historic-gurdwara-sri-khara-sahib-restored-reopens-to-sikh-pilgrims-in-pakistans-punjab/articleshow/136264349.cms
+- FIGHTER: 511 статей (было 219, ×2.22); переговоры, боевые действия; https://www.freemalaysiatoday.com/category/world/2026/11/29/death-toll-from-myanmar-weekend-airstrikes-rises-to-50
+- TEL AVIV: 293 статей (было 82, ×3.07); переговоры, принуждение; https://www.rte.ie/news/2026/1129/1601030-israel-coalition-talks/
+- SWISS: 345 статей (было 134, ×2.37); заявления, переговоры; https://www.aol.com/articles/swiss-vote-ban-noisy-fireworks-154841000.html
+- FILIPINO: 369 статей (было 156, ×2.21); переговоры, помощь; https://www.philstar.com/nation/2026/11/30/2573542/pinoy-dies-uae-bus-truck-collision
+- TRADE UNION: 253 статей (было 68, ×3.1); помощь, заявления; https://www.koco.com/article/frances-election-bar-big-spender-presidency/74556567
+- JHARKHAND: 355 статей (было 154, ×2.16); заявления, переговоры; https://theindianawaaz.com/prez-murmu-pm-modi-express-grief-over-13-deaths-in-jharkhand-road-accident/
+- HINDUSTAN: 173 статей (было 23, ×4.49); переговоры, боевые действия; https://www.hindustantimes.com/trending/nithin-kamath-calls-zerodha-employee-vishnu-s-the-backbone-of-its-tech-team-says-he-is-single-and-ready-to-mingle-101795934017847.html
 
 ## GDELT: больше всего пишут
-- страна: United States: 65419 статей; переговоры, заявления
-- страна: India: 29201 статей; переговоры, заявления
-- страна: United Kingdom: 19601 статей; переговоры, заявления
-- страна: Nigeria: 14026 статей; заявления, переговоры
-- страна: Canada: 13734 статей; переговоры, заявления
-- страна: China: 10132 статей; переговоры, заявления
-- страна: Israel: 9933 статей; заявления, переговоры
-- страна: Australia: 8796 статей; переговоры, заявления
-- страна: Russia: 7450 статей; переговоры, заявления
-- страна: Pakistan: 7092 статей; переговоры, заявления
-- страна: Ukraine: 6085 статей; переговоры, боевые действия
-- страна: Iran: 5359 статей; заявления, боевые действия
-- страна: France: 3892 статей; переговоры, заявления
-- страна: Ireland: 3497 статей; переговоры, заявления
-- страна: Mexico: 3469 статей; переговоры, заявления
+- страна: United States: 48723 статей; переговоры, заявления
+- страна: India: 21587 статей; переговоры, заявления
+- страна: United Kingdom: 17277 статей; переговоры, заявления
+- страна: Israel: 15074 статей; переговоры, дипломатическое сотрудничество
+- страна: Nigeria: 13238 статей; заявления, переговоры
+- страна: Pakistan: 9491 статей; переговоры, дипломатическое сотрудничество
+- страна: China: 8794 статей; переговоры, заявления
+- страна: Iran: 6997 статей; переговоры, заявления
+- страна: Australia: 6992 статей; переговоры, заявления
+- страна: Russia: 6449 статей; переговоры, боевые действия
+- страна: Canada: 5818 статей; переговоры, заявления
+- страна: Ukraine: 4887 статей; боевые действия, переговоры
+- страна: Saudi Arabia: 4454 статей; дипломатическое сотрудничество, переговоры
+- страна: Philippines: 4023 статей; переговоры, заявления
+- страна: France: 3846 статей; переговоры, заявления
 
 ## Википедия: интерес вырос
-- Joe Milton: 385182 просмотров (позавчера 75672, ×5.04)
-- Marc Márquez: 86276 просмотров (позавчера 0, ×87.28)
-- Skeleton: 79571 просмотров (позавчера 0, ×80.57)
-- P. J. Gallagher (comedian): 62769 просмотров (позавчера 0, ×63.77)
-- .xxx: 249819 просмотров (позавчера 89101, ×2.78)
-- Alice Walker: 84827 просмотров (позавчера 8553, ×8.98)
-- Mason Rudolph (American football): 117924 просмотров (позавчера 29831, ×3.86)
-- Google: 71241 просмотров (позавчера 15852, ×4.29)
-- Drishyam: The Conclusion: 71627 просмотров (позавчера 16184, ×4.23)
-- Josh Allen: 61088 просмотров (позавчера 11762, ×4.87)
-- Aadarsha Kutumbam House No: 47 - AK47: 50305 просмотров (позавчера 9165, ×5.05)
+- Bronson Reed: 705423 просмотров (позавчера 0, ×706.42)
+- Archaic smile: 262694 просмотров (позавчера 0, ×263.69)
+- The Feeling of Power: 104480 просмотров (позавчера 0, ×105.48)
+- Delta Goodrem: 89864 просмотров (позавчера 0, ×90.86)
+- Jess Wilson: 140649 просмотров (позавчера 16794, ×7.96)
+- Teddy Swims: 65068 просмотров (позавчера 0, ×66.07)
+- Medical complications: 55985 просмотров (позавчера 0, ×56.98)
+- 2026 Victorian state election: 106115 просмотров (позавчера 12040, ×8.21)
+- Michigan–Ohio State football rivalry: 54041 просмотров (позавчера 0, ×55.04)
+- Survivor Series: WarGames (2026): 142922 просмотров (позавчера 33297, ×4.2)
+- Steve Harwell: 50040 просмотров (позавчера 0, ×51.04)
+- XHamster: 85122 просмотров (позавчера 10409, ×7.55)
+- P. J. Gallagher (comedian): 156034 просмотров (позавчера 62769, ×2.46)
 
 ## NewsAPI.ai: крупнейшие события
-- Qatar Grand Prix: Kimi Antonelli tops first practice ahead of Mercedes team-mate George Russell: 674 статей
-- Francesca Albanese: Costa Rica denies access to UN Special Rapporteur: 633 статей
-- Australian WWE star Bronson Reed dies aged 38: 627 статей
-- Tom Brady weighs in on Aaron Rodgers saga: 'Nobody wins when the family feuds': 619 статей
-- Hackers reportedly breach US Air Force's flagship cloud computing platform: 589 статей
-- Argentina's bid to stop UK oil activity near Falklands rejected by international court: 487 статей
-- 50% more seats, bigger state assemblies: Five changes in the new delimitation bills: 485 статей
-- Two staff killed in Israeli strike on Gaza medical clinic, MSF says: 475 статей
-- 'Victory to Lord Murugan': PM Modi after SC orders lamp lighting at Deepathoon again: 443 статей
-- Man Utd trigger Fernandes' one-year contract extension: 374 статей
-- Putin Unveils New Nuclear Submarine: 372 статей
-- School explosion in eastern Afghanistan kills 10 and wounds 110: 347 статей
-- Pakistan to host two-day meeting of trilateral Makkah Defence Alliance: 329 статей
-- Puma Shen, Critic of China, Could be the Next Mayor of Taipei: 307 статей
-- Musetti marks Davis Cup return with win as holders Italy lead South Korea: 301 статей
+- No Sign of Unity Deal in Israel as Netanyahu-Eisenkot Talks End: 1195 статей
+- Map: 5.0-Magnitude Earthquake Strikes Offshore Near Los Angeles: 900 статей
+- Mike Love's 6 Essential Beach Boys Songs: 838 статей
+- Delimitation bill LIVE: DMK, BRS back Centre's proposal; INDIA bloc to oppose: 757 статей
+- Kattabomman, Ettappan and delimitation: In Stalin's Rahul reply, a leaf from 18th century Tamil hist: 688 статей
+- Argentina's bid to stop UK oil activity near Falklands rejected by international court: 652 статей
+- Australian WWE star Bronson Reed dies aged 38: 588 статей
+- Palmeiras' triumph leaves South America wondering how to stop Brazil: 577 статей
+- Elon Musk 'fuming' when he learned Iran used Starlink to attack US military bases: 510 статей
+- School explosion in eastern Afghanistan kills 10 and wounds 110: 425 статей
+- Who Is Alberto Núñez Feijóo, Spain's Conservative Opposition Leader?: 402 статей
+- Deportivo La Coruna 1-5 Barcelona: Raphinha scores hat-trick as Barca go five points clear: 292 статей
+- Alabama's CFP hopes in peril after shocking Iron Bowl loss to Auburn: 262 статей
+- Seven serving, former federal lawmakers who died in 2026: 231 статей
+- Protests in Tirana escalate: 225 статей

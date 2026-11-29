@@ -83,6 +83,10 @@
   "industry": "Oil & Gas Storage & Transportation | Oil & Gas Midstream",
   "sector": "Energy"
  },
+ "ECO.US": {
+  "industry": "Marine Transportation | Marine Shipping",
+  "sector": "Industrials"
+ },
  "EMR.US": {
   "industry": "Electrical Components & Equipment | Specialty Industrial Machinery",
   "sector": "Industrials"
