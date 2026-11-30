@@ -3,6 +3,10 @@
   "industry": "Aluminum | Aluminum",
   "sector": "Materials"
  },
+ "AAL.US": {
+  "industry": "Passenger Airlines | Airlines",
+  "sector": "Industrials"
+ },
  "ACGL.US": {
   "industry": "Property & Casualty Insurance | Insurance - Diversified",
   "sector": "Financials"
@@ -103,6 +107,10 @@
   "industry": "Aerospace & Defense | Aerospace & Defense",
   "sector": "Industrials"
  },
+ "FANG.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas E&P",
+  "sector": "Energy"
+ },
  "FIVE.US": {
   "industry": "Other Specialty Retail | Specialty Retail",
   "sector": "Consumer Discretionary"
@@ -123,6 +131,10 @@
   "industry": "Interactive Media & Services | Internet Content & Information",
   "sector": "Communication Services"
  },
+ "HAL.US": {
+  "industry": "Oil & Gas Equipment & Services | Oil & Gas Equipment & Services",
+  "sector": "Energy"
+ },
  "HTG.US": {
   "industry": "Retail REITs | Other",
   "sector": "Real Estate"
@@ -134,6 +146,10 @@
  "IRDM.US": {
   "industry": "Alternative Carriers | Telecom Services",
   "sector": "Communication Services"
+ },
+ "ITUB.US": {
+  "industry": "Diversified Banks | Banks - Regional",
+  "sector": "Financials"
  },
  "LCID.US": {
   "industry": "Automobile Manufacturers | Auto Manufacturers",
@@ -171,6 +187,10 @@
   "industry": "Interactive Media & Services | Internet Content & Information",
   "sector": "Communication Services"
  },
+ "MRO.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas E&P",
+  "sector": "Energy"
+ },
  "MRVL.US": {
   "industry": "Semiconductors | Semiconductors",
   "sector": "Information Technology"
@@ -185,6 +205,10 @@
  },
  "OXY.US": {
   "industry": "Integrated Oil & Gas | Oil & Gas E&P",
+  "sector": "Energy"
+ },
+ "PXD.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas E&P",
   "sector": "Energy"
  },
  "RKLB.US": {
