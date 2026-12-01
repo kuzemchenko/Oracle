@@ -75,6 +75,10 @@
   "industry": "Internet Services & Infrastructure | Software - Infrastructure",
   "sector": "Information Technology"
  },
+ "CTRA.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas E&P",
+  "sector": "Energy"
+ },
  "DEC.US": {
   "industry": "Oil & Gas Exploration & Production | Oil & Gas Integrated",
   "sector": "Energy"
@@ -85,6 +89,10 @@
  },
  "DHT.US": {
   "industry": "Oil & Gas Storage & Transportation | Oil & Gas Midstream",
+  "sector": "Energy"
+ },
+ "DVN.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas E&P",
   "sector": "Energy"
  },
  "ECO.US": {
@@ -202,6 +210,10 @@
  "NOW.US": {
   "industry": "Systems Software | Software - Application",
   "sector": "Information Technology"
+ },
+ "OVV.US": {
+  "industry": "Oil & Gas Exploration & Production | Oil & Gas E&P",
+  "sector": "Energy"
  },
  "OXY.US": {
   "industry": "Integrated Oil & Gas | Oil & Gas E&P",
