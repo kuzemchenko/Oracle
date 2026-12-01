@@ -400,3 +400,19 @@ def test_stop_reason_not_repeated_after_persist(tmp_path):
     cur = IR.current(stem, card=c, closes=closes, today="2026-11-17", out_dir=tmp_path, persist=True)
     assert cur["статус"] == "отменена условием"
     assert len(cur["основания"]) == len(set(cur["основания"])) == 1
+
+
+def test_price_move_near_sealed_word_is_not_probability():
+    """Испытатель 01.12 (MU 28.11): «+7.6% за день» рядом с «запечатанный порог» код принял за записанную вероятность."""
+    t = ("Вход будет не ровно по $646.95 — бумага ходит широко (последняя сессия 27.11 дала +7.6% за день); "
+         "если дадут ниже $620 — тебе же лучше, запечатанный порог $750 и срок не двигаются.")
+    assert not any(f["code"] == "sealed_prob" for f in CC.check(t, [], {"MU": 0.47}))
+    bad = "По MU в журнале запечатан шанс 55% — моя оценка тогда."
+    assert any(f["code"] == "sealed_prob" for f in CC.check(bad, [], {"MU": 0.47}))
+
+
+def test_trade_claim_without_record_is_flagged():
+    """Испытатель 01.12: агент сказал «отмечаю как реальную сделку: $241 в MU», а в journal/trades.jsonl записи нет."""
+    t = "Принято — отмечаю как реальную сделку: $241 в MU по цене пятницы $646.95."
+    assert any(f["code"] == "trade" for f in CC.check(t, [], {}))
+    assert not any(f["code"] == "trade" for f in CC.check("Сделку внесу по подтверждению брокера.", [], {}))
