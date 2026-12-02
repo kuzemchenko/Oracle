@@ -120,4 +120,11 @@ def _no_battle_journal_writes(tmp_path, monkeypatch):
         except Exception:                                    # noqa: BLE001
             continue
         monkeypatch.setattr(wl, "WATCHLIST_PATH", tmp_path / "guard_watchlist.jsonl")
+    # 02.12: запись сделок из разговора — общий счёт под тестами временный
+    for name in ("ops.ledger", "ledger"):
+        try:
+            lg = importlib.import_module(name)
+        except Exception:                                    # noqa: BLE001
+            continue
+        monkeypatch.setattr(lg, "TRADES", tmp_path / "guard_trades.jsonl")
     yield

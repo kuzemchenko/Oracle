@@ -64,7 +64,7 @@ def _sym(t):
 
 # ── запись ──
 def add_trade(ticker, side, qty, price, *, currency="USD", fee=None, fee_currency=None, date=None,
-              source="", owner_words="", idea_ref=None, path=TRADES):
+              source="", owner_words="", idea_ref=None, path=None, confirmed=True, amount=None):
     """Реальная сделка владельца. Без источника (слова владельца / подтверждение брокера) не пишется."""
     side = str(side).lower()
     if side not in ("buy", "sell"):
@@ -74,10 +74,12 @@ def add_trade(ticker, side, qty, price, *, currency="USD", fee=None, fee_currenc
     q, px = float(qty), float(price)
     if q <= 0 or px <= 0:
         raise ValueError("количество и цена — положительные числа")
-    return _append(path, {"ts": _now(), "вид": "сделка", "тикер": _sym(ticker), "сторона": side, "кол_во": q,
+    return _append(path or TRADES, {"ts": _now(), "вид": "сделка", "тикер": _sym(ticker), "сторона": side, "кол_во": q,
                           "цена": px, "валюта": currency, "комиссия": fee, "валюта_комиссии": fee_currency,
                           "дата": str(date)[:10] if date else None, "источник": source,
-                          "слова_владельца": owner_words, "идея": idea_ref})
+                          "слова_владельца": owner_words, "идея": idea_ref,
+                          # Q-сделка-из-чата 02.12: черновик из разговора — цена/кол-во оценены по закрытию дня
+                          "подтверждено": bool(confirmed), "сумма": float(amount) if amount else None})
 
 
 def add_proposal(ticker, direction, date, *, price=None, thesis="", source="", horizon=None, path=MANUAL):
@@ -242,6 +244,8 @@ def positions(trades):
             p["комиссии"] += t["комиссия"]
         p["валюта_комиссии"] = t.get("валюта_комиссии")
         p["валюта"] = t.get("валюта")
+        if t.get("подтверждено") is False:
+            p["не_подтверждено"] = True
     return pos
 
 
@@ -321,7 +325,9 @@ def render(rep):
             m = f" {p['валюта']}" if p.get("валюта") else ""
             L.append(f"Ваша позиция {p['тикер']}: {p['кол_во']:g} шт., вложено {p['вложено']:.2f}{m}, сейчас стоит "
                      f"{p['стоимость']:.2f}{m} — изменение {p['результат_до_комиссий']:+.2f}{fee}; "
-                     f"эталон с той же даты {_pct(p.get('эталон_с_даты'))}")
+                     f"эталон с той же даты {_pct(p.get('эталон_с_даты'))}"
+                     + (" (цена и количество — оценка по закрытию дня, брокером не подтверждены)"
+                        if p.get("не_подтверждено") else ""))
     gap = s.get("средняя_сверх_эталона")
     cmp_ = ("" if gap is None or s.get("средняя_эталона") is None else
             f"; эталон за те же даты в среднем {_pct(s['средняя_эталона'])} — мы "

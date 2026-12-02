@@ -1084,6 +1084,67 @@ class Tools:
         W.cancel_entry(alarm_id, reason=f"владелец: {str(owner_words)[:200]}", path=self.watchlist_path)
         return f"будильник {alarm_id} снят"
 
+    def _close_on(self, sym, day):
+        """Закрытие на дату (или ближайшее до неё): снимок сервера → EODHD. → (дата, цена) | (None, None)."""
+        try:
+            try:
+                from ops import price_snapshot as PS
+            except ImportError:
+                import price_snapshot as PS
+            snap = PS.lookup(sym, on_date=day)
+            if snap.get("on_or_before"):
+                return snap["on_or_before"]["date"], float(snap["on_or_before"]["close"])
+        except Exception:                                        # noqa: BLE001
+            pass
+        frm = (datetime.date.fromisoformat(day) - datetime.timedelta(days=7)).isoformat()
+        out = self.eodhd(f"eod/{sym}", {"from": frm, "to": day})
+        try:
+            data = json.loads(out[out.index("["):]) if "[" in str(out) else []
+            last = [x for x in data if isinstance(x, dict) and x.get("close") is not None][-1]
+            return str(last["date"])[:10], float(last["close"])
+        except (ValueError, IndexError, KeyError, TypeError):
+            return None, None
+
+    def record_trade(self, ticker, side, owner_words, amount=None, qty=None, price=None, date=None,
+                     currency="USD", confirmed_by=""):
+        """Q-сделка-из-чата (испытатель 01.12): «Беру на 241 доллар» → запись в общий счёт (journal/trades.jsonl).
+        Подтверждено — только с количеством и ценой из брокера (скриншот / слова владельца о подтверждении);
+        иначе черновик: количество = сумма / закрытие дня, пометка «не подтверждено»."""
+        try:
+            from ops import ledger as LG
+        except ImportError:
+            import ledger as LG
+        words = str(owner_words or "").strip()
+        if len(words) < 3:
+            return "не записал: нужны слова владельца о сделке (owner_words) — без них сделку не пишу (П8)"
+        sym = LG._sym(ticker)
+        day = str(date or datetime.date.today().isoformat())[:10]
+        try:
+            datetime.date.fromisoformat(day)
+        except ValueError:
+            return "не записал: дата — ГГГГ-ММ-ДД"
+        confirmed = bool(qty and price and str(confirmed_by or "").strip())
+        src = (f"подтверждение: {confirmed_by}" if confirmed else
+               "разговор в Telegram (агент); цена и количество — оценка, брокером не подтверждены")
+        if not (qty and price):
+            if not amount:
+                return "не записал: нужна сумма (amount) или количество и цена (qty, price)"
+            d, px = self._close_on(sym, day)
+            if not px:
+                return f"не записал: нет закрытия {sym} на {day} — оценить количество нечем; попроси у владельца цену"
+            qty, price, src = round(float(amount) / px, 6), px, src + f"; цена — закрытие {d}"
+        try:
+            rec = LG.add_trade(sym, side, qty, price, currency=currency, date=day, source=src, owner_words=words[:300],
+                               idea_ref=self.search_id, path=getattr(self, "trades_path", None) or LG.TRADES,
+                               confirmed=confirmed, amount=amount)
+        except ValueError as e:
+            return f"не записал: {e}"
+        what = "покупку" if rec["сторона"] == "buy" else "продажу"
+        line = (f"Записал в общий счёт {what}: {sym} {rec['кол_во']:g} шт. по ${rec['цена']:.2f} на {day}"
+                + ("" if confirmed else " — оценка по закрытию дня; пришли подтверждение брокера, и я заменю её точной"))
+        self.sealed.append(line + ".")                            # строку пишет КОД
+        return "записано: " + line
+
     def record_bet(self, ticker, direction, threshold, resolve_by, probability=None, probability_basis="", thesis=""):
         """Q-чат-в-счёт: итоговый кандидат разговора → §9-прогноз в журнал ДО сделки (проверки — кодом)."""
         CS = self._cs()
@@ -1334,6 +1395,13 @@ TOOL_SPECS = [
         {"ticker": S, "level": N, "direction": S, "until": S, "condition": S, "note": S},
         ("ticker", "level", "direction")),
     _fn("price_alarm_list", "Активные ценовые будильники.", {}),
+    _fn("record_trade", "Записать РЕАЛЬНУЮ сделку владельца в общий счёт (только когда он сам сказал, что купил/продал). "
+        "owner_words — его слова. С подтверждением брокера (скриншот или его слова о подтверждении Interactive Brokers) — "
+        "qty, price и confirmed_by; без него — amount (сумма в долларах), код оценит количество по закрытию дня и "
+        "пометит «не подтверждено». side 'buy'|'sell', date ГГГГ-ММ-ДД (по умолчанию сегодня). Строку «Записал» "
+        "допишет код. Не путать с record_bet (прогноз в счёт до сделки).",
+        {"ticker": S, "side": S, "owner_words": S, "amount": N, "qty": N, "price": N, "date": S, "currency": S,
+         "confirmed_by": S}, ("ticker", "side", "owner_words")),
     _fn("price_alarm_cancel", "Снять будильник — только по словам владельца (owner_words).",
         {"alarm_id": S, "owner_words": S}, ("alarm_id", "owner_words")),
     _fn("search_cancel", "Отменить поиск — ТОЛЬКО если владелец сам сказал отменить; owner_words — его слова.",
