@@ -48,8 +48,58 @@ def _read(path):
     return out
 
 
+def last_session(now=None):
+    """Последняя торговая сессия США, чьё закрытие уже должно быть известно (будни; закрытие — после 21:30 UTC).
+    Праздники не знаем — их честно покажет сам EODHD (последний бар окажется раньше)."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    d = now.date() if (now.hour, now.minute) >= (21, 30) else now.date() - datetime.timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= datetime.timedelta(days=1)
+    return d
+
+
+def _eodhd_closes(sym, days=120):
+    """Закрытия EODHD напрямую (сервер: EODHD_API_KEY; облако: ключ подставляет сеть). → [(дата, close)] | []."""
+    import os
+    try:
+        import requests
+    except ImportError:
+        return []
+    frm = (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
+    params = {"from": frm, "fmt": "json"}
+    if os.environ.get("EODHD_API_KEY"):
+        params["api_token"] = os.environ["EODHD_API_KEY"]
+    try:
+        r = requests.get(f"https://eodhd.com/api/eod/{sym}", params=params, timeout=30)
+        data = r.json() if r.status_code == 200 else []
+    except Exception:                                            # noqa: BLE001 — без repr: в нём URL с ключом
+        return []
+    return [(str(x["date"])[:10], float(x["close"])) for x in data if isinstance(x, dict) and x.get("close")]
+
+
+def fresh_anchor(sym, snap, *, now=None, fetch=None):
+    """Q-якорь-печати (испытатель 01.12): MU 28.11 записана от закрытия 25.11 ($601.25), хотя было 27.11 ($646.95) —
+    ход и база шума вышли нечестными. Снимок старше последней сессии (или бумаги в нём нет, как у ITH.LSE) → свежие
+    закрытия EODHD. → (снимок-подобный dict, None) или (None, причина)."""
+    from mathlib import base_odds as BO
+    need = last_session(now).isoformat()
+    if not snap.get("ошибка") and str(snap.get("last_date") or "")[:10] >= need:
+        return snap, None
+    rows = (fetch or _eodhd_closes)(sym)
+    if not rows:
+        if snap.get("ошибка"):
+            return None, f"нет истории цен {sym} ни в снимке сервера, ни в EODHD — сверять нечем (§9)"
+        return None, (f"цена {sym} в снимке — от {str(snap.get('last_date'))[:10]}, а последняя сессия {need}; свежее "
+                      "закрытие EODHD не получено — от несвежей цены прогноз не пишу")
+    if not snap.get("ошибка") and rows[-1][0] <= str(snap.get("last_date"))[:10]:
+        return snap, None                                        # EODHD новее не знает (праздник) — снимок актуален
+    sig = BO.daily_sigma([c for _d, c in rows[-61:]]) or snap.get("sigma_daily")
+    return {"symbol": sym, "last_date": rows[-1][0], "last_close": rows[-1][1], "sigma_daily": sig,
+            "source": "EODHD close напрямую (снимок сервера устарел или бумаги в нём нет)"}, None
+
+
 def build_spec(ticker, direction, threshold, resolve_by, *, probability=None, probability_basis="", thesis="",
-               search_id=None, sources=None, today=None, snapshot=None):
+               search_id=None, sources=None, today=None, snapshot=None, now=None, fetch=None):
     """→ (spec, None) или (None, причина отказа словами). Ничего не пишет."""
     import math
     from mathlib import base_odds as BO
@@ -75,6 +125,10 @@ def build_spec(ticker, direction, threshold, resolve_by, *, probability=None, pr
                       f"или длинный до {MAX_WEEKS_LONG} недель")
     hclass = "short" if weeks <= MAX_WEEKS + 0.5 else "long"
     snap = snapshot if snapshot is not None else PS.lookup(sym)
+    if snapshot is None or fetch is not None:
+        snap, why = fresh_anchor(sym, snap, now=now, fetch=fetch)
+        if snap is None:
+            return None, why
     if snap.get("ошибка"):
         return None, f"нет истории цен {sym} в снимке сервера — сверять нечем (§9): {snap['ошибка']}"
     px, last_d, sig = snap.get("last_close"), snap.get("last_date"), snap.get("sigma_daily")
@@ -110,6 +164,7 @@ def build_spec(ticker, direction, threshold, resolve_by, *, probability=None, pr
     spec = {
         "kind": KIND, "track": KIND, "horizon_class": hclass, "asset": sym, "direction": direction, "threshold": round(thr, 4),
         "resolve_by": rb.isoformat() + "T20:00:00+00:00", "price_source": f"EODHD close {sym}",
+        "якорь_источник": snap.get("source"),
         "probability": p, "probability_kind": "subjective" if p is not None else None,
         "вероятность_основание": str(probability_basis or "")[:400] if p is not None else None,
         "вероятность_база": round(base, 4) if base is not None else None,

@@ -105,3 +105,56 @@ def test_rules_v2_long_horizon_class():
     assert why is None and spec["horizon_class"] == "long"
     assert _spec()[0]["horizon_class"] == "short"
     assert "недель" in _spec(resolve_by="2029-01-01", threshold=80)[1]
+
+
+# ── Q-якорь-печати (испытатель 01.12): MU записана от закрытия 25.11, хотя было 27.11 ──
+def _now(day, hour=8):
+    import datetime as _dt
+    return _dt.datetime.fromisoformat(f"{day}T{hour:02d}:00:00+00:00")
+
+
+def _series(last_day, last_close, n=70):
+    import datetime as _dt
+    d0 = _dt.date.fromisoformat(last_day)
+    days = [(d0 - _dt.timedelta(days=i)).isoformat() for i in range(n)][::-1]
+    return [(d, last_close * (1 + 0.01 * ((i % 5) - 2))) for i, d in enumerate(days[:-1])] + [(last_day, last_close)]
+
+
+def test_stale_snapshot_anchor_replaced_by_fresh_eodhd_close():
+    from ops import chat_seal as CS2
+    snap = {"symbol": "MU.US", "last_date": "2026-11-25", "last_close": 601.25, "sigma_daily": 0.03}
+    spec, why = CS2.build_spec("MU", "above", 750, "2026-12-31", today="2026-11-28", snapshot=snap,
+                               now=_now("2026-11-28"), fetch=lambda s: _series("2026-11-27", 646.95))
+    assert why is None and spec["якорь_цена"] == 646.95 and spec["якорь_дата"] == "2026-11-27"
+    assert "напрямую" in spec["якорь_источник"]
+
+
+def test_stale_snapshot_without_fresh_close_is_refused():
+    from ops import chat_seal as CS2
+    snap = {"symbol": "MU.US", "last_date": "2026-11-25", "last_close": 601.25, "sigma_daily": 0.03}
+    spec, why = CS2.build_spec("MU", "above", 750, "2026-12-31", today="2026-11-28", snapshot=snap,
+                               now=_now("2026-11-28"), fetch=lambda s: [])
+    assert spec is None and "несвежей цены" in why
+
+
+def test_holiday_keeps_snapshot_when_eodhd_knows_nothing_newer():
+    from ops import chat_seal as CS2
+    snap = {"symbol": "MU.US", "last_date": "2026-11-25", "last_close": 601.25, "sigma_daily": 0.03}
+    spec, why = CS2.build_spec("MU", "above", 750, "2026-12-31", today="2026-11-27", snapshot=snap,
+                               now=_now("2026-11-27"), fetch=lambda s: _series("2026-11-25", 601.25))
+    assert why is None and spec["якорь_цена"] == 601.25
+
+
+def test_paper_missing_from_snapshot_uses_eodhd():
+    from ops import chat_seal as CS2
+    spec, why = CS2.build_spec("ITH.LSE", "above", 3.2, "2026-12-31", today="2026-11-28",
+                               snapshot={"ошибка": "бумаги нет"}, now=_now("2026-11-28"),
+                               fetch=lambda s: _series("2026-11-27", 2.5))
+    assert why is None and spec["asset"] == "ITH.LSE" and spec["якорь_цена"] == 2.5
+
+
+def test_last_session_skips_weekend_and_waits_for_close():
+    from ops import chat_seal as CS2
+    import datetime as _dt
+    assert CS2.last_session(_now("2026-11-30", 8)) == _dt.date(2026, 11, 27)      # пн утром → пятница
+    assert CS2.last_session(_now("2026-11-30", 22)) == _dt.date(2026, 11, 30)     # пн после закрытия

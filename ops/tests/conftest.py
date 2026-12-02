@@ -127,4 +127,11 @@ def _no_battle_journal_writes(tmp_path, monkeypatch):
         except Exception:                                    # noqa: BLE001
             continue
         monkeypatch.setattr(lg, "TRADES", tmp_path / "guard_trades.jsonl")
+    # 02.12: свежий якорь записи разговора — под тестами без сети
+    for name in ("ops.chat_seal", "chat_seal"):
+        try:
+            cs = importlib.import_module(name)
+        except Exception:                                    # noqa: BLE001
+            continue
+        monkeypatch.setattr(cs, "_eodhd_closes", lambda *a, **k: [])
     yield
