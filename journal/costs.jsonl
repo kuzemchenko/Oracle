@@ -10755,3 +10755,9 @@
 {"ts": "2026-12-01T08:23:59Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-sonnet-4.6", "prompt_tokens": 119147, "completion_tokens": 377, "cost_usd": 0.452454, "ok": true, "run_id": "bot_agent"}
 {"ts": "2026-12-01T08:24:11Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-sonnet-4.6", "prompt_tokens": 128555, "completion_tokens": 506, "cost_usd": 0.06259155, "ok": true, "run_id": "bot_agent"}
 {"ts": "2026-12-01T08:24:18Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-sonnet-4.6", "prompt_tokens": 133243, "completion_tokens": 261, "cost_usd": 0.0600642, "ok": true, "run_id": "bot_agent"}
+{"ts": "2026-12-02T04:00:12Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-fable-5", "prompt_tokens": 28978, "completion_tokens": 178, "cost_usd": 0.37112, "ok": true, "run_id": "bot_agent"}
+{"ts": "2026-12-02T04:00:17Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-sonnet-4.6", "prompt_tokens": 32179, "completion_tokens": 215, "cost_usd": 0.1238955, "ok": true, "run_id": "bot_agent"}
+{"ts": "2026-12-02T04:00:34Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-sonnet-4.6", "prompt_tokens": 37745, "completion_tokens": 254, "cost_usd": 0.1453515, "ok": true, "run_id": "bot_agent"}
+{"ts": "2026-12-02T04:00:36Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-sonnet-4.6", "prompt_tokens": 47495, "completion_tokens": 57, "cost_usd": 0.0679464, "ok": true, "run_id": "bot_agent"}
+{"ts": "2026-12-02T04:00:55Z", "mode": "live", "agent": "bot_agent", "model": "anthropic/claude-sonnet-4.6", "prompt_tokens": 47778, "completion_tokens": 577, "cost_usd": 0.02396595, "ok": true, "run_id": "bot_agent"}
+{"ts": "2026-12-02T05:01:27Z", "mode": "live", "agent": "dig_scout", "model": "anthropic/claude-fable-5", "prompt_tokens": 21762, "completion_tokens": 5031, "cost_usd": 0.46917, "ok": true, "run_id": "dig_20261202T050008Z"}
