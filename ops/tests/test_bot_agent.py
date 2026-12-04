@@ -377,6 +377,25 @@ def test_record_find_idea_writes_request_and_validates(tmp_path, monkeypatch):
     assert "record_find_idea" in A.TOOL_NAMES
 
 
+def test_nothing_refused_while_search_running(tmp_path, monkeypatch):
+    """Машинист 04.12: «нечего» писалось посреди идущего поиска и раздувало замер Б1 («ответ доставлен» 6 → 10)."""
+    from ops import search_queue as SQ
+    monkeypatch.setattr(A, "CHAT_REQUESTS", tmp_path / "req.jsonl")
+    t = A.Tools()
+    t.search_dir = tmp_path / "s"
+    t.pred_path = tmp_path / "pred.jsonl"
+    s = SQ.start("Память для ИИ", "telegram", d=t.search_dir)
+    s["гипотезы"].append({"id": "h1", "тикер": "MU", "вердикт": SQ.OPEN})
+    SQ.save(s, t.search_dir)
+    t.search_id = s["id"]
+    out = t.record_find_idea("Память для ИИ", "нечего", "проверили MU и цепочку, кандидат на листе ожидания, итога нет")
+    assert out.startswith("не записал") and "ещё идёт" in out
+    assert not (tmp_path / "req.jsonl").exists()
+    s["гипотезы"][0]["вердикт"] = SQ.REJECTED                       # всё отклонено — честное «нечего» можно
+    SQ.save(s, t.search_dir)
+    assert "закрыт" in t.record_find_idea("Память для ИИ", "нечего", "проверили MU и цепочку: всё в цене, отказ по существу")
+
+
 def test_bot_run_once_launches_job_days_and_opens_week_odds_push(tmp_path, monkeypatch):
     """07.11: ручной показ прокачки и «Шансов недели» — разовый запуск по ops/run_once/*.req, флаг расписания не включается."""
     import datetime as _dt
