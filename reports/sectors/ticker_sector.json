@@ -15,6 +15,10 @@
   "industry": "Semiconductors | Semiconductors",
   "sector": "Information Technology"
  },
+ "ADM.US": {
+  "industry": "Agricultural Products & Services | Farm Products",
+  "sector": "Consumer Staples"
+ },
  "ALSN.US": {
   "industry": "Construction Machinery & Heavy Transportation Equipment | Auto Parts",
   "sector": "Industrials"
@@ -143,6 +147,10 @@
   "industry": "Oil & Gas Equipment & Services | Oil & Gas Equipment & Services",
   "sector": "Energy"
  },
+ "HSY.US": {
+  "industry": "Agricultural Products & Services | Confectioners",
+  "sector": "Consumer Staples"
+ },
  "HTG.US": {
   "industry": "Retail REITs | Other",
   "sector": "Real Estate"
@@ -158,6 +166,10 @@
  "ITUB.US": {
   "industry": "Diversified Banks | Banks - Regional",
   "sector": "Financials"
+ },
+ "KO.US": {
+  "industry": "Soft Drinks & Non-alcoholic Beverages | Beverages - Non-Alcoholic",
+  "sector": "Consumer Staples"
  },
  "LCID.US": {
   "industry": "Automobile Manufacturers | Auto Manufacturers",
