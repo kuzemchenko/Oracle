@@ -83,6 +83,14 @@
   "industry": "Oil & Gas Exploration & Production | Oil & Gas E&P",
   "sector": "Energy"
  },
+ "CTVA.US": {
+  "industry": "Fertilizers & Agricultural Chemicals | Agricultural Inputs",
+  "sector": "Materials"
+ },
+ "DAC.US": {
+  "industry": "Marine Transportation | Marine Shipping",
+  "sector": "Industrials"
+ },
  "DEC.US": {
   "industry": "Oil & Gas Exploration & Production | Oil & Gas Integrated",
   "sector": "Energy"
@@ -127,6 +135,14 @@
   "industry": "Other Specialty Retail | Specialty Retail",
   "sector": "Consumer Discretionary"
  },
+ "FLNG.US": {
+  "industry": "Marine Transportation | Oil & Gas Midstream",
+  "sector": "Industrials"
+ },
+ "FMC.US": {
+  "industry": "Fertilizers & Agricultural Chemicals | Agricultural Inputs",
+  "sector": "Materials"
+ },
  "FRO.US": {
   "industry": "Oil & Gas Storage & Transportation | Oil & Gas Midstream",
   "sector": "Energy"
@@ -155,6 +171,10 @@
   "industry": "Retail REITs | Other",
   "sector": "Real Estate"
  },
+ "INGR.US": {
+  "industry": "Agricultural Products & Services | Packaged Foods",
+  "sector": "Consumer Staples"
+ },
  "INTC.US": {
   "industry": "Semiconductors | Semiconductors",
   "sector": "Information Technology"
@@ -166,6 +186,10 @@
  "ITUB.US": {
   "industry": "Diversified Banks | Banks - Regional",
   "sector": "Financials"
+ },
+ "KEX.US": {
+  "industry": "Marine Transportation | Marine Shipping",
+  "sector": "Industrials"
  },
  "KO.US": {
   "industry": "Soft Drinks & Non-alcoholic Beverages | Beverages - Non-Alcoholic",
@@ -203,6 +227,10 @@
   "industry": "Marine Transportation | Marine Shipping",
   "sector": "Industrials"
  },
+ "MDLZ.US": {
+  "industry": "Packaged Foods & Meats | Confectioners",
+  "sector": "Consumer Staples"
+ },
  "META.US": {
   "industry": "Interactive Media & Services | Internet Content & Information",
   "sector": "Communication Services"
@@ -218,6 +246,10 @@
  "NBIS.US": {
   "industry": "Systems Software | Internet Content & Information",
   "sector": "Information Technology"
+ },
+ "NFE.US": {
+  "industry": "Oil & Gas Refining & Marketing | Oil & Gas Midstream",
+  "sector": "Energy"
  },
  "NOW.US": {
   "industry": "Systems Software | Software - Application",
