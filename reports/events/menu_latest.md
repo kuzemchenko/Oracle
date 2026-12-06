@@ -1,4 +1,4 @@
-# Меню событий — 2026-12-05T21:00:10+00:00
+# Меню событий — 2026-12-06T21:00:25+00:00
 
 Что это: сырьё для режима «Круги на воде» — о чём больше всего пишет мировая пресса, что резко выросло за сутки, к чему вырос интерес людей. Выбор 3–5 событий и «почему горячее» — в разговоре.
 
@@ -29,65 +29,70 @@
 
 Ход измерен не полностью из-за разрыва в ряду цен (похоже на дробление акций без поправки прежних цен): Stem (STEM.US)
 
-## GDELT: резко выросло за 24 ч (файлов 191, нет 1)
-- страна: Qatar: 3480 статей (было 966, ×3.55); переговоры, дипломатическое сотрудничество; https://www.aol.co.uk/articles/iran-may-reopen-strait-hormuz-113934000.html
-- MILITANT: 1364 статей (было 103, ×11.25); переговоры, нападения; https://www.theleader.com.au/story/9403756/australian-hostages-taken-in-pakistan-mine-attack/
-- DOHA: 1092 статей (было 169, ×5.88); переговоры, заявления; https://www.aol.co.uk/articles/iran-may-reopen-strait-hormuz-113934000.html
-- FOREIGN NATIONAL: 898 статей (было 99, ×7.71); переговоры, нападения; https://www.theleader.com.au/story/9403756/australian-hostages-taken-in-pakistan-mine-attack/
-- SEPARATIST MILITANT: 487 статей (было 0, ×25.35); переговоры, нападения; https://www.brisbanetimes.com.au/politics/federal/two-australians-taken-hostage-as-pakistani-mine-attacked-by-separatists-20261205-p61k2n.html
-- SAN ANTONIO: 968 статей (было 234, ×3.89); переговоры, боевые действия; https://www.union-bulletin.com/news/national/san-antonio-police-say-an-ice-officer-shot-someone/article_328a9799-20da-54e8-8f9d-f76c5b2e2def.html
-- страна: Oman: 1344 статей (было 501, ×2.62); переговоры, намерения сотрудничать; https://www.dailyadvertiser.com.au/story/9403689/drone-boat-rescues-us-pilot-after-jet-crashes-near-iran/
-- FIGHTER JET: 549 статей (было 40, ×9.48); боевые действия, помощь; https://kcby.com/news/nation-world/us-f-16-fighter-jet-goes-down-near-strait-of-hormuz-pilot-rescued-iran-war-conflict-crude-oil-gas-gasoline-fuel-nuclear-weapon-president-donald-trump-pete-hegseth-department-of-war-politics
-- страна: Yemen: 1497 статей (было 706, ×2.09); боевые действия, переговоры; https://www.aljazeera.com/news/2026/12/5/red-sea-port-targeted-by-houthis-as-fighting-continues-with-saudi-coalition
-- GUNMEN: 941 статей (было 337, ×2.69); боевые действия, переговоры; https://www.dailyliberal.com.au/story/9403666/australians-among-hostages-in-attack-on-pakistan-mine/
-- PAKISTANI: 1246 статей (было 596, ×2.06); переговоры, заявления; https://www.brisbanetimes.com.au/politics/federal/two-australians-taken-hostage-as-pakistani-mine-attacked-by-separatists-20261205-p61k2n.html
-- BALOCH: 323 статей (было 34, ×6.35); неодобрение, заявления; https://www.theleader.com.au/story/9403756/australian-hostages-taken-in-pakistan-mine-attack/
-- страна: Seychelles: 227 статей (было 10, ×8.23); переговоры, дипломатическое сотрудничество; https://eturbonews.com/seychelles-tourism-academy-becomes-recognized-institution-shanno/
-- RAJASTHAN: 294 статей (было 67, ×3.61); переговоры, заявления; http://www.bignewsnetwork.com/news/279484963/rajasthan-assembly-to-convene-special-session-from-dec-9-to-discuss-three-parliament-passed-bills
-- ASSAM: 449 статей (было 201, ×2.12); переговоры, заявления; https://www.freepressjournal.in/india/assam-us-team-probes-suspected-wwii-aircraft-crash-site-in-kaziranga-searches-for-missing-american-aircrew
+## GDELT: резко выросло за 24 ч (файлов 189, нет 3)
+- TERRORIST: 2466 статей (было 1179, ×2.07); боевые действия, неодобрение; https://www.smh.com.au/national/chris-minns-midnight-trip-to-bondi-hours-after-attack-revealed-20261206-p61k81.html
+- HAMAS: 1301 статей (было 419, ×3.01); боевые действия, заявления; https://www.times-series.co.uk/news/national/26792474.four-killed-gaza-air-strike-israel-says-targeted-top-hamas-militant/
+- страна: Virgin Islands: 421 статей (было 0, ×22.05); переговоры, призывы; https://www.virginislandsnewsonline.com/en/news/-anegada-lobster-festival-2026-draws-more-than-1200-visitors/
+- ANTHONY ALBANESE: 560 статей (было 70, ×6.44); заявления, боевые действия; https://www.wirralglobe.co.uk/news/national/26792846.thousands-join-hanukkah-commemoration-honouring-victims-bondi-beach-attack/
+- MADURAI: 608 статей (было 187, ×3.03); переговоры, заявления; https://aninews.in/news/national/general-news/may-lord-murugan8217s-divine-radiance-illuminate-our-nation-pm-modi20261206192559/
+- DUBAI: 726 статей (было 311, ×2.25); уступки, переговоры; https://www.thurrockgazette.co.uk/news/national/26792384.british-man-ryan-cornelius-freed-18-years-detained-dubai/
+- страна: Guyana: 618 статей (было 248, ×2.38); переговоры, дипломатическое сотрудничество; http://www.virginislandsnewsonline.com/en/news/cal-flight-lands-safely-in-guyana-after-pilot-reports-smoke-in-cockpit
+- страна: Mauritius: 230 статей (было 10, ×8.33); переговоры, призывы; https://www.brisbanetimes.com.au/traveller/inspiration/one-island-four-cultures-and-three-ways-to-do-mauritius-20261206-p61hwk.html
+- TRADE UNION: 208 статей (было 25, ×5.07); неодобрение, переговоры; https://www.record-eagle.com/ap/international/slovenia-votes-on-sweeping-economic-reforms-critics-say-favor-the-wealthy/article_552662b2-d134-552e-86b4-a370d463c983.html
+- страна: Burkina Faso: 197 статей (было 22, ×5.17); материальное сотрудничество, призывы; https://www.ghanamma.com/2026/12/06/gold-without-borders-guineas-mining-ban-is-a-west-african-problem/
+- BHARAT: 396 статей (было 172, ×2.17); заявления, переговоры; https://aninews.in/news/national/general-news/tamil-nadu-ministers-pay-tributes-to-dr-br-ambedkar-on-mahaparinirvan-diwas-in-chennai20261206145418/
+- страна: Libya: 406 статей (было 189, ×2.04); переговоры, заявления; https://keyt.com/news/national-world/cnn-world/2026/12/05/ukraine-finds-a-weak-spot-in-russias-military-presence-in-africa/
+- JUDAISM: 320 статей (было 124, ×2.36); переговоры, дипломатическое сотрудничество; https://aninews.in/news/world/middle-east/israel-eisenkot-likely-to-form-coalition-today-despite-no-announcement-from-ultra-orthodox-utj20261206144717/
+- страна: Turkmenistan: 189 статей (было 32, ×4.02); переговоры, заявления; https://www.newscentralasia.net/2026/12/06/uk-trade-and-export-finance-envoys-visit-ashgabat-to-advance-2027-commercial-projects-with-turkmenistan/
+- ASEAN: 233 статей (было 62, ×3.09); дипломатическое сотрудничество, переговоры; https://en.antaranews.com/news/447891/indonesia-stresses-asean-centrality-resilience-at-indo-pacific-forum
 
 ## GDELT: больше всего пишут
-- страна: United States: 113571 статей; переговоры, заявления
-- страна: India: 24305 статей; переговоры, заявления
-- страна: United Kingdom: 18184 статей; переговоры, заявления
-- страна: Pakistan: 15214 статей; переговоры, боевые действия
-- страна: China: 14086 статей; переговоры, заявления
-- страна: Canada: 11451 статей; переговоры, заявления
-- страна: Iran: 10763 статей; переговоры, боевые действия
-- страна: Russia: 10163 статей; переговоры, заявления
-- страна: Australia: 9290 статей; переговоры, заявления
-- страна: Nigeria: 9068 статей; заявления, переговоры
-- страна: Israel: 8633 статей; переговоры, заявления
-- страна: Ukraine: 6515 статей; переговоры, боевые действия
-- страна: France: 4976 статей; переговоры, заявления
-- THE US: 3917 статей; переговоры, заявления
-- NVIDIA: 3742 статей; переговоры, заявления
+- страна: United States: 61571 статей; переговоры, заявления
+- страна: India: 21394 статей; переговоры, заявления
+- страна: United Kingdom: 18723 статей; переговоры, заявления
+- страна: Pakistan: 15033 статей; переговоры, заявления
+- страна: Israel: 12732 статей; переговоры, боевые действия
+- страна: Nigeria: 9827 статей; заявления, переговоры
+- страна: China: 9646 статей; переговоры, заявления
+- страна: Australia: 9080 статей; переговоры, заявления
+- страна: Iran: 7815 статей; переговоры, заявления
+- страна: Russia: 7030 статей; переговоры, заявления
+- страна: Canada: 5765 статей; переговоры, заявления
+- страна: France: 4051 статей; переговоры, заявления
+- страна: Saudi Arabia: 3751 статей; переговоры, дипломатическое сотрудничество
+- страна: Ukraine: 3603 статей; переговоры, заявления
+- AFRICA: 3160 статей; переговоры, заявления
 
 ## Википедия: интерес вырос
-- Madan Mitra: 69503 просмотров (позавчера 0, ×70.5)
-- Maatrubhumi: May War Rest in Peace: 162602 просмотров (позавчера 25880, ×6.09)
-- Johnson Wen: 64311 просмотров (позавчера 0, ×65.31)
-- Shinkichi Sakurada: 62714 просмотров (позавчера 0, ×63.71)
-- Justin Tucker: 59876 просмотров (позавчера 0, ×60.88)
-- John Bolton: 56193 просмотров (позавчера 0, ×57.19)
-- James Thornton (actor): 54157 просмотров (позавчера 0, ×55.16)
-- Eetha: 90311 просмотров (позавчера 21352, ×4.09)
-- Scene (2026 film): 87989 просмотров (позавчера 26379, ×3.25)
-- Priya Saroj: 75569 просмотров (позавчера 33736, ×2.2)
+- Nidal Hasan: 525694 просмотров (позавчера 83110, ×6.26)
+- Mike Waltz: 115128 просмотров (позавчера 0, ×116.13)
+- Blaise Metreweli: 101764 просмотров (позавчера 0, ×102.76)
+- Marlyne Barrett: 99776 просмотров (позавчера 0, ×100.78)
+- Jake Dickert: 68304 просмотров (позавчера 0, ×69.3)
+- UFC Fight Night: Adesanya vs. Kopylov: 107621 просмотров (позавчера 8059, ×11.99)
+- Miss Charm 2026: 57851 просмотров (позавчера 0, ×58.85)
+- 2009 Fort Hood shooting: 122878 просмотров (позавчера 26245, ×4.55)
+- Billie Holiday: 63502 просмотров (позавчера 9041, ×6.42)
+- Murder of Tara Lynn Grant: 93464 просмотров (позавчера 26701, ×3.41)
+- Israel Adesanya: 60015 просмотров (позавчера 10482, ×5.31)
+- Execution by firing squad: 62732 просмотров (позавчера 12983, ×4.56)
+- Bigg Boss (Hindi TV series) season 20: 72139 просмотров (позавчера 21412, ×3.26)
+- Bigg Boss (Tamil TV series) season 10: 59814 просмотров (позавчера 20794, ×2.79)
+- Ricky Wilson (singer): 54121 просмотров (позавчера 24928, ×2.13)
 
 ## NewsAPI.ai: крупнейшие события
-- Fire at a Top Russian Nuclear Weapons Center Kills 5, Officials Say: 1615 статей
-- Abu Dhabi Grand Prix: Isack Hadjar takes maiden F1 pole ahead of Kimi Antonelli: 986 статей
-- Live Updates: Trump Defends Huang After Brutal Senate Hearing: 957 статей
-- U.S. Pilot Rescued After F-16 Goes Down Near Strait Of Hormuz: 831 статей
-- Man City found form and Newcastle bullied Man United. Who won the Premier League gameweek?: 703 статей
-- Man United star Matheus Cunha shares true thoughts on 'common' fan protest: 671 статей
-- Pakistan mine attack: Militants seize hostages including South Africans and Australians: 616 статей
-- John Bolton Is Sentenced to 6 Months for Mishandling Classified Information: 613 статей
-- Xabi Alonso confident of Chelsea position even if form dips again: 549 статей
-- Who is Mike Waltz? Trump chooses new White House press secretary: 534 статей
-- Small Plane Drops Leaflets Calling for Overthrow of Cuba's Government in Havana, Stoking Tensions: 459 статей
-- China fired satellite weapon at Earth-launched missile in landmark space test: Report: 377 статей
-- Winner of Venezuela's 2024 Presidential Vote, Edmundo González, Will Return Home: 366 статей
-- 2027: Obasanjo ignites firestorm with Obi endorsement: 337 статей
-- OECD upgrades UK growth outlook but says inflation risks remain: 336 статей
+- The Firing Squad Execution of the Fort Hood Killer: 1082 статей
+- Huge car bomb was used in Pakistan gold mine attack, regional minister says: 1002 статей
+- Who is Mike Waltz? Trump chooses new White House press secretary: 864 статей
+- Athletic Club 1-1 Real Madrid: Dean Huijsen grabs leveller for 10-man visitors: 585 статей
+- Israeli military kills chief of Hamas' armed wing in Gaza strike: 551 статей
+- College Football Playoff bracket revealed: Georgia, Utah, Notre Dame, Wake Forest land byes: 416 статей
+- Winner of Venezuela's 2024 Presidential Vote, Edmundo González, Will Return Home: 372 статей
+- Man City ruling questions answered: Who is mentioned in 958-page doc? Who's not? What happens next?: 348 статей
+- Highway tunnel fire in China kills 26, state media reports: 345 статей
+- Beyond Neymar: Could Raphinha become Barcelona's greatest-ever Brazilian goalscorer this season?: 300 статей
+- Marlyne Barrett, Who Starred in 'Chicago Med,' Dies at 48: 290 статей
+- Iconic Riyadh Skyscraper Hit By Projectile A Day After Houthi Threat: 282 статей
+- PM Modi visits Tirupparankundram temple, showers flowers on Deepathoon: 264 статей
+- Man Dies After Brooklyn Subway Attack: What We Know: 233 статей
+- Michigan fires Kyle Whittingham after one season, historic loss to Ohio State: 229 статей
