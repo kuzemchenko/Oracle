@@ -1,10 +1,10 @@
-# Меню событий — 2026-12-06T21:00:25+00:00
+# Меню событий — 2026-12-07T21:00:13+00:00
 
 Что это: сырьё для режима «Круги на воде» — о чём больше всего пишет мировая пресса, что резко выросло за сутки, к чему вырос интерес людей. Выбор 3–5 событий и «почему горячее» — в разговоре.
 
 ## Рынок: резкие движения (цены закрытия на 2026-12-04)
 Как читать: резкое движение — ход за день или за 5 торговых дней не меньше 3 обычных колебаний этой же бумаги за последний год и не меньше 2%. Считает код по базе котировок. Заголовки — из базы новостей за 5 дней: они показывают, что пишут о бумаге, а причину движения не доказывают.
-Измерено бумаг и фондов: 784; резкое движение у 5 (вниз 0, вверх 5).
+Измерено бумаг и фондов: 783; резкое движение у 5 (вниз 0, вверх 5).
 
 Широкий рынок:
 - фонд широкого рынка США S&P 500 (SPY.US) — без резких движений: за день −1.5% — это 1.6 обычного дневного колебания; за 5 торговых дней 0.0% — это 0.0 обычного недельного колебания
@@ -21,78 +21,74 @@
 - Fortinet (FTNT.US) — РЕЗКОЕ, вверх: за день +8.3% — это 2.6 обычного дневного колебания; за 5 торговых дней +27.8% — это 3.5 обычного недельного колебания
   - причина в базе новостей не найдена
 - Palo Alto Networks (PANW.US) — РЕЗКОЕ, вверх: за день +1.0% — это 0.3 обычного дневного колебания; за 5 торговых дней +27.2% — это 3.3 обычного недельного колебания
+  - «This Cybersecurity Stock Just Topped Wall Street Expectations , and It Still Much Cheaper Than CrowdStrike and Palo Alto Networks» — https://www.fool.com/investing/2026/12/06/this-cybersecurity-stock-topped-wall-street-s-expectations-cheaper-crowdstrike-palo-alto-networks/
   - «Software Defined Perimeter Market Report 2026 Forecasts Growth from $12.05 Billion (2025) to $47.17 Billion by 2030, Profiling Microsoft,…» — https://finance.yahoo.com/technology/articles/software-defined-perimeter-market-report-143400074.html
 
-Другие фонды (резкое движение у 1 из 171):
+Другие фонды (резкое движение у 1 из 170):
 - фонд Amplify Cybersecurity ETF (HACK.US) — РЕЗКОЕ, вверх: за день +1.3% — это 0.6 обычного дневного колебания; за 5 торговых дней +15.5% — это 3.0 обычного недельного колебания
   - причина в базе новостей не найдена
 
 Ход измерен не полностью из-за разрыва в ряду цен (похоже на дробление акций без поправки прежних цен): Stem (STEM.US)
 
-## GDELT: резко выросло за 24 ч (файлов 189, нет 3)
-- TERRORIST: 2466 статей (было 1179, ×2.07); боевые действия, неодобрение; https://www.smh.com.au/national/chris-minns-midnight-trip-to-bondi-hours-after-attack-revealed-20261206-p61k81.html
-- HAMAS: 1301 статей (было 419, ×3.01); боевые действия, заявления; https://www.times-series.co.uk/news/national/26792474.four-killed-gaza-air-strike-israel-says-targeted-top-hamas-militant/
-- страна: Virgin Islands: 421 статей (было 0, ×22.05); переговоры, призывы; https://www.virginislandsnewsonline.com/en/news/-anegada-lobster-festival-2026-draws-more-than-1200-visitors/
-- ANTHONY ALBANESE: 560 статей (было 70, ×6.44); заявления, боевые действия; https://www.wirralglobe.co.uk/news/national/26792846.thousands-join-hanukkah-commemoration-honouring-victims-bondi-beach-attack/
-- MADURAI: 608 статей (было 187, ×3.03); переговоры, заявления; https://aninews.in/news/national/general-news/may-lord-murugan8217s-divine-radiance-illuminate-our-nation-pm-modi20261206192559/
-- DUBAI: 726 статей (было 311, ×2.25); уступки, переговоры; https://www.thurrockgazette.co.uk/news/national/26792384.british-man-ryan-cornelius-freed-18-years-detained-dubai/
-- страна: Guyana: 618 статей (было 248, ×2.38); переговоры, дипломатическое сотрудничество; http://www.virginislandsnewsonline.com/en/news/cal-flight-lands-safely-in-guyana-after-pilot-reports-smoke-in-cockpit
-- страна: Mauritius: 230 статей (было 10, ×8.33); переговоры, призывы; https://www.brisbanetimes.com.au/traveller/inspiration/one-island-four-cultures-and-three-ways-to-do-mauritius-20261206-p61hwk.html
-- TRADE UNION: 208 статей (было 25, ×5.07); неодобрение, переговоры; https://www.record-eagle.com/ap/international/slovenia-votes-on-sweeping-economic-reforms-critics-say-favor-the-wealthy/article_552662b2-d134-552e-86b4-a370d463c983.html
-- страна: Burkina Faso: 197 статей (было 22, ×5.17); материальное сотрудничество, призывы; https://www.ghanamma.com/2026/12/06/gold-without-borders-guineas-mining-ban-is-a-west-african-problem/
-- BHARAT: 396 статей (было 172, ×2.17); заявления, переговоры; https://aninews.in/news/national/general-news/tamil-nadu-ministers-pay-tributes-to-dr-br-ambedkar-on-mahaparinirvan-diwas-in-chennai20261206145418/
-- страна: Libya: 406 статей (было 189, ×2.04); переговоры, заявления; https://keyt.com/news/national-world/cnn-world/2026/12/05/ukraine-finds-a-weak-spot-in-russias-military-presence-in-africa/
-- JUDAISM: 320 статей (было 124, ×2.36); переговоры, дипломатическое сотрудничество; https://aninews.in/news/world/middle-east/israel-eisenkot-likely-to-form-coalition-today-despite-no-announcement-from-ultra-orthodox-utj20261206144717/
-- страна: Turkmenistan: 189 статей (было 32, ×4.02); переговоры, заявления; https://www.newscentralasia.net/2026/12/06/uk-trade-and-export-finance-envoys-visit-ashgabat-to-advance-2027-commercial-projects-with-turkmenistan/
-- ASEAN: 233 статей (было 62, ×3.09); дипломатическое сотрудничество, переговоры; https://en.antaranews.com/news/447891/indonesia-stresses-asean-centrality-resilience-at-indo-pacific-forum
+## GDELT: резко выросло за 24 ч (файлов 190, нет 2)
+- страна: Ukraine: 9853 статей (было 3827, ×2.57); переговоры, заявления; https://www.edp24.co.uk/news/national/26793786.andy-burnham-tells-swiss-president-our-new-trade-agreement-historic/
+- страна: Canada: 11917 статей (было 5910, ×2.01); переговоры, заявления; https://www.nugget.ca/press-releases/newsfile/build-it-highlights-veterinary-clinic-construction-expertise-with-three-completed-projects-in-calgary-and-toronto/
+- страна: Ireland: 5487 статей (было 2493, ×2.19); переговоры, заявления; https://www.somersetcountygazette.co.uk/news/national/26794402.minister-denies-intervening-ask-patient-re-added-treatment-list/
+- страна: Japan: 5029 статей (было 2158, ×2.32); переговоры, заявления; https://cphpost.dk/2026-12-07/news/round-up/denmark-may-redirect-6-7-billion-dkk-in-unspent-defense-funds-to-ukraine/
+- страна: Azerbaijan: 2145 статей (было 386, ×5.33); переговоры, дипломатическое сотрудничество; https://en.apa.az/domestic-policy/draft-second-state-program-on-great-return-discussed-at-coordination-headquarters-meeting-in-azerbaijans-liberated-territories-540692
+- страна: Switzerland: 2585 статей (было 646, ×3.91); переговоры, заявления; https://news.crossmap.com/2026/12/07/marriage-campaigners-call-for-end-to-recognition-of-polygamy-in-benefits-system/
+- NAVAJO: 962 статей (было 10, ×32.73); переговоры, заявления; https://www.khou.com/article/news/nation-world/thomas-begay-navajo-code-breakers-new-mexico-albuquerque/507-31faa957-d272-40b0-b409-796c745e08a7
+- страна: Jordan: 2599 статей (было 740, ×3.45); переговоры, заявления; http://thepeninsulaqatar.com/article/07/12/2026/deputy-prime-minister-and-minister-of-state-for-defense-affairs-meets-jordans-prime-minister-and-minister-of-defense
+- страна: Thailand: 2557 статей (было 773, ×3.25); переговоры, заявления; https://www.stratfordbeaconherald.com/press-releases/business-wire/seiden-law-llp-yim-leak-asks-how-unpublished-thai-government-investigative-records-reached-whale-hunting-tom-wright-and-denies-wrongdoing/
+- COMPANIES: 3198 статей (было 1360, ×2.33); заявления, призывы; https://www.krem.com/article/news/nation-world/tesla-spacex-call-off-merger-elon-musk/507-a6c0806b-f8e0-4c8b-be4c-1538118b85f7
+- страна: Belgium: 2056 статей (было 538, ×3.72); переговоры, намерения сотрудничать; https://nebraska.tv/news/nation-world/convicted-murderer-jessica-lancini-escapes-haren-prison-after-swapping-places-with-daughter-belgium-brussels-public-prosecutor-high-security-criminal-investigation
+- страна: Armenia: 1620 статей (было 315, ×4.9); переговоры, заявления; https://arka.am/en/news/economy/armenian-agricultural-exports-to-the-eu-increased-by-50-in-the-first-nine-months-of-2026-mirzoyan/
+- страна: Malaysia: 3709 статей (было 1841, ×2.0); переговоры, заявления; https://www.asiaone.com:443/malaysia/tour-bus-gets-wedged-under-kl-bridge
+- CHINESE: 3186 статей (было 1470, ×2.15); переговоры, заявления; https://www.enfieldindependent.co.uk/news/national/26793657.china-displays-growing-military-capabilities-largest-air-show/
+- страна: Republic Of: 2047 статей (было 670, ×3.0); переговоры, дипломатическое сотрудничество; http://www.leadertelegram.com/news/world/pope-leo-xiv-will-visit-croatia-and-slovenia-in-may-in-first-confirmed-trips-for/article_ad94bb92-6e66-5460-a823-73b82a153dea.html
 
 ## GDELT: больше всего пишут
-- страна: United States: 61571 статей; переговоры, заявления
-- страна: India: 21394 статей; переговоры, заявления
-- страна: United Kingdom: 18723 статей; переговоры, заявления
-- страна: Pakistan: 15033 статей; переговоры, заявления
-- страна: Israel: 12732 статей; переговоры, боевые действия
-- страна: Nigeria: 9827 статей; заявления, переговоры
-- страна: China: 9646 статей; переговоры, заявления
-- страна: Australia: 9080 статей; переговоры, заявления
-- страна: Iran: 7815 статей; переговоры, заявления
-- страна: Russia: 7030 статей; переговоры, заявления
-- страна: Canada: 5765 статей; переговоры, заявления
-- страна: France: 4051 статей; переговоры, заявления
-- страна: Saudi Arabia: 3751 статей; переговоры, дипломатическое сотрудничество
-- страна: Ukraine: 3603 статей; переговоры, заявления
-- AFRICA: 3160 статей; переговоры, заявления
+- страна: United States: 101813 статей; переговоры, заявления
+- страна: United Kingdom: 31115 статей; переговоры, заявления
+- страна: India: 30275 статей; переговоры, заявления
+- страна: Israel: 20310 статей; переговоры, заявления
+- страна: Nigeria: 17574 статей; заявления, переговоры
+- страна: China: 17195 статей; переговоры, заявления
+- страна: Pakistan: 14837 статей; переговоры, заявления
+- страна: Australia: 14360 статей; переговоры, заявления
+- страна: Canada: 11917 статей; переговоры, заявления
+- страна: Iran: 11100 статей; переговоры, заявления
+- страна: Russia: 11044 статей; переговоры, заявления
+- страна: Ukraine: 9853 статей; переговоры, заявления
+- страна: Ghana: 6601 статей; переговоры, заявления
+- AFRICA: 6372 статей; переговоры, заявления
+- страна: South Africa: 6195 статей; переговоры, заявления
 
 ## Википедия: интерес вырос
-- Nidal Hasan: 525694 просмотров (позавчера 83110, ×6.26)
-- Mike Waltz: 115128 просмотров (позавчера 0, ×116.13)
-- Blaise Metreweli: 101764 просмотров (позавчера 0, ×102.76)
-- Marlyne Barrett: 99776 просмотров (позавчера 0, ×100.78)
-- Jake Dickert: 68304 просмотров (позавчера 0, ×69.3)
-- UFC Fight Night: Adesanya vs. Kopylov: 107621 просмотров (позавчера 8059, ×11.99)
-- Miss Charm 2026: 57851 просмотров (позавчера 0, ×58.85)
-- 2009 Fort Hood shooting: 122878 просмотров (позавчера 26245, ×4.55)
-- Billie Holiday: 63502 просмотров (позавчера 9041, ×6.42)
-- Murder of Tara Lynn Grant: 93464 просмотров (позавчера 26701, ×3.41)
-- Israel Adesanya: 60015 просмотров (позавчера 10482, ×5.31)
-- Execution by firing squad: 62732 просмотров (позавчера 12983, ×4.56)
-- Bigg Boss (Hindi TV series) season 20: 72139 просмотров (позавчера 21412, ×3.26)
-- Bigg Boss (Tamil TV series) season 10: 59814 просмотров (позавчера 20794, ×2.79)
-- Ricky Wilson (singer): 54121 просмотров (позавчера 24928, ×2.13)
+- Chuck Schumer: 106392 просмотров (позавчера 0, ×107.39)
+- UEFA Euro 2028 qualifying: 70125 просмотров (позавчера 0, ×71.12)
+- Marlyne Barrett: 283626 просмотров (позавчера 99776, ×2.82)
+- Killing of Jacky Jie Cai Liang: 68987 просмотров (позавчера 0, ×69.99)
+- Tommy DeVito (American football): 62342 просмотров (позавчера 0, ×63.34)
+- Gadi Eisenkot: 52859 просмотров (позавчера 0, ×53.86)
+- Kevin Godley: 52640 просмотров (позавчера 0, ×53.64)
+- Amanda Seyfried: 128153 просмотров (позавчера 51925, ×2.44)
+- 2026 Formula One World Championship: 78707 просмотров (позавчера 17917, ×4.21)
+- Sharky (internet personality): 66513 просмотров (позавчера 31303, ×2.09)
 
 ## NewsAPI.ai: крупнейшие события
-- The Firing Squad Execution of the Fort Hood Killer: 1082 статей
-- Huge car bomb was used in Pakistan gold mine attack, regional minister says: 1002 статей
-- Who is Mike Waltz? Trump chooses new White House press secretary: 864 статей
-- Athletic Club 1-1 Real Madrid: Dean Huijsen grabs leveller for 10-man visitors: 585 статей
-- Israeli military kills chief of Hamas' armed wing in Gaza strike: 551 статей
-- College Football Playoff bracket revealed: Georgia, Utah, Notre Dame, Wake Forest land byes: 416 статей
-- Winner of Venezuela's 2024 Presidential Vote, Edmundo González, Will Return Home: 372 статей
-- Man City ruling questions answered: Who is mentioned in 958-page doc? Who's not? What happens next?: 348 статей
-- Highway tunnel fire in China kills 26, state media reports: 345 статей
-- Beyond Neymar: Could Raphinha become Barcelona's greatest-ever Brazilian goalscorer this season?: 300 статей
-- Marlyne Barrett, Who Starred in 'Chicago Med,' Dies at 48: 290 статей
-- Iconic Riyadh Skyscraper Hit By Projectile A Day After Houthi Threat: 282 статей
-- PM Modi visits Tirupparankundram temple, showers flowers on Deepathoon: 264 статей
-- Man Dies After Brooklyn Subway Attack: What We Know: 233 статей
-- Michigan fires Kyle Whittingham after one season, historic loss to Ohio State: 229 статей
+- Man City ruling questions answered: Who is mentioned in 958-page doc? Who's not? What happens next?: 654 статей
+- Tesla's European Comeback Is in Full Swing, but There's a Catch: 536 статей
+- Severe weather in Gaza damages more than 100,000 tents sheltering displaced Palestinians: 418 статей
+- 'The Odyssey' Leads Golden Globe Nominations: 413 статей
+- Search for Malaysia Airlines jet restarts 12 years after airliner disappeared with 239 on board: 412 статей
+- PM calls for end to 'brutal' Ukraine war ahead of meeting Zelensky in London: 385 статей
+- A Tesla-SpaceX Merger Is Off. Now What?: 383 статей
+- For American Jews, Chuck Schumer Leaves a Proud and Complex Legacy: 338 статей
+- Golden Globes nominations announced: See all the nominees in film and TV: 325 статей
+- Man slaps billionaire Bolloré before corruption trial: 316 статей
+- Michigan doesn't need a savior in a new football coach. It needs adult supervision: 311 статей
+- South Korean battery maker LG Energy Solution resumes production following cyberattack: 308 статей
+- PM Modi visits Tirupparankundram temple, showers flowers on Deepathoon: 305 статей
+- Israeli military kills chief of Hamas' armed wing in Gaza strike: 285 статей
+- NFL experts' Week 13 takeaways: Can Shedeur Sanders reach playoffs? Are Jags pretenders?: 275 статей
