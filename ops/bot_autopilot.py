@@ -37,6 +37,9 @@ def _hhmm(s, default=(7, 30)):
         return default
 
 
+WINDOW_END_UTC = (16, 0)        # окно доставки карточки: с card_after_utc до 16:00 UTC (никаких отправок у полуночи)
+
+
 def card_due(day, now, out_dir=None, days_back=7, grace_hours=3):
     """Какую карточку слать сейчас — НЕ БОЛЬШЕ ОДНОЙ за день (ревью Codex р.3). Приоритет у сегодняшней (после
     card_after_utc); более старые неотправленные при этом уходят в архив, а не вторым сообщением. Старая карточка
@@ -58,6 +61,9 @@ def card_due(day, now, out_dir=None, days_back=7, grace_hours=3):
     if not unsent:
         return None
     due_t = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    win_end = now.replace(hour=WINDOW_END_UTC[0], minute=WINDOW_END_UTC[1], second=0, microsecond=0)
+    if now >= win_end:
+        return None                                   # вне утреннего окна доставки — ни одной карточки (ревью Codex р.8)
     if unsent[-1][0] == day:
         if now < due_t:
             return None

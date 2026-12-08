@@ -186,3 +186,10 @@ def test_tick_started_before_midnight_does_not_take_previous_day_slot(tmp_path, 
     started = dt.datetime(2026, 12, 8, 23, 59, 59, tzinfo=dt.timezone.utc)
     assert BA.tick(bot, started, pres={"autopilot_push": True}, out_dir=tmp_path) is None
     assert not (tmp_path / "state" / "delivery_2026-12-08.claim").exists()
+
+
+def test_no_delivery_outside_morning_window(tmp_path):
+    _card(tmp_path)
+    bot = _Bot()
+    assert BA.tick(bot, dt.datetime(2026, 12, 9, 23, 59, tzinfo=dt.timezone.utc), pres={"autopilot_push": True},
+                   out_dir=tmp_path) is None and bot.cards == []

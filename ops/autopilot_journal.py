@@ -221,13 +221,14 @@ def db_closes(symbol, since=None, db=None):
         return []
     con = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=30)
     try:
-        # сверка в СКОРРЕКТИРОВАННЫХ на сплиты и дивиденды ценах (ревью Codex р.7: сплит 2:1 давал ложный «выход»)
-        q = "SELECT date, COALESCE(adjusted_close, close) FROM quotes WHERE symbol=? AND close IS NOT NULL"
+        # сырое закрытие и скорректированное: барьеры — по сырым ценам, поправка только на сплит (ревью Codex р.7–8)
+        q = "SELECT date, close, adjusted_close FROM quotes WHERE symbol=? AND close IS NOT NULL"
         args = [symbol]
         if since:
             q += " AND date>=?"
             args.append(since)
-        return [(d, float(c)) for d, c in con.execute(q + " ORDER BY date", args)]
+        return [(d, float(c), (float(a) if a is not None else None))
+                for d, c, a in con.execute(q + " ORDER BY date", args)]
     finally:
         con.close()
 
@@ -244,7 +245,8 @@ def eodhd_closes(symbol, since):
             rows = json.loads(r.read().decode("utf-8", "ignore"))
     except Exception:                                   # noqa: BLE001 — П8: нет данных, а не выдумка
         return []
-    return [(x["date"], float(x.get("adjusted_close") if x.get("adjusted_close") is not None else x["close"]))
+    return [(x["date"], float(x["close"]),
+             float(x["adjusted_close"]) if x.get("adjusted_close") is not None else None)
             for x in rows if x.get("close") is not None]
 
 
@@ -300,6 +302,30 @@ def _sessions_after(day, n, trading):
     return out
 
 
+SPLIT_MIN = 1.4     # скачок отношения сырой/скорректированной цены больше чем в 1.4 раза — сплит (дивиденд ≈ 1–5%)
+
+
+def comparable(full, entry_day, days):
+    """Сырые закрытия дней в единицах входа: поправка ТОЛЬКО на сплит. full: {дата: (сырое, скорр)}. None — нет
+    данных для сопоставления (нет скорректированной цены там, где сырые цены расходятся со шкалой входа)."""
+    e = full.get(entry_day)
+    if not e:
+        return None
+    out = []
+    for d in days:
+        c, a = full[d]
+        k = None
+        if e[1] and a and c:
+            k = (c / a) / (e[0] / e[1])
+        elif e[1] is None or a is None:
+            return None                                  # шкалу не сверить — ждём
+        if k and (k > SPLIT_MIN or k < 1 / SPLIT_MIN):
+            out.append((d, c / k))                        # сплит: цена дня в единицах входа
+        else:
+            out.append((d, c))                            # дивиденды не трогаем: барьеры — по фактическим закрытиям
+    return out
+
+
 def resolve_all(path=None, fetch=None, log=print):
     """Входы и исходы для всех незакрытых ставок и теней. Вход — закрытие ИМЕННО обещанной сессии (первая сессия
     после печати по календарю NYSE): нет её бара — ждём, а не берём следующий (ревью Codex р.6). Исход — только по
@@ -315,7 +341,8 @@ def resolve_all(path=None, fetch=None, log=print):
         st = b["ставка"]
         if b["исход"] is not None:
             continue
-        bars = dict(closes(st["бумага"], st["дата"], fetch=fetch))
+        full = {r[0]: (float(r[1]), (r[2] if len(r) > 2 else float(r[1]))) for r in closes(st["бумага"], st["дата"], fetch=fetch)}
+        bars = {d: v[0] for d, v in full.items()}
         ent = b["вход"]
         if ent is None:
             sess = st.get("сессия_входа") or A.entry_session(st["ts"], trading, half)
@@ -333,10 +360,12 @@ def resolve_all(path=None, fetch=None, log=print):
             if d not in bars:
                 break                                    # пробел в данных: дальше не судим, ждём
             seq.append((d, bars[d]))
-        if ent["дата_входа"] not in bars:
-            continue                                     # цена входа в текущем ряду не найдена — ждём
-        # вход и последующие бары — из ОДНОГО текущего скорректированного ряда (сопоставимые единицы при сплите)
-        out = A.resolve(st, bars[ent["дата_входа"]], seq, horizon_days=int(st["срок_дней"]))
+        # барьеры — по СЫРЫМ закрытиям против запечатанных уровней (дивиденд не двигает цель: ревью Codex р.8);
+        # при сплите цена дня переводится в единицы входа; нет скорректированной цены там, где она нужна, — ждём
+        comp = comparable(full, ent["дата_входа"], [d for d, _c in seq])
+        if comp is None:
+            continue
+        out = A.resolve(st, float(ent["цена_входа"]), comp, horizon_days=int(st["срок_дней"]))
         if out:
             if append({"тип": "исход", "ref": bid, **out}, path, unique=("тип", "ref")) is not None:
                 n_out += 1

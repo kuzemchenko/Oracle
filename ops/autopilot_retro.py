@@ -71,15 +71,19 @@ class Prices:
         self.con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
         self.cache = {}
 
-    def ohlc(self, sym):
+    def _rows(self, sym):
         if sym not in self.cache:
             self.cache[sym] = [tuple(r) for r in self.con.execute(
-                "SELECT date, high, low, close, volume FROM quotes WHERE symbol=? AND close IS NOT NULL ORDER BY date",
-                (sym,))]
+                "SELECT date, high, low, close, volume, adjusted_close FROM quotes WHERE symbol=? AND close IS NOT NULL "
+                "ORDER BY date", (sym,))]
         return self.cache[sym]
 
+    def ohlc(self, sym):
+        return [r[:5] for r in self._rows(sym)]
+
     def closes(self, sym, since):
-        return [(r[0], float(r[3])) for r in self.ohlc(sym) if r[0] >= since]
+        """(дата, сырое закрытие, скорректированное) — как в боевой сверке."""
+        return [(r[0], float(r[3]), (float(r[5]) if r[5] is not None else None)) for r in self._rows(sym) if r[0] >= since]
 
 
 def protocols():

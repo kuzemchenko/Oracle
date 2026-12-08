@@ -212,3 +212,32 @@ def test_promised_session_stored_in_bet_is_used(tmp_path):
     J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
     bets, _ = J.state(p)
     assert list(bets.values())[0]["вход"]["дата_входа"] == "2026-12-28"
+
+
+def test_dividend_does_not_move_sealed_target(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10), path=p)                          # вход 100 → цель 110
+    # дивиденд $1: скорректированная история сдвинулась (99), сырые закрытия — нет; 109.5 < 110 — цель НЕ достигнута
+    bars = [("2026-12-08", 100.0, 99.0), ("2026-12-09", 105.0, 105.0), ("2026-12-10", 109.5, 109.5)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
+    bets, _ = J.state(p)
+    b = list(bets.values())[0]
+    assert b["вход"]["цена_входа"] == 100.0 and b["исход"] is None
+
+
+def test_split_is_converted_to_entry_units(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.30), path=p)
+    # сплит 2:1 после входа: сырое 100 → 56 (это 112 в единицах входа) — цель достигнута, а не «−44%»
+    bars = [("2026-12-08", 100.0, 50.0), ("2026-12-09", 52.0, 52.0), ("2026-12-10", 56.0, 56.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
+    b = list(J.state(p)[0].values())[0]
+    assert b["исход"]["исход"] == "цель" and abs(b["исход"]["цена_выхода"] - 112.0) < 1e-6
+
+
+def test_missing_adjusted_price_waits(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.30), path=p)
+    bars = [("2026-12-08", 100.0, None), ("2026-12-09", 52.0, 52.0), ("2026-12-10", 55.0, 55.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
+    assert list(J.state(p)[0].values())[0]["исход"] is None

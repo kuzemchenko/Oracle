@@ -285,8 +285,10 @@ class Budget:
             self.month_other += float(r.get("cost_usd") or 0)
 
     def check(self, stage, idea, est):
-        if self.clock_check and _now().date().isoformat() != self.day:
-            raise BudgetStop(f"сутки сменились (день {self.day} закончился по UTC) — платные попытки прекращены")
+        if self.clock_check:
+            n = _now()
+            if n.date().isoformat() != self.day or (n.hour, n.minute) >= (23, 50):
+                raise BudgetStop(f"день {self.day} закрыт для платных попыток (UTC 23:50 и позже) — без перехода суток")
         self.refresh()
         est = float(est)
         self._apply_mode(upcoming=est)           # режим — с учётом предстоящего резерва этой попытки
@@ -824,7 +826,9 @@ def link_gaps(links, review, facts):
             continue
         z = got.get(ln["номер"]) or {}
         allowed = allowed_addresses(facts, ln["номер"], last_no)
-        if str(z.get("подтверждение") or "").lower() != "источник" or z.get("адрес") not in allowed:
+        addr = z.get("адрес")
+        if (str(z.get("подтверждение") or "").lower() != "источник" or not isinstance(addr, str)
+                or addr not in allowed):
             gaps.append(ln["номер"])
     return gaps
 
@@ -949,7 +953,7 @@ class Day:
         for _s, k in scored:
             try:
                 self.budget.refresh()
-                self.budget._apply_mode()
+                self.budget._apply_mode(upcoming=self.budget.margin)   # квота — с учётом резерва этой попытки
             except BudgetStop as e:
                 self.note("стоп бюджета перед разведкой:", e)
                 break
@@ -982,6 +986,15 @@ class Day:
         limit = self.n["stress"]
         stood = []
         for i, k in enumerate(ranked):
+            try:
+                self.budget.refresh()
+                self.budget._apply_mode(upcoming=self.budget.margin)
+            except BudgetStop as e:
+                self.note("стоп бюджета перед прочностью:", e)
+                break
+            limit = min(limit, self.n["stress_max"])      # экономный режим мог включиться после прошлой идеи
+            if self.budget.economy:
+                limit = min(limit, self.n["stress"])
             if i >= limit:
                 break
             st = self.ideas[k]
@@ -1667,7 +1680,7 @@ def finalize(decision, *, day, journal, out, cfg):
     if not (out / "card.json").exists():
         text = decision["текст"]
         if main and sealed is not None:
-            ed = A.entry_session(sealed["ts"], lambda d: is_trading_day(d, cfg),
+            ed = sealed.get("сессия_входа") or A.entry_session(sealed["ts"], lambda d: is_trading_day(d, cfg),
                                  (cfg.get("schedule") or {}).get("nyse_half_days") or []) or day
             text = fill_card(text, ed, main["срок_дней"], cfg)
         max_len = int((cfg.get("card") or {}).get("max_len", 1800))

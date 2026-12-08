@@ -481,3 +481,17 @@ def test_recon_quota_follows_economy_switch(tmp_path, monkeypatch):
     _run(tmp_path, monkeypatch, llm=base, budget=b)
     # $399 + первые разведки → экономный режим: квота разведки 3, а не 5
     assert sum(1 for c in calls if c[0] == "autopilot_recon") <= cfg["money"]["economy"]["recon_n"]
+
+
+def test_paid_attempts_closed_from_2350_utc(monkeypatch):
+    b = AP.Budget(AP.load_cfg(), DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    b.clock_check = True
+    monkeypatch.setattr(AP, "_now", lambda: dt.datetime(2026, 12, 9, 23, 51, tzinfo=dt.timezone.utc))
+    with pytest.raises(AP.BudgetStop):
+        b.check("recon", "X", 0.1)
+
+
+def test_non_string_address_is_a_gap_not_a_crash():
+    links = [{"номер": 1, "ключевое": True}]
+    facts = {"новости": [{"адрес": "news:1"}]}
+    assert AP.link_gaps(links, {"звенья": [{"номер": 1, "подтверждение": "источник", "адрес": ["news:1"]}]}, facts) == [1]
