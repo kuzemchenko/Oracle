@@ -207,3 +207,12 @@ def test_board_does_not_mix_raw_into_adjusted(monkeypatch, tmp_path):
     J.append({"тип": "исход", "ref": "b", "исход": "срок", "дата_выхода": "2026-12-05", "результат": 0.0}, path=j)
     board = B.compute(journal=j, decisions=tmp_path / "n.jsonl")
     assert board["бенчмарк_средний"] is None and board["бенчмарк_сопоставимых"] == 0
+
+
+def test_autopilot_internal_scan_is_not_pushed_as_report(tmp_path):
+    import bot_reports as R
+    for rid in ("ap_2026-12-09_scan", "ef_20261209T090000Z"):
+        (tmp_path / f"{rid}.json").write_text(json.dumps({"run_id": rid, "ts": "2026-12-09T07:20:00+00:00"}),
+                                              encoding="utf-8")
+    ids = [p["run_id"] for p in R.new_runs([], logs_dir=tmp_path)]
+    assert ids == ["ef_20261209T090000Z"]

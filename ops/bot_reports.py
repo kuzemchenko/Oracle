@@ -276,7 +276,10 @@ def idea_brief(idea_card):
 def new_runs(pushed_run_ids, logs_dir=None):
     """Протоколы, которые бот ещё не пушил (по run_id)."""
     pushed = set(pushed_run_ids or [])
-    return [p for p in scan_protocols(logs_dir or FUNNEL_LOGS) if p.get("run_id") not in pushed]
+    # автопилот «Идея дня» (08.12): его внутренний скан (run_id ap_…) — рабочий материал, не отдельная выдача;
+    # иначе один запуск давал два противоречащих сообщения (ревью Codex р.10)
+    return [p for p in scan_protocols(logs_dir or FUNNEL_LOGS)
+            if p.get("run_id") not in pushed and not str(p.get("run_id") or "").startswith("ap_")]
 
 
 # ── рендер отчёта: колонка, а не дамп словаря ────────────────────────────────────────

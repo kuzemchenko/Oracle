@@ -223,9 +223,11 @@ def entry_session(sealed_at_iso, trading_day_fn, half_days=(), max_days=10):
 
 
 def resolve(bet, entry_price, bars_after, *, horizon_days, levels=None):
+    if not (entry_price and entry_price > 0):
+        return None                               # испорченная цена входа — исход не судим
     """Исход по закрытиям после входа: первое касание цели — «цель», уровня выхода — «выход», иначе по закрытию
     последнего дня срока — «срок». bars_after — [(дата, close)] строго после даты входа, по порядку.
-    Возвращает None, пока срок не истёк и ни один уровень не задет."""
+    Возвращает None, пока срок не истёк и ни один уровень не задет (и при не положительной цене входа)."""
     sgn = 1 if bet["направление"] == LONG else -1
     if levels:                                   # уровни, ЗАПИСАННЫЕ при входе (ревью Codex р.9: пересчёт давал 110.00000000000001)
         tgt, stp = float(levels["цель"]), float(levels["выход"])

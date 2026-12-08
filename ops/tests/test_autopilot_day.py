@@ -82,7 +82,7 @@ def _court(outcome="УСТОЯЛА", prob=0.6, cost=0.4):
     return fn
 
 
-def _facts(c, mf, db=None, day=None):
+def _facts(c, mf, db=None, day=None, cutoff=None):
     return {"цена": {"последнее_закрытие": mf["last_close"], "адрес": f"база:quotes:{c['бумага']}"},
             "новости": [{"заголовок": "событие", "адрес": "https://news.example/1", "дата": "2026-12-08"}],
             "компания": {"имя": "X", "адрес": f"база:fundamentals:{c['бумага']}"}}
@@ -495,3 +495,8 @@ def test_non_string_address_is_a_gap_not_a_crash():
     links = [{"номер": 1, "ключевое": True}]
     facts = {"новости": [{"адрес": "news:1"}]}
     assert AP.link_gaps(links, {"звенья": [{"номер": 1, "подтверждение": "источник", "адрес": ["news:1"]}]}, facts) == [1]
+
+
+def test_one_price_scale_for_selection():
+    assert AP._one_scale(("2026-12-01", 102.0, 98.0, 100.0, 10, 50.0)) == ("2026-12-01", 51.0, 49.0, 50.0, 10)
+    assert AP._one_scale(("2026-12-01", 102.0, 98.0, 100.0, 10, None)) == ("2026-12-01", 102.0, 98.0, 100.0, 10)

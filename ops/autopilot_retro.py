@@ -79,7 +79,7 @@ class Prices:
         return self.cache[sym]
 
     def ohlc(self, sym):
-        return [r[:5] for r in self._rows(sym)]
+        return [AP._one_scale(r) for r in self._rows(sym)]      # одна шкала цен, как в боевом отборе
 
     def closes(self, sym, since):
         """(дата, сырое закрытие, скорректированное) — как в боевой сверке."""

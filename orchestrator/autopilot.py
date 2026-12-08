@@ -529,7 +529,9 @@ class Caller:
         user = json.dumps(payload, ensure_ascii=False, default=str)
         if self.estimate is not None:
             return float(self.estimate(role, system, user, exclude))
-        return call_bound(role, system, user, exclude, prices=self.prices())
+        from orchestrator import openrouter as O
+        primary = O.filtered_chain(O.resolve_role(role), exclude)[0]
+        return call_bound(role, system, user, exclude, prices=self.prices(), model=primary)
 
     def ask(self, role, prompt_name, payload, *, stage, idea, exclude=None):
         system = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8")
@@ -564,8 +566,9 @@ def ohlc(symbol, before, db=None, fetch=None):
     if p.exists():
         con = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=30)
         try:
-            rows = con.execute("SELECT date, high, low, close, volume FROM quotes WHERE symbol=? AND date<? "
-                               "AND close IS NOT NULL ORDER BY date", (symbol, before)).fetchall()
+            raw = con.execute("SELECT date, high, low, close, volume, adjusted_close FROM quotes WHERE symbol=? AND date<? "
+                              "AND close IS NOT NULL ORDER BY date", (symbol, before)).fetchall()
+            rows = [_one_scale(r) for r in raw]
         finally:
             con.close()
     stale = not rows or rows[-1][0] < (_dt.date.fromisoformat(before) - _dt.timedelta(days=5)).isoformat()
@@ -577,6 +580,16 @@ def ohlc(symbol, before, db=None, fetch=None):
         if ext and (not rows or ext[-1][0] > rows[-1][0]):
             rows = ext
     return [tuple(r) for r in rows]
+
+
+def _one_scale(r):
+    """(дата, high, low, close, volume, adj) → цены в ОДНОЙ шкале (скорректированной на сплиты и дивиденды): шум и
+    «цена против тезиса» не искажаются сплитом (ревью Codex р.10). Нет скорректированной — сырая как есть."""
+    d, h, l, c, v, a = (tuple(r) + (None,) * 6)[:6]
+    if a and c:
+        k = float(a) / float(c)
+        return (d, (h * k if h else h), (l * k if l else l), float(a), v)
+    return (d, h, l, c, v)
 
 
 def _eod_full(symbol, since, J):
@@ -593,8 +606,8 @@ def _eod_full(symbol, since, J):
             data = json.loads(r.read().decode("utf-8", "ignore"))
     except Exception:                                      # noqa: BLE001 — П8: нет данных
         return []
-    return [(x["date"], x.get("high"), x.get("low"), x.get("close"), x.get("volume")) for x in data
-            if x.get("close") is not None]
+    return [_one_scale((x["date"], x.get("high"), x.get("low"), x.get("close"), x.get("volume"),
+                        x.get("adjusted_close"))) for x in data if x.get("close") is not None]
 
 
 def market_facts(symbol, before, fetch=None):
@@ -758,7 +771,7 @@ def idea_key(c):
 
 
 # ═════════════════════════════════════════════════ ступень 2: пакет фактов для ревьюера
-def facts_pack(c, mf, db=None, day=None):
+def facts_pack(c, mf, db=None, day=None, cutoff=None):
     """Факты собирает КОД: новости по событию (заголовок, адрес, дата), цены, сведения о компании. П8: что нашли."""
     facts = {"цена": {"последнее_закрытие": mf["last_close"], "дата": mf["last_date"], "адрес": f"база:quotes:{c['бумага']}"},
              "новости": [], "компания": None}
@@ -772,7 +785,9 @@ def facts_pack(c, mf, db=None, day=None):
         ev = str(c.get("событие") or "")
         rows = []
         # только две недели до даты решения (индекс по дате; без заглядывания вперёд)
-        win = "substr(published_at,1,10) >= ? AND substr(published_at,1,10) < ? AND url IS NOT NULL"
+        # до МОМЕНТА решения (утренняя новость 06:45 попадает в запуск 07:10 — ревью Codex р.10), не дальше
+        end = (cutoff or _now()).astimezone(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+        win = "substr(published_at,1,10) >= ? AND substr(published_at,1,19) <= ? AND url IS NOT NULL"
         if ev and ev != "нет данных":
             rows = con.execute(f"SELECT title, url, published_at FROM news WHERE {win} AND title LIKE ? "
                                "ORDER BY published_at DESC LIMIT 3", (since, end, ev[:60] + "%")).fetchall()
@@ -1012,7 +1027,7 @@ class Day:
             st = self.ideas[k]
             d = dossier(st["c"], st["bet"])
             d["тезис"] = (st.get("разведка") or {}).get("тезис")
-            facts = facts_pack(st["c"], st["mf"], db=self.db, day=self.day)
+            facts = facts_pack(st["c"], st["mf"], db=self.db, day=self.day, cutoff=self.now)
             d["факты"] = facts
             rm = str((st.get("модели") or {}).get("разведка") or "")
             gen = family(rm) if "/" in rm else "anthropic"          # П10: семейство автора тезиса (разведки)
@@ -1921,7 +1936,7 @@ def _card_words(D, st, bet):
               "промежуточный_судья": (st.get("промсудья") or {}).get("почему_возражение_не_разбило"),
               "суд": {k: v for k, v in (st.get("суд") or {}).items() if k in ("исход", "почему_возможность", "кто_против")},
               "неизвестно": (st.get("разведка") or {}).get("неизвестно"),
-              "компания": facts_pack(st["c"], st["mf"], db=D.db, day=D.day).get("компания")})
+              "компания": facts_pack(st["c"], st["mf"], db=D.db, day=D.day, cutoff=D.now).get("компания")})
     words, _m = D.caller.ask("autopilot_card", "autopilot_card", d, stage="card", idea=idea_key(st["c"]))
     if not isinstance(words, dict):
         return None

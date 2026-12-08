@@ -278,8 +278,8 @@ def test_unexplained_jump_waits(tmp_path):
     p = tmp_path / "ap.jsonl"
     J.seal_bet(_bet(W=0.10, L=0.05), path=p)
     bars = [("2026-12-08", 100.0, 80.0), ("2026-12-09", 80.0, 80.0), ("2026-12-10", 81.0, 81.0)]
-    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None, splits_fetch=lambda s, since: [])
-    assert list(J.state(p)[0].values())[0]["исход"] is None        # сплит не подтверждён — не «−20%»
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None, splits_fetch=lambda s, since: None)
+    assert list(J.state(p)[0].values())[0]["исход"] is None        # список сплитов недоступен — не «−20%», ждём
 
 
 def test_early_outcome_not_hidden_by_later_gap(tmp_path):
@@ -288,3 +288,28 @@ def test_early_outcome_not_hidden_by_later_gap(tmp_path):
     bars = [("2026-12-08", 100.0, 100.0), ("2026-12-09", 111.0, 111.0), ("2026-12-10", 112.0, None)]
     J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None, splits_fetch=lambda s, since: None)
     assert list(J.state(p)[0].values())[0]["исход"]["исход"] == "цель"
+
+
+def test_unknown_split_list_small_split_waits(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.05), path=p)
+    # сплит 11:10 (не в списке — список недоступен): 110 → 100 без потери стоимости — не «−9%», а ожидание
+    bars = [("2026-12-08", 110.0, 100.0), ("2026-12-09", 100.0, 100.0), ("2026-12-10", 101.0, 101.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None, splits_fetch=lambda s, since: None)
+    assert list(J.state(p)[0].values())[0]["исход"] is None
+
+
+def test_special_dividend_with_known_splits_uses_raw_barriers(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.05), path=p)
+    # спецдивиденд $12: скорректированная история сдвинута на 12%; сплитов нет (список получен) — стоп по сырым $88
+    bars = [("2026-12-08", 100.0, 88.0), ("2026-12-09", 88.0, 88.0), ("2026-12-10", 88.0, 88.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None, splits_fetch=lambda s, since: [])
+    assert list(J.state(p)[0].values())[0]["исход"]["исход"] == "выход"
+
+
+def test_zero_entry_price_is_not_recorded(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(), path=p)
+    bars = [("2026-12-08", 0.0, 0.0), ("2026-12-09", 104.0, 104.0)]
+    assert J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)["входов"] == 0
