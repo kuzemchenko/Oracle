@@ -1,94 +1,99 @@
-# Меню событий — 2026-12-07T21:00:13+00:00
+# Меню событий — 2026-12-08T21:00:23+00:00
 
 Что это: сырьё для режима «Круги на воде» — о чём больше всего пишет мировая пресса, что резко выросло за сутки, к чему вырос интерес людей. Выбор 3–5 событий и «почему горячее» — в разговоре.
 
-## Рынок: резкие движения (цены закрытия на 2026-12-04)
+## Рынок: резкие движения (цены закрытия на 2026-12-07)
 Как читать: резкое движение — ход за день или за 5 торговых дней не меньше 3 обычных колебаний этой же бумаги за последний год и не меньше 2%. Считает код по базе котировок. Заголовки — из базы новостей за 5 дней: они показывают, что пишут о бумаге, а причину движения не доказывают.
-Измерено бумаг и фондов: 783; резкое движение у 5 (вниз 0, вверх 5).
+Измерено бумаг и фондов: 782; резкое движение у 7 (вниз 5, вверх 2).
 
 Широкий рынок:
-- фонд широкого рынка США S&P 500 (SPY.US) — без резких движений: за день −1.5% — это 1.6 обычного дневного колебания; за 5 торговых дней 0.0% — это 0.0 обычного недельного колебания
-- фонд крупных технологических компаний Nasdaq 100 (QQQ.US) — без резких движений: за день −2.6% — это 1.8 обычного дневного колебания; за 5 торговых дней +0.5% — это 0.2 обычного недельного колебания
+- фонд широкого рынка США S&P 500 (SPY.US) — без резких движений: за день −0.9% — это 1.0 обычного дневного колебания; за 5 торговых дней −1.6% — это 0.8 обычного недельного колебания
+- фонд крупных технологических компаний Nasdaq 100 (QQQ.US) — без резких движений: за день −1.6% — это 1.1 обычного дневного колебания; за 5 торговых дней −2.1% — это 0.7 обычного недельного колебания
 
 Секторы (резкое движение у 0 из 16):
 - без резких движений: технологии, чипы и оборудование для них, кибербезопасность, нефть и газ, добыча нефти и газа, электроэнергетика и коммунальные, промышленность, оборона и авиакосмос, сырьё и материалы, редкоземельные и критические металлы, уран и атомное топливо, финансы, здравоохранение, товары не первой необходимости, товары повседневного спроса, недвижимость
 
-Отдельные компании (резкое движение у 4 из 595):
-- SentinelOne (S.US) — РЕЗКОЕ, вверх: за день +20.0% — это 5.5 обычного дневного колебания; за 5 торговых дней +26.1% — это 3.3 обычного недельного колебания
+Отдельные компании (резкое движение у 6 из 594):
+- ChargePoint (CHPT.US) — РЕЗКОЕ, вниз: за день −20.6% — это 4.1 обычного дневного колебания; за 5 торговых дней −17.1% — это 1.5 обычного недельного колебания
   - причина в базе новостей не найдена
-- Lattice Semiconductor (LSCC.US) — РЕЗКОЕ, вверх: за день 0.0% — это 0.0 обычного дневного колебания; за 5 торговых дней +39.0% — это 4.9 обычного недельного колебания
-  - «AI Security Spending Could Lift Lattice Semiconductor Stock And Its Peers» — https://simplywall.st/stocks/us/semiconductors/nasdaq-lscc/lattice-semiconductor/news/ai-security-spending-could-lift-lattice-semiconductor-stock
-- Fortinet (FTNT.US) — РЕЗКОЕ, вверх: за день +8.3% — это 2.6 обычного дневного колебания; за 5 торговых дней +27.8% — это 3.5 обычного недельного колебания
+- Stem (STEM.US) — РЕЗКОЕ, вниз: за день −28.7% — это 3.9 обычного дневного колебания; за 5 торговых дней — не измерено
+  - «It a STEM project : Man charged for rocket explosion that led to shelter - in - place at school» — https://www.channel3000.com/news/its-a-stem-project-man-charged-for-rocket-explosion-that-led-to-shelter-in-place/article_de7815ac-7c68-5ba4-b65e-7532f5e2d732.html
+- Booz Allen (BAH.US) — РЕЗКОЕ, вверх: за день +3.1% — это 1.1 обычного дневного колебания; за 5 торговых дней +21.1% — это 3.6 обычного недельного колебания
   - причина в базе новостей не найдена
-- Palo Alto Networks (PANW.US) — РЕЗКОЕ, вверх: за день +1.0% — это 0.3 обычного дневного колебания; за 5 торговых дней +27.2% — это 3.3 обычного недельного колебания
-  - «This Cybersecurity Stock Just Topped Wall Street Expectations , and It Still Much Cheaper Than CrowdStrike and Palo Alto Networks» — https://www.fool.com/investing/2026/12/06/this-cybersecurity-stock-topped-wall-street-s-expectations-cheaper-crowdstrike-palo-alto-networks/
-  - «Software Defined Perimeter Market Report 2026 Forecasts Growth from $12.05 Billion (2025) to $47.17 Billion by 2030, Profiling Microsoft,…» — https://finance.yahoo.com/technology/articles/software-defined-perimeter-market-report-143400074.html
+- Five Below (FIVE.US) — РЕЗКОЕ, вниз: за день −8.7% — это 3.5 обычного дневного колебания; за 5 торговых дней −10.9% — это 2.0 обычного недельного колебания
+  - причина в базе новостей не найдена
+- Tesla (TSLA.US) — РЕЗКОЕ, вниз: за день −10.4% — это 3.5 обычного дневного колебания; за 5 торговых дней −11.0% — это 1.8 обычного недельного колебания
+  - «Tesla and SpaceX end merger talks after failing to agree on matters surrounding valuation, among other terms» — https://paultan.org/2026/12/08/tesla-spacex-end-merger-talks/
+  - «Gemini stock jumps 10% as crypto shares shrug off the Nasdaq's Nvidia and Tesla slide - Startup Fortune» — https://startupfortune.com/gemini-stock-jumps-10-as-crypto-shares-shrug-off-the-nasdaqs-nvidia-and-tesla-slide/
+  - «Why the failed SpaceX deal leaves Tesla's robo-taxi bets exposed» — https://techcentral.co.za/failed-spacex-deal-leaves-teslas-robotaxi-bets-exposed/289231/
+- SentinelOne (S.US) — РЕЗКОЕ, вверх: за день +1.0% — это 0.3 обычного дневного колебания; за 5 торговых дней +24.4% — это 3.1 обычного недельного колебания
+  - причина в базе новостей не найдена
 
 Другие фонды (резкое движение у 1 из 170):
-- фонд Amplify Cybersecurity ETF (HACK.US) — РЕЗКОЕ, вверх: за день +1.3% — это 0.6 обычного дневного колебания; за 5 торговых дней +15.5% — это 3.0 обычного недельного колебания
+- фонд Daily TSLA Bull 2X ETF (TSLL.US) — РЕЗКОЕ, вниз: за день −20.6% — это 3.5 обычного дневного колебания; за 5 торговых дней −21.8% — это 1.8 обычного недельного колебания
   - причина в базе новостей не найдена
 
-Ход измерен не полностью из-за разрыва в ряду цен (похоже на дробление акций без поправки прежних цен): Stem (STEM.US)
+Ход измерен не полностью из-за разрыва в ряду цен (похоже на дробление акций без поправки прежних цен): Sitime (SITM.US), Stem (STEM.US)
 
-## GDELT: резко выросло за 24 ч (файлов 190, нет 2)
-- страна: Ukraine: 9853 статей (было 3827, ×2.57); переговоры, заявления; https://www.edp24.co.uk/news/national/26793786.andy-burnham-tells-swiss-president-our-new-trade-agreement-historic/
-- страна: Canada: 11917 статей (было 5910, ×2.01); переговоры, заявления; https://www.nugget.ca/press-releases/newsfile/build-it-highlights-veterinary-clinic-construction-expertise-with-three-completed-projects-in-calgary-and-toronto/
-- страна: Ireland: 5487 статей (было 2493, ×2.19); переговоры, заявления; https://www.somersetcountygazette.co.uk/news/national/26794402.minister-denies-intervening-ask-patient-re-added-treatment-list/
-- страна: Japan: 5029 статей (было 2158, ×2.32); переговоры, заявления; https://cphpost.dk/2026-12-07/news/round-up/denmark-may-redirect-6-7-billion-dkk-in-unspent-defense-funds-to-ukraine/
-- страна: Azerbaijan: 2145 статей (было 386, ×5.33); переговоры, дипломатическое сотрудничество; https://en.apa.az/domestic-policy/draft-second-state-program-on-great-return-discussed-at-coordination-headquarters-meeting-in-azerbaijans-liberated-territories-540692
-- страна: Switzerland: 2585 статей (было 646, ×3.91); переговоры, заявления; https://news.crossmap.com/2026/12/07/marriage-campaigners-call-for-end-to-recognition-of-polygamy-in-benefits-system/
-- NAVAJO: 962 статей (было 10, ×32.73); переговоры, заявления; https://www.khou.com/article/news/nation-world/thomas-begay-navajo-code-breakers-new-mexico-albuquerque/507-31faa957-d272-40b0-b409-796c745e08a7
-- страна: Jordan: 2599 статей (было 740, ×3.45); переговоры, заявления; http://thepeninsulaqatar.com/article/07/12/2026/deputy-prime-minister-and-minister-of-state-for-defense-affairs-meets-jordans-prime-minister-and-minister-of-defense
-- страна: Thailand: 2557 статей (было 773, ×3.25); переговоры, заявления; https://www.stratfordbeaconherald.com/press-releases/business-wire/seiden-law-llp-yim-leak-asks-how-unpublished-thai-government-investigative-records-reached-whale-hunting-tom-wright-and-denies-wrongdoing/
-- COMPANIES: 3198 статей (было 1360, ×2.33); заявления, призывы; https://www.krem.com/article/news/nation-world/tesla-spacex-call-off-merger-elon-musk/507-a6c0806b-f8e0-4c8b-be4c-1538118b85f7
-- страна: Belgium: 2056 статей (было 538, ×3.72); переговоры, намерения сотрудничать; https://nebraska.tv/news/nation-world/convicted-murderer-jessica-lancini-escapes-haren-prison-after-swapping-places-with-daughter-belgium-brussels-public-prosecutor-high-security-criminal-investigation
-- страна: Armenia: 1620 статей (было 315, ×4.9); переговоры, заявления; https://arka.am/en/news/economy/armenian-agricultural-exports-to-the-eu-increased-by-50-in-the-first-nine-months-of-2026-mirzoyan/
-- страна: Malaysia: 3709 статей (было 1841, ×2.0); переговоры, заявления; https://www.asiaone.com:443/malaysia/tour-bus-gets-wedged-under-kl-bridge
-- CHINESE: 3186 статей (было 1470, ×2.15); переговоры, заявления; https://www.enfieldindependent.co.uk/news/national/26793657.china-displays-growing-military-capabilities-largest-air-show/
-- страна: Republic Of: 2047 статей (было 670, ×3.0); переговоры, дипломатическое сотрудничество; http://www.leadertelegram.com/news/world/pope-leo-xiv-will-visit-croatia-and-slovenia-in-may-in-first-confirmed-trips-for/article_ad94bb92-6e66-5460-a823-73b82a153dea.html
+## GDELT: резко выросло за 24 ч (файлов 192, нет 0)
+- страна: Mali: 1051 статей (было 210, ×4.66); переговоры, призывы; https://www.bunburymail.com.au/story/9405350/why-cop-killer-dezi-freeman-wont-be-named-at-inquest/
+- страна: Mongolia: 673 статей (было 47, ×10.34); переговоры, дипломатическое сотрудничество; https://www.bordermail.com.au/story/9405328/australias-top-trending-travel-searches-on-google-in-2026/
+- DHAKA: 604 статей (было 73, ×6.71); переговоры, заявления; https://www.thedailystar.net/slow-reads/big-picture/news/why-urban-greenery-should-be-public-health-priority-bangladesh-4356081
+- NASA: 1172 статей (было 441, ×2.59); переговоры, заявления; https://www.kvnf.org/npr-news/2026-12-07/first-images-from-nasas-roman-space-telescope-capture-the-universe-like-never-before
+- MICROSOFT: 1108 статей (было 441, ×2.45); призывы, заявления; https://www.moneycontrol.com/news/business/companies/ai-is-slipping-beyond-our-control-microsoft-urges-legal-restrictions-on-dangerous-ai-14099085.html
+- страна: Belize: 696 статей (было 152, ×4.16); переговоры, призывы; https://7newsbelize.com/sstory.php?nid=80868
+- USAID: 765 статей (было 207, ×3.46); заявления, помощь; https://www.wemu.org/npr-national-news/2026-12-07/federal-court-blocks-trump-administrations-posting-of-unredacted-usaid-files
+- ABU DHABI: 1100 статей (было 477, ×2.25); переговоры, дипломатическое сотрудничество; http://www.arabherald.com/news/279491421/union-minister-cr-paatil-leads-indian-delegation-at-un-water-conference-2026-in-abu-dhabi
+- страна: Finland: 1256 статей (было 610, ×2.03); переговоры, намерения сотрудничать; https://www.andoveradvertiser.co.uk/news/national/26799342.zelensky-urges-pressure-russia-trump-threat-cut-us-aid-ukraine/
+- AFGHAN: 704 статей (было 188, ×3.48); боевые действия, неодобрение; http://www.bignewsnetwork.com/news/279490663/pakistan-strikes-afghanistan-after-deadly-mine-attack
+- страна: Jersey: 726 статей (было 226, ×3.03); переговоры, заявления; https://jerseyeveningpost.com/news/2026/12/08/more-than-8m-set-to-be-taken-from-jerseys-technology-fund/
+- VANCOUVER: 640 статей (было 174, ×3.4); призывы, переговоры; https://kelownacapnews.com/2026/12/08/man-charged-with-use-of-explosive-device-at-north-vancouver-mlas-office-in-2025/
+- страна: South Sudan: 836 статей (было 347, ×2.33); переговоры, заявления; https://eyeradio.org/baby-found-at-same-al-sabah-hospital-the-toddler-disappeared-from-four-days-earlier/
+- DEALER: 635 статей (было 215, ×2.79); переговоры, требования; http://www.phoenixherald.com/news/279491232/dealfinder-makes-vehicle-history-the-starting-point-for-its-irish-car-marketplace
+- SAN FRANCISCO: 516 статей (было 141, ×3.33); переговоры, призывы; https://www.wsls.com/news/weird-news/2026/12/07/first-pictures-from-nasas-roman-space-telescope-reveal-the-vast-beauty-of-the-universe/
 
 ## GDELT: больше всего пишут
-- страна: United States: 101813 статей; переговоры, заявления
-- страна: United Kingdom: 31115 статей; переговоры, заявления
-- страна: India: 30275 статей; переговоры, заявления
-- страна: Israel: 20310 статей; переговоры, заявления
-- страна: Nigeria: 17574 статей; заявления, переговоры
-- страна: China: 17195 статей; переговоры, заявления
-- страна: Pakistan: 14837 статей; переговоры, заявления
-- страна: Australia: 14360 статей; переговоры, заявления
-- страна: Canada: 11917 статей; переговоры, заявления
-- страна: Iran: 11100 статей; переговоры, заявления
-- страна: Russia: 11044 статей; переговоры, заявления
-- страна: Ukraine: 9853 статей; переговоры, заявления
-- страна: Ghana: 6601 статей; переговоры, заявления
-- AFRICA: 6372 статей; переговоры, заявления
-- страна: South Africa: 6195 статей; переговоры, заявления
+- страна: United States: 155743 статей; переговоры, заявления
+- страна: United Kingdom: 36533 статей; переговоры, заявления
+- страна: India: 33321 статей; переговоры, заявления
+- страна: China: 22830 статей; переговоры, заявления
+- страна: Canada: 19335 статей; переговоры, заявления
+- страна: Nigeria: 17124 статей; заявления, переговоры
+- страна: Australia: 16880 статей; заявления, переговоры
+- страна: Israel: 14941 статей; переговоры, заявления
+- страна: Pakistan: 14322 статей; заявления, переговоры
+- страна: Russia: 10841 статей; переговоры, заявления
+- страна: Ukraine: 10697 статей; переговоры, дипломатическое сотрудничество
+- страна: Iran: 9599 статей; переговоры, заявления
+- страна: Germany: 8612 статей; переговоры, заявления
+- страна: France: 7067 статей; переговоры, заявления
+- страна: Ghana: 6270 статей; заявления, переговоры
 
 ## Википедия: интерес вырос
-- Chuck Schumer: 106392 просмотров (позавчера 0, ×107.39)
-- UEFA Euro 2028 qualifying: 70125 просмотров (позавчера 0, ×71.12)
-- Marlyne Barrett: 283626 просмотров (позавчера 99776, ×2.82)
-- Killing of Jacky Jie Cai Liang: 68987 просмотров (позавчера 0, ×69.99)
-- Tommy DeVito (American football): 62342 просмотров (позавчера 0, ×63.34)
-- Gadi Eisenkot: 52859 просмотров (позавчера 0, ×53.86)
-- Kevin Godley: 52640 просмотров (позавчера 0, ×53.64)
-- Amanda Seyfried: 128153 просмотров (позавчера 51925, ×2.44)
-- 2026 Formula One World Championship: 78707 просмотров (позавчера 17917, ×4.21)
-- Sharky (internet personality): 66513 просмотров (позавчера 31303, ×2.09)
+- Missionary position: 81041 просмотров (позавчера 0, ×82.04)
+- Mason Rudolph (American football): 74058 просмотров (позавчера 0, ×75.06)
+- 84th Golden Globe Awards: 59888 просмотров (позавчера 0, ×60.89)
+- Terracotta Army: 53366 просмотров (позавчера 0, ×54.37)
+- Jontay Porter: 79260 просмотров (позавчера 8530, ×8.42)
+- Killing of Jacky Jie Cai Liang: 164728 просмотров (позавчера 68987, ×2.37)
+- Tommy DeVito (American football): 134079 просмотров (позавчера 62342, ×2.13)
+- Kevin Godley: 118389 просмотров (позавчера 52640, ×2.23)
+- Jeff Bezos: 78734 просмотров (позавчера 28527, ×2.7)
+- Leigh Francis: 74094 просмотров (позавчера 31724, ×2.29)
 
 ## NewsAPI.ai: крупнейшие события
-- Man City ruling questions answered: Who is mentioned in 958-page doc? Who's not? What happens next?: 654 статей
-- Tesla's European Comeback Is in Full Swing, but There's a Catch: 536 статей
-- Severe weather in Gaza damages more than 100,000 tents sheltering displaced Palestinians: 418 статей
-- 'The Odyssey' Leads Golden Globe Nominations: 413 статей
-- Search for Malaysia Airlines jet restarts 12 years after airliner disappeared with 239 on board: 412 статей
-- PM calls for end to 'brutal' Ukraine war ahead of meeting Zelensky in London: 385 статей
-- A Tesla-SpaceX Merger Is Off. Now What?: 383 статей
-- For American Jews, Chuck Schumer Leaves a Proud and Complex Legacy: 338 статей
-- Golden Globes nominations announced: See all the nominees in film and TV: 325 статей
-- Man slaps billionaire Bolloré before corruption trial: 316 статей
-- Michigan doesn't need a savior in a new football coach. It needs adult supervision: 311 статей
-- South Korean battery maker LG Energy Solution resumes production following cyberattack: 308 статей
-- PM Modi visits Tirupparankundram temple, showers flowers on Deepathoon: 305 статей
-- Israeli military kills chief of Hamas' armed wing in Gaza strike: 285 статей
-- NFL experts' Week 13 takeaways: Can Shedeur Sanders reach playoffs? Are Jags pretenders?: 275 статей
+- Far-right takes power in German state for first time since WW2: 1573 статей
+- Golden Globes nominations announced: See all the nominees in film and TV: 705 статей
+- NASA's Roman Telescope Delivers Its Jaw-Dropping First Images: 666 статей
+- Alexandria Ocasio-Cortez Will Run for Senate in 2028, Forgoing a Presidential Bid: 650 статей
+- Do Chinese Citizens Have to Tell All to the Communist Party?: 618 статей
+- Elon Musk Says Google Wants More SpaceX Compute. Here's What He Didn't Say.: 587 статей
+- Opinion | Merging Tesla With SpaceX Never Made Sense: 578 статей
+- Trump Threatens to Halt Foreign Aid if the Government Shuts Down: 538 статей
+- French Billionaire Slapped During Court Hearing In Corruption Case: 468 статей
+- Woman Escapes Prison by Swapping Clothes With Her Teen Daughter: 434 статей
+- South Korean battery maker LG Energy Solution resumes production following cyberattack: 423 статей
+- Ukraine war briefing: Zelenskyy claims 'Russia now at its weakest on battlefield in years': 392 статей
+- The Far Right Could Take Power in a German State Today: What to Know: 388 статей
+- Odds say Cowboys set to miss third straight playoffs despite once wide open path: 386 статей
+- From Agüero to Rodri: Players who have represented both Barcelona and Manchester City: 379 статей
