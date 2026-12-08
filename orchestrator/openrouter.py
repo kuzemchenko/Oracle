@@ -219,8 +219,8 @@ class LiveClient(BaseClient):
                 time.sleep(self.RETRY_BACKOFF_S[min(attempt, len(self.RETRY_BACKOFF_S) - 1)])
                 attempt += 1
                 continue
-            except Exception:
-                if done is not None:
+            except Exception as e:
+                if done is not None and not getattr(e, "budget_stop", False):
                     done(token, None, ok=False)
                 raise
             if done is not None:
@@ -261,6 +261,8 @@ class LiveClient(BaseClient):
                 log_cost(self.mode, agent_id, model, None, getattr(e, "cost", None), ok=False, run_id=self.run_id)
                 continue
             except Exception as e:  # сетевые/прочие — тоже триггер фолбека (§26)
+                if getattr(e, "budget_stop", False):
+                    raise                     # потолок трат (автопилот) — штатная остановка, не сбой модели
                 last_err = f"error: {type(e).__name__}: {e}"
                 log_cost(self.mode, agent_id, model, None, None, ok=False, run_id=self.run_id)
                 continue

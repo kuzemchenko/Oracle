@@ -165,4 +165,6 @@ def test_card_failing_lint_is_not_sent_as_is(tmp_path):
                                                                   ensure_ascii=False), encoding="utf-8")
     bot = _Bot()
     BA.tick(bot, dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc), pres={"autopilot_push": True}, out_dir=tmp_path)
-    assert bot.cards and "не прошла проверку" in bot.cards[0] and "без рамки" not in bot.cards[0]
+    assert bot.cards and "не прошёл проверку" in bot.cards[0] and "без рамки" not in bot.cards[0]
+    from orchestrator import autopilot as _AP
+    assert not _AP.lint_card(bot.cards[0], 1800)            # само уведомление проходит линтер

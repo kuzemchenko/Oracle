@@ -116,17 +116,20 @@ def tick(bot, now=None, pres=None, out_dir=None):
         except Exception as e:                                # noqa: BLE001 — без линтера не шлём непроверенное
             problems = [f"линтер недоступен: {type(e).__name__}"]
         if problems:
-            text = (f"Идея дня за {card_day}: карточка не прошла проверку текста ({'; '.join(problems)}). "
-                    "Запись в журнале сделана; текст исправлю.\nИсследовательский инструмент, не инвестиционная рекомендация.")
+            # постоянный проверенный текст, без диагностики (она сама может нарушать линтер — ревью Codex р.5)
+            text = (f"Идея дня за {card_day}: карточку не отправляю — текст не прошёл проверку. Запись в журнале сделана.\n"
+                    "Исследовательский инструмент, не инвестиционная рекомендация.")
         # слот дня и «отправка начата» — на диск ДО отправки: при обрыве карточка не уйдёт второй раз сама
         bot.state["autopilot_sent_on"] = day
         bot.save()
         _update_card(card_day, out_dir, отправка_начата=now.isoformat(timespec="seconds"))
         mid = bot._send_card(text, None)
         if mid is None:
-            _update_card(card_day, out_dir, отправка_начата=None)   # точно не дошло — можно повторить
-            bot.state["autopilot_sent_on"] = None
-            bot.save()
+            # итог неизвестен (тайм-аут Telegram мог скрыть принятую отправку): слот и отметку НЕ снимаем — лучше
+            # пропуск, чем дубль (ревью Codex р.5); повтор — только вручную
+            _update_card(card_day, out_dir, итог_отправки="неизвестен")
+            bot._log_delivery("идея дня (автопилот): итог отправки неизвестен", ref=f"autopilot/{card_day}",
+                              text=text, mid=None, buttons=False, lint_ok=not problems)
             return None
         mark_sent(card_day, mid, now, out_dir)
         for old in due[2]:                                     # архив старых — только после подтверждённой доставки

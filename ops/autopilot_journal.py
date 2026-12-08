@@ -37,14 +37,15 @@ HASH, PREV = "rec_hash", "prev_rec_hash"
 
 # ───────────────────────────────────────────────── запись/чтение
 def read(path=None):
+    """Снимок журнала ПОД ЛОКОМ записи, с дозавершением оборванной записи (ревью Codex р.5: параллельная дозапись
+    между восстановлением и чтением давала JSONDecodeError)."""
     p = pathlib.Path(path or JOURNAL)
     if not p.exists():
         return []
-    out = []
-    for ln in p.read_text(encoding="utf-8").splitlines():
-        if ln.strip():
-            out.append(json.loads(ln))
-    return out
+    with SEAL._locked(p):
+        _recover_intent(p)
+        text = p.read_text(encoding="utf-8")
+    return [json.loads(ln) for ln in text.splitlines() if ln.strip()]
 
 
 class JournalBroken(RuntimeError):

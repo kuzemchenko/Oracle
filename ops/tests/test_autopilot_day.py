@@ -283,15 +283,36 @@ def test_empty_review_is_a_gap_not_a_pass(tmp_path, monkeypatch):
     assert r["статус"] == "ставка" and r["слово"] == "слабая"
 
 
-def test_budget_restores_idea_spend_from_costs(tmp_path):
-    p = tmp_path / "costs.jsonl"
-    rows = [{"ts": f"{DAY}T07:12:00+00:00", "mode": "autopilot", "cost_usd": 1.5, "run_id": f"ap_{DAY}_stress_T0.US_L"},
-            {"ts": f"{DAY}T07:12:00+00:00", "mode": "autopilot", "cost_usd": 0.5, "run_id": f"ap_{DAY}_scan"},
-            {"ts": f"{DAY}T05:00:00+00:00", "mode": "live", "cost_usd": 3.0, "run_id": "bot_x"}]
-    p.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
-    b = AP.Budget(AP.load_cfg(), DAY, costs_log=p, limits=LIMITS)
-    assert b.spent_day == 2.0 and b.by_idea == {"T0.US_L": 1.5} and b.month_other == 3.0
-    assert b.available("scan") <= b.scan_cap
+def test_budget_restores_from_attempt_files_not_costs(tmp_path):
+    costs = tmp_path / "costs.jsonl"
+    costs.write_text("\n".join(json.dumps(r) for r in [
+        {"ts": f"{DAY}T05:00:00+00:00", "mode": "live", "cost_usd": 3.0, "run_id": "bot_x"},
+        {"ts": f"{DAY}T07:12:00+00:00", "mode": "autopilot", "cost_usd": 9.9, "run_id": f"ap_{DAY}_recon_X"}]) + "\n",
+        encoding="utf-8")
+    st = tmp_path / "state"
+    st.mkdir()
+    (st / f"reserve_{DAY}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in [
+        {"id": "a", "ступень": "recon", "идея": "T0.US_L", "usd": 0.5},
+        {"id": "a", "снят": True, "цена": 0.2},                 # цена известна — считается ровно один раз
+        {"id": "b", "ступень": "scan", "идея": None, "usd": 0.3}]) + "\n", encoding="utf-8")       # обрыв: резерв
+    (st / "reserve_2026-12-02.jsonl").write_text(json.dumps({"id": "c", "ступень": "court", "идея": "Z", "usd": 1.2},
+                                                            ensure_ascii=False) + "\n", encoding="utf-8")
+    b = AP.Budget(AP.load_cfg(), DAY, costs_log=costs, limits=LIMITS, reserve_path=st / f"reserve_{DAY}.jsonl")
+    assert abs(b.spent_day - 0.5) < 1e-9 and b.by_idea == {"T0.US_L": 0.2} and abs(b.by_stage["scan"] - 0.3) < 1e-9
+    assert abs(b.month_ap0 - 1.2) < 1e-9            # открытый резерв прошлого дня месяца не забыт
+    assert abs(b.month_other - 3.0) < 1e-9          # строки автопилота в журнале трат лимиты не двоят
+    assert b.available("scan") <= b.scan_cap - 0.3 + 1e-9
+
+
+def test_partial_line_in_attempt_file_is_trimmed(tmp_path):
+    res = tmp_path / "state" / f"reserve_{DAY}.jsonl"
+    res.parent.mkdir()
+    res.write_text(json.dumps({"id": "a", "ступень": "recon", "идея": None, "usd": 0.5}) + "\n" + '{"id": "b", "ст',
+                   encoding="utf-8")
+    b = AP.Budget(AP.load_cfg(), DAY, costs_log=tmp_path / "none.jsonl", limits=LIMITS, reserve_path=res)
+    t = b.reserve_attempt("recon", None, 1.2)
+    b2 = AP.Budget(AP.load_cfg(), DAY, costs_log=tmp_path / "none.jsonl", limits=LIMITS, reserve_path=res)
+    assert abs(b2.spent_day - 1.7) < 1e-9 and t["id"]
 
 
 def test_call_bound_uses_prices_and_max_tokens():

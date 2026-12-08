@@ -103,8 +103,8 @@ def protocols():
             continue
         if (p.get("граф_отбор") or {}).get("провизорный_трек") or (p.get("граф_отбор") or {}).get("money_трек"):
             # готовность = момент записи файла протокола (конец прогона), но не раньше старта
-            ready = max(t, dt.datetime.fromtimestamp(f.stat().st_mtime, tz=dt.timezone.utc))
-            if ready.date() != t.date():
+            ready = dt.datetime.fromtimestamp(f.stat().st_mtime, tz=dt.timezone.utc)
+            if ready < t or ready.date() != t.date():
                 continue                                      # время окончания неизвестно — день не используем (не угадываем)
             out[day] = (p, ready)
     return out

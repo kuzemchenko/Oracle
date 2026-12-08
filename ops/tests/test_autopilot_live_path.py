@@ -150,13 +150,17 @@ def test_restart_after_paid_attempt_keeps_money_and_one_delivery(transport, monk
                                                      "текст": "Идея дня: ставки нет.\n" + AP.FRAME},
                                                     ensure_ascii=False), encoding="utf-8")
 
+    state_file = tmp_path / "bot_state.json"
+
     class Bot:
-        def __init__(self, state):
-            self.state, self.chat_id, self.sent = state, 1, []
+        """Состояние бота — с ДИСКА, как в бою (рестарт = новый объект, читающий файл)."""
+        def __init__(self):
+            self.state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+            self.chat_id, self.sent = 1, []
             self.tg = type("T", (), {"send_message": lambda *a, **k: None})()
 
         def save(self):
-            pass
+            state_file.write_text(json.dumps(self.state, ensure_ascii=False), encoding="utf-8")
 
         def _send_card(self, text, kb):
             self.sent.append(text)
@@ -164,13 +168,62 @@ def test_restart_after_paid_attempt_keeps_money_and_one_delivery(transport, monk
 
         def _log_delivery(self, *a, **k):
             pass
-    shared = {}
-    bot = Bot(shared)
+    bot = Bot()
     now = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
     monkeypatch.setattr(BA, "mark_sent", lambda *a, **k: (_ for _ in ()).throw(_Crash()))
     with pytest.raises(_Crash):
         BA.tick(bot, now, pres={"autopilot_push": True}, out_dir=out)
     monkeypatch.undo()
-    bot2 = Bot(dict(shared))                                  # тот же сохранённый state после рестарта
+    bot2 = Bot()                                              # рестарт: состояние читается с диска
     assert BA.tick(bot2, now + dt.timedelta(minutes=2), pres={"autopilot_push": True}, out_dir=out) is None
+    assert len(bot.sent) == 1 and bot2.sent == []
+
+
+
+def test_price_recorded_before_crash_counts_once(transport, tmp_path):
+    cfg = AP.load_cfg()
+    res = tmp_path / "state" / f"reserve_{DAY}.jsonl"
+    b1 = AP.Budget(cfg, DAY, costs_log=tmp_path / "c.jsonl", limits=LIMITS, reserve_path=res)
+    t = b1.reserve_attempt("recon", "X", 0.4)
+    b1.settle_attempt(t, 0.01)                       # цена записана в файл попыток; процесс умер до журнала трат
+    b2 = AP.Budget(cfg, DAY, costs_log=tmp_path / "c.jsonl", limits=LIMITS, reserve_path=res)
+    assert abs(b2.spent_day - 0.01) < 1e-9 and abs(b2.by_idea["X"] - 0.01) < 1e-9
+
+
+def test_budget_stop_inside_client_is_a_stop_not_a_model_error(transport, monkeypatch):
+    cfg = AP.load_cfg()
+    budget = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=19.9, spent_month_ap=19.9)
+    caller = AP.Caller(budget, None, DAY, estimate=lambda *a: 0.5)
+    with pytest.raises(AP.BudgetStop):
+        caller.ask("autopilot_card", "autopilot_card", {"x": 1}, stage="card", idea=None)
+    assert transport["attempts"] == 0
+
+
+def test_telegram_timeout_does_not_cause_resend(tmp_path):
+    import bot_autopilot as BA
+    out = tmp_path / "out"
+    (out / DAY).mkdir(parents=True)
+    (out / DAY / "card.json").write_text(json.dumps({"дата": DAY, "статус": "без ставки", "ставка": None,
+                                                     "текст": "Идея дня: ставки нет.\n" + AP.FRAME},
+                                                    ensure_ascii=False), encoding="utf-8")
+
+    class Bot:
+        def __init__(self):
+            self.state, self.chat_id, self.sent = {}, 1, []
+
+        def save(self):
+            pass
+
+        def _send_card(self, text, kb):
+            self.sent.append(text)
+            return None                                  # тайм-аут: Telegram мог принять сообщение
+
+        def _log_delivery(self, *a, **k):
+            pass
+    bot = Bot()
+    now = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
+    BA.tick(bot, now, pres={"autopilot_push": True}, out_dir=out)
+    BA.tick(bot, now + dt.timedelta(minutes=1), pres={"autopilot_push": True}, out_dir=out)
+    bot2 = Bot()
+    BA.tick(bot2, now + dt.timedelta(hours=5), pres={"autopilot_push": True}, out_dir=out)
     assert len(bot.sent) == 1 and bot2.sent == []
