@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ops/autopilot_journal.py — журнал автопилота «Идея дня» и сверка (ТЗ docs/TZ_autopilot_idea_dnya.md, этап 1).
+
+journal/autopilot.jsonl — ОТДЕЛЬНЫЙ трек: в счёт 270 (§11) не идёт. Только дозапись, hash-цепочка + внешний якорь
+(mathlib.sealing.append_chained — тот же механизм, что у outcomes.jsonl), защита хуком guard_journal.
+Типы событий (поле «тип»):
+  ставка — решение дня (shadow=true — «тень»: прошла разведку, но не выбрана); печать ДО отправки карточки;
+  день   — итог дня: ставка / без ставки / сбой (сбой не маскируется);
+  вход   — цена входа = закрытие ближайшей сессии ПОСЛЕ печати (mathlib.autopilot.entry_bar);
+  исход  — цель / выход / срок по закрытиям после входа (mathlib.autopilot.resolve).
+Запечатанную запись изменить нельзя: любая правка ломает цепочку (verify), усечение — якорь.
+
+    python3 ops/autopilot_journal.py resolve     # входы + исходы (зовёт и run.py --mode resolve)
+    python3 ops/autopilot_journal.py verify
+    python3 ops/autopilot_journal.py open
+"""
+import argparse
+import datetime as _dt
+import json
+import os
+import pathlib
+import sqlite3
+import sys
+import urllib.parse
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from mathlib import autopilot as A        # noqa: E402
+from mathlib import sealing as SEAL       # noqa: E402
+
+JOURNAL = ROOT / "journal" / "autopilot.jsonl"
+DB = ROOT / "storage" / "oracle.db"
+HASH, PREV = "rec_hash", "prev_rec_hash"
+
+
+# ───────────────────────────────────────────────── запись/чтение
+def read(path=None):
+    p = pathlib.Path(path or JOURNAL)
+    if not p.exists():
+        return []
+    out = []
+    for ln in p.read_text(encoding="utf-8").splitlines():
+        if ln.strip():
+            out.append(json.loads(ln))
+    return out
+
+
+def append(rec, path=None):
+    """Единственный путь записи: цепочка + якорь под локом."""
+    rec = dict(rec)
+    rec.setdefault("ts", SEAL.now_utc_iso())
+    return SEAL.append_chained(pathlib.Path(path or JOURNAL), rec, hash_field=HASH, prev_field=PREV)
+
+
+def verify(path=None):
+    p = pathlib.Path(path or JOURNAL)
+    ok_chain, bad = SEAL.verify_chain(p, hash_field=HASH, prev_field=PREV, require_hash=True)
+    ok_anchor, why = SEAL.verify_anchor(p, hash_field=HASH)
+    return {"ok": ok_chain and ok_anchor, "битые": bad, "якорь": why}
+
+
+def bet_id(day, symbol, direction, shadow=False):
+    return f"ap_{day}_{symbol}_{'L' if direction == A.LONG else 'S'}{'_t' if shadow else ''}"
+
+
+def seal_bet(bet, path=None):
+    """Печать ставки (или тени). Обязательные поля проверяет код — П8: без выдумок, без пропусков."""
+    need = ("id", "дата", "бумага", "направление", "W", "L", "c", "p", "E", "отношение", "срок_дней",
+            "оценка", "слово", "ступень", "круг")
+    miss = [k for k in need if bet.get(k) is None]
+    if miss:
+        raise ValueError(f"ставка без полей {miss} — печать запрещена")
+    if bet["E"] <= 0 and not bet.get("shadow"):
+        raise ValueError("ставка с отрицательным ожиданием не записывается даже на бумагу (ТЗ)")
+    ids = {r.get("id") for r in read(path) if r.get("тип") == "ставка"}
+    if bet["id"] in ids:
+        raise ValueError(f"ставка {bet['id']} уже запечатана")
+    return append({"тип": "ставка", "shadow": bool(bet.get("shadow")), **bet}, path)
+
+
+def seal_day(day, status, **fields):
+    path = fields.pop("path", None)
+    if status not in ("ставка", "без ставки", "сбой"):
+        raise ValueError(status)
+    return append({"тип": "день", "дата": day, "статус": status, **fields}, path)
+
+
+def state(path=None):
+    """Свёртка событий: {id: {ставка, вход, исход}} + дни."""
+    bets, days = {}, {}
+    for r in read(path):
+        t = r.get("тип")
+        if t == "ставка":
+            bets[r["id"]] = {"ставка": r, "вход": None, "исход": None}
+        elif t in ("вход", "исход") and r.get("ref") in bets:
+            bets[r["ref"]][t] = r
+        elif t == "день":
+            days[r["дата"]] = r
+    return bets, days
+
+
+def open_bets(path=None, include_shadow=False):
+    bets, _ = state(path)
+    return [b for b in bets.values() if b["исход"] is None and (include_shadow or not b["ставка"].get("shadow"))]
+
+
+# ───────────────────────────────────────────────── цены
+def db_closes(symbol, since=None, db=None):
+    """[(дата, close)] из общей таблицы quotes (только чтение)."""
+    p = pathlib.Path(db or DB)
+    if not p.exists():
+        return []
+    con = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=30)
+    try:
+        q = "SELECT date, close FROM quotes WHERE symbol=? AND close IS NOT NULL"
+        args = [symbol]
+        if since:
+            q += " AND date>=?"
+            args.append(since)
+        return [(d, float(c)) for d, c in con.execute(q + " ORDER BY date", args)]
+    finally:
+        con.close()
+
+
+def eodhd_closes(symbol, since):
+    """Запасной путь для бумаг вне базы: EODHD напрямую, без записи в quotes (калибровка не меняется)."""
+    key = os.environ.get("EODHD_API_KEY")
+    if not key:
+        return []
+    url = (f"https://eodhd.com/api/eod/{urllib.parse.quote(symbol)}?"
+           + urllib.parse.urlencode({"api_token": key, "fmt": "json", "from": since}))
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "oracle/1.0"}), timeout=60) as r:
+            rows = json.loads(r.read().decode("utf-8", "ignore"))
+    except Exception:                                   # noqa: BLE001 — П8: нет данных, а не выдумка
+        return []
+    return [(x["date"], float(x["close"])) for x in rows if x.get("close") is not None]
+
+
+def closes(symbol, since, fetch=None):
+    """База, а если в базе нет свежих дат — EODHD. fetch — подмена для тестов."""
+    if fetch is not None:
+        return fetch(symbol, since)
+    rows = db_closes(symbol, since)
+    if not rows or rows[-1][0] < (_dt.date.today() - _dt.timedelta(days=4)).isoformat():
+        ext = eodhd_closes(symbol, since)
+        if ext and (not rows or ext[-1][0] > rows[-1][0]):
+            return ext
+    return rows
+
+
+# ───────────────────────────────────────────────── сверка
+def resolve_all(path=None, fetch=None, log=print):
+    """Входы и исходы для всех незакрытых ставок и теней. Идемпотентно (по одной записи каждого типа)."""
+    bets, _ = state(path)
+    n_in = n_out = 0
+    for bid, b in bets.items():
+        st = b["ставка"]
+        if b["исход"] is not None:
+            continue
+        bars = closes(st["бумага"], st["дата"], fetch=fetch)
+        ent = b["вход"]
+        if ent is None:
+            e = A.entry_bar(bars, st["ts"])
+            if e is None:
+                continue
+            lv = A.levels(st, e[1])
+            ent = append({"тип": "вход", "ref": bid, "дата_входа": e[0], "цена_входа": e[1], **lv}, path)
+            n_in += 1
+        after = [(d, c) for d, c in bars if d > ent["дата_входа"]]
+        out = A.resolve(st, ent["цена_входа"], after, horizon_days=int(st["срок_дней"]))
+        if out:
+            append({"тип": "исход", "ref": bid, **out}, path)
+            n_out += 1
+    log(f"автопилот: входов {n_in}, исходов {n_out}")
+    return {"входов": n_in, "исходов": n_out}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["resolve", "verify", "open"])
+    a = ap.parse_args(argv)
+    if a.cmd == "resolve":
+        v = verify()
+        if not v["ok"] and JOURNAL.exists():
+            print("журнал автопилота повреждён — сверка остановлена:", v, file=sys.stderr)
+            return 3
+        resolve_all()
+    elif a.cmd == "verify":
+        print(json.dumps(verify(), ensure_ascii=False))
+    else:
+        for b in open_bets():
+            s = b["ставка"]
+            print(s["id"], s["бумага"], s["направление"], s.get("оценка"), (b["вход"] or {}).get("цена_входа"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

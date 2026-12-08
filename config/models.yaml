@@ -125,6 +125,35 @@ roles:
 # корреляция оценок → ложная уверенность). Это НЕ §26-канон — состав/семьи школ
 # меняются только с явного согласия пользователя (CLAUDE.md «Стиль работы»).
 # temperature по умолчанию 0.7; роли с reasoning/low помечены.
+  # ── Автопилот «Идея дня» (ТЗ docs/TZ_autopilot_idea_dnya.md, 08.12.2026; таблица моделей — reports/autopilot/stage0_2026-12-08.md)
+  # Разведка — дешёвый класс (числа ставит код); ступень 2 — три разных семейства, не совпадающих с разведкой (П10);
+  # суд ступени 3 — действующие роли generator/critic/advocate/data_reviewer/judge БЕЗ изменений.
+  autopilot_recon:
+    primary:   anthropic/claude-haiku-5.5
+    fallbacks: [deepseek/deepseek-chat-v3.1, openai/gpt-5-mini]
+    family:    anthropic
+    temperature: 0.3
+  autopilot_reviewer:
+    primary:   google/gemini-3.1-pro-preview
+    fallbacks: [x-ai/grok-4.3, openai/gpt-5.5]
+    family:    google
+    temperature: 0.2
+  autopilot_critic:
+    primary:   x-ai/grok-4.3
+    fallbacks: [google/gemini-3.1-pro-preview, openai/gpt-5.5]
+    family:    x-ai
+    temperature: 0.5
+  autopilot_midjudge:
+    primary:   openai/gpt-6.1-terra
+    fallbacks: [openai/gpt-5.5, moonshotai/kimi-k2.5]
+    family:    openai
+    temperature: 0.2
+  autopilot_card:
+    primary:   anthropic/claude-sonnet-4.6
+    fallbacks: [anthropic/claude-sonnet-5.5, google/gemini-3.5-flash]
+    family:    anthropic
+    temperature: 0.4
+
 school_roles:
   causal_school:             # Агент жизненных взаимосвязей — каскадное ядро (§26 «агент каскадов» = opus)
     primary:   anthropic/claude-opus-4.8

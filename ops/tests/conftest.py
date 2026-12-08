@@ -134,4 +134,17 @@ def _no_battle_journal_writes(tmp_path, monkeypatch):
         except Exception:                                    # noqa: BLE001
             continue
         monkeypatch.setattr(cs, "_eodhd_closes", lambda *a, **k: [])
+    # 08.12: автопилот «Идея дня» — его журнал, карточки и состояние под тестами временные
+    for name in ("ops.autopilot_journal", "autopilot_journal"):
+        try:
+            aj = importlib.import_module(name)
+        except Exception:                                    # noqa: BLE001
+            continue
+        monkeypatch.setattr(aj, "JOURNAL", tmp_path / "guard_autopilot.jsonl")
+    try:
+        ap = importlib.import_module("orchestrator.autopilot")
+        monkeypatch.setattr(ap, "OUT", tmp_path / "guard_autopilot_out")
+        monkeypatch.setattr(ap, "COSTS", tmp_path / "guard_costs.jsonl")
+    except Exception:                                        # noqa: BLE001
+        pass
     yield

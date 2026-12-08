@@ -214,5 +214,16 @@ def append_case_feedback(*, run_id, asset, status, answer, chat_id, now=None, pa
     return rec
 
 
+def append_autopilot_reply(*, bet_id, verdict, text, chat_id, card_sent_at=None, now=None, path=None):
+    """Автопилот «Идея дня» (ТЗ 08.12): ответ владельца на карточку — «согласен» / «против» / «пропускаю» /
+    «комментарий» / «нет ответа» (через 24 ч) — со ссылкой на ставку. Append-only; ставку ответ не меняет
+    (она запечатана ДО отправки карточки). Табло сравнивает «система против Максима» по этим записям."""
+    now = now or now_utc()
+    rec = {"ts": iso(now), "type": "autopilot_reply", "bet_id": bet_id, "verdict": verdict, "text": text,
+           "card_sent_at": card_sent_at, "source": "telegram_bot", "chat_id": chat_id}
+    _append_jsonl(path or DECISIONS_PATH, rec)
+    return rec
+
+
 def action_ru(action):
     return _ACTION_RU.get(action, action)

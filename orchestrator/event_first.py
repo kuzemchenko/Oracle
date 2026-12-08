@@ -867,7 +867,8 @@ def run_replay(cutoff, *, top_k=8, horizon_days=5, write=True):
 
 
 def run_event_first(mode="mock", k=3, horizon_days=5, write=True, run_id=None, skip_contour=False,
-                    seal_predictions=False, vet_money_k=0, deep_money_report=False, research_vet_k=0):
+                    seal_predictions=False, vet_money_k=0, deep_money_report=False, research_vet_k=0,
+                    cost_guard=None, keep_tracks=False):
     """Полный event-first прогон. Возвращает сводный протокол.
 
     skip_contour=True — research-only: без дорогого 21-агентного качественного контура по источникам
@@ -885,7 +886,11 @@ def run_event_first(mode="mock", k=3, horizon_days=5, write=True, run_id=None, s
     guard = None
     carto_max = CARTO_MAX_MAP
     урезано = None
-    if mode != "mock":
+    if mode != "mock" and cost_guard is not None:
+        # автопилот «Идея дня» (ТЗ 08.12): скан идёт под ВНЕШНИМ потолком автопилота (его день/месяц
+        # проверяет вызывающий до старта); собственный потолок event_first здесь не применяется.
+        guard = cost_guard
+    elif mode != "mock":
         budget_decision = RB.precheck("event_first")
         if not budget_decision["allowed"] and budget_decision.get("контур") == "потолок_режима":
             # VQ-4: не отменять прогон целиком — урезать НЕобязательный объём (число карт картографа),
@@ -1237,6 +1242,10 @@ def run_event_first(mode="mock", k=3, horizon_days=5, write=True, run_id=None, s
         LOGS.mkdir(parents=True, exist_ok=True)
         PROG.atomic_write_text(LOGS / f"{run_id}.json",
                                json.dumps(protocol, ensure_ascii=False, indent=2))   # M13: без битых JSON
+    if keep_tracks:
+        # автопилот: сырые треки графа — только в памяти вызывающего (файл протокола выше записан без них)
+        protocol["_треки"] = треки
+        protocol["_события_цепочек"] = chain_events
     PROG.finish(f"Идей в поток {поток_n} уникальных ({_поток_разбивка}) · "
                 f"источников {len(sources)} · граф {отбор['всего']} узлов "
                 f"(ворота {отбор['ворота_прошли']}: money {money_n}/провиз {prov_n}/дайдж {dig_n}) · "

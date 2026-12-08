@@ -1,0 +1,103 @@
+# -*- coding: utf-8 -*-
+"""Тесты автопилота в боте (карточка, ответы, «нет ответа») и табло точности."""
+import datetime as dt
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "ops"))
+
+import bot_autopilot as BA       # noqa: E402
+import autopilot_journal as J    # noqa: E402
+import autopilot_board as B      # noqa: E402
+
+
+class _TG:
+    def __init__(self):
+        self.sent = []
+
+    def send_message(self, chat, text, reply_markup=None):
+        self.sent.append(text)
+        return {"message_id": 1}
+
+
+class _Bot:
+    def __init__(self):
+        self.state, self.chat_id, self.tg = {}, 42, _TG()
+        self.cards, self.deliveries = [], []
+
+    def save(self):
+        pass
+
+    def _send_card(self, text, kb):
+        self.cards.append(text)
+        return 777
+
+    def _log_delivery(self, kind, **kw):
+        self.deliveries.append(kind)
+
+
+def _card(tmp, day="2026-12-09", status="ставка"):
+    p = tmp / day
+    p.mkdir(parents=True)
+    (p / "card.json").write_text(json.dumps({"дата": day, "статус": status, "текст": "Идея дня…", "ставка": "ap_x"},
+                                            ensure_ascii=False), encoding="utf-8")
+
+
+def test_card_sent_once_after_time(tmp_path):
+    _card(tmp_path)
+    bot = _Bot()
+    early = dt.datetime(2026, 12, 9, 7, 0, tzinfo=dt.timezone.utc)
+    late = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
+    assert BA.tick(bot, early, pres={"autopilot_push": True}, out_dir=tmp_path) is None
+    assert BA.tick(bot, late, pres={"autopilot_push": True}, out_dir=tmp_path) == 777
+    assert BA.tick(bot, late, pres={"autopilot_push": True}, out_dir=tmp_path) is None   # второй раз не шлёт
+    assert bot.cards == ["Идея дня…"] and bot.state["autopilot_card"]["bet_id"] == "ap_x"
+    assert BA.tick(_Bot(), late, pres={"autopilot_push": False}, out_dir=tmp_path) is None
+
+
+def test_reply_recorded_and_no_answer(tmp_path):
+    bot = _Bot()
+    sent = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
+    bot.state["autopilot_card"] = {"bet_id": "ap_x", "mid": 777, "sent_at": sent.isoformat(), "replied": False}
+    path = tmp_path / "dec.jsonl"
+    assert not BA.capture_reply(bot, 42, "что думаешь про нефть?", {}, now=sent, path=path)   # обычный вопрос
+    assert BA.capture_reply(bot, 42, "Против, рынок уже знает", {}, now=sent + dt.timedelta(hours=2), path=path)
+    rec = json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+    assert rec["verdict"] == "против" and rec["bet_id"] == "ap_x" and rec["text"] == "рынок уже знает"
+    bot2 = _Bot()
+    bot2.state["autopilot_card"] = {"bet_id": "ap_y", "mid": 1, "sent_at": sent.isoformat(), "replied": False}
+    assert not BA.no_answer(bot2, sent + dt.timedelta(hours=23), path=path)
+    assert BA.no_answer(bot2, sent + dt.timedelta(hours=25), path=path)
+    last = json.loads(path.read_text(encoding="utf-8").splitlines()[-1])
+    assert last["verdict"] == "нет ответа" and last["bet_id"] == "ap_y"
+
+
+def test_reply_quote_without_keyword_is_comment(tmp_path):
+    bot = _Bot()
+    sent = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
+    bot.state["autopilot_card"] = {"bet_id": "ap_x", "mid": 777, "sent_at": sent.isoformat(), "replied": False}
+    assert BA.capture_reply(bot, 42, "интересно, а сроки?", {"reply_to_message": {"message_id": 777}},
+                            now=sent, path=tmp_path / "d.jsonl")
+    assert json.loads((tmp_path / "d.jsonl").read_text(encoding="utf-8"))["verdict"] == "комментарий"
+
+
+def test_board_compute_and_text(tmp_path):
+    j = tmp_path / "ap.jsonl"
+    for i, (res, shadow, word) in enumerate([(0.08, False, "рабочая"), (-0.03, False, "слабая"), (0.02, True, "слабая")]):
+        b = {"id": f"b{i}", "дата": "2026-12-01", "бумага": "X.US", "направление": "лонг", "W": 0.1, "L": 0.05,
+             "c": 0.002, "p": 0.5, "p_кода": 0.45, "E": 0.02, "отношение": 2.0, "срок_дней": 10, "оценка": 6,
+             "слово": word, "ступень": 2, "круг": 1, "shadow": shadow, "потрачено_usd": 3.0 + i}
+        J.seal_bet(b, path=j)
+        J.append({"тип": "вход", "ref": f"b{i}", "дата_входа": "2026-12-01", "цена_входа": 100}, path=j)
+        J.append({"тип": "исход", "ref": f"b{i}", "исход": "цель" if res > 0 else "выход", "дата_выхода": "2026-12-05",
+                  "результат": res}, path=j)
+    prices = {"SPY.US": {"2026-12-01": 100, "2026-12-05": 101}, "DBC.US": {"2026-12-01": 20, "2026-12-05": 20}}
+    board = B.compute(journal=j, decisions=tmp_path / "none.jsonl", prices=prices)
+    assert board["ставки"]["закрыто"] == 2 and board["тени"]["закрыто"] == 1
+    assert board["мало_данных"] and board["brier"] == 0.25
+    assert abs(board["бенчмарк_средний"] - 0.006) < 1e-9
+    t = B.text(board, monthly=True)
+    assert "Мало данных" in t and B.FRAME in t and "Рынок (60% SPY + 40% DBC)" in t

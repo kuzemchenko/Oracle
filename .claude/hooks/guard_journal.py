@@ -8,6 +8,7 @@ PROTECTED = [
     "journal/outcomes.jsonl",       # ревью 2026-07-04: вторая половина Brier/§11 — та же защита
     "journal/holdout_access.log",
     "journal/decisions_user.jsonl",
+    "journal/autopilot.jsonl",      # автопилот «Идея дня» (ТЗ 08.12): ставки/входы/исходы — только append_chained
 ]
 # Подстрочное совпадение прикрывает и сайдкары <журнал>.anchor.json / .lock (внешний якорь цепочки).
 

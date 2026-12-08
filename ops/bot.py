@@ -116,6 +116,11 @@ SCHEDULED_JOBS = (
     ("sector_map_auto", "sector_map", ("ops/sector_view.py", "tick"), (1, 2, 3, 4, 5, 6, 7), (7, 30)),
     # Q-ежедневный-комитет (владелец 22.11): самостоятельная работа над темами «что покопать» — после него, до $15 в день
     ("daily_committee_auto", "daily_committee", ("ops/daily_committee.py", "run", "--mode", "live"), (1, 2, 3, 4, 5, 6, 7), (5, 30)),
+    # автопилот «Идея дня» (ТЗ 08.12, слово владельца «включай всё сам»): торговые дни после заливки новостей и цен;
+    # праздники NYSE и повторный запуск того же дня автопилот отсекает сам. Заменяет daily_committee_auto.
+    ("autopilot_auto", "autopilot", ("orchestrator/autopilot.py", "run"), (1, 2, 3, 4, 5), (7, 10)),
+    # табло точности автопилота: пятница, одним сообщением (в последнюю пятницу месяца — подробный отчёт)
+    ("autopilot_board_push", "autopilot_board", ("ops/autopilot_board.py", "weekly", "--notify"), (5,), (17, 0)),
     # полка длинных тем (автопилот 15.11): воскресенье, снимок без LLM; сводка владельцу — отдельным флагом long_shelf_push
     ("long_shelf_auto", "long_shelf", ("ops/long_shelf.py", "tick"), (7,), (6, 0)),
 )
@@ -457,6 +462,14 @@ class Bot:
         # Ловим ТОЛЬКО короткий текст, совпавший с показанным вариантом (иначе это обычный вопрос).
         if not text.startswith("/") and self._capture_case_feedback(chat, text):
             return
+        # автопилот «Идея дня»: «согласен / против / пропускаю» или ответ-цитата на карточку → журнал решений
+        if not text.startswith("/"):
+            try:
+                import bot_autopilot as _BA
+                if _BA.capture_reply(self, chat, text, msg):
+                    return
+            except Exception as e:                       # noqa: BLE001 — сбой разбора ответа не ломает разговор
+                log("ответ на карточку автопилота не разобран", repr(e))
         # Flow-fix В1: ответ «1»/«2»/«3» на «Топ-3» → мгновенная защита выбранной идеи из готового суда.
         if not text.startswith("/") and self._capture_top3_pick(chat, text):
             return
@@ -3147,6 +3160,11 @@ class Bot:
             self._tick_notices()
         except Exception as e:                                   # noqa: BLE001
             log("tick notices ошибка", repr(e))
+        try:
+            import bot_autopilot as _BA
+            _BA.tick(self, now)
+        except Exception as e:                                   # noqa: BLE001
+            log("tick autopilot ошибка", repr(e))
         try:
             self._tick_theme_batch(now)
         except Exception as e:                                   # noqa: BLE001

@@ -85,6 +85,19 @@ def _run_resolve(args):
         print(f"  KILL §11: чисто (до порога {pp.get('порог')} разрешённых прогнозов — не применим)")
     if s["ошибок"]:
         print(f"  ⚠ ошибок сверки: {s['ошибок']}")
+    if not args.no_write:
+        # автопилот «Идея дня» — отдельный трек (в счёт 270 не идёт): входы и исходы его бумажных ставок.
+        # Сбой здесь не роняет основную сверку §10.10 (она уже записана выше).
+        try:
+            sys.path.insert(0, str(ROOT / "ops"))
+            import autopilot_journal as APJ
+            v = APJ.verify()
+            if v["ok"]:
+                APJ.resolve_all(log=lambda m: print(f"  {m}"))
+            else:
+                print(f"  ⚠ журнал автопилота повреждён — его сверка остановлена: {v}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  ⚠ сверка автопилота не выполнена: {type(e).__name__}: {e}")
     return 0
 
 
@@ -229,7 +242,7 @@ def main(argv=None):
     ap.add_argument("--mode",
                     choices=["auto", "live", "mock", "funnel", "theme", "multi", "event_first", "replay",
                              "edge_forward", "calibrate", "resolve", "masked", "ablation", "challenge",
-                             "challenge-digest"],
+                             "challenge-digest", "autopilot"],
                     default="auto",
                     help="auto/live/mock/funnel — полная воронка §6; theme — тематический режим §17.2 "
                          "(полный цикл по --asset, запечатывание прогноза); calibrate — калибровка §17.3; "
@@ -265,6 +278,10 @@ def main(argv=None):
                     help="challenge-digest: учитывать разборы с ts >= since (ISO, дата прошлого разбора)")
     args = ap.parse_args(argv)
 
+    if args.mode == "autopilot":
+        # автопилот «Идея дня» (ТЗ docs/TZ_autopilot_idea_dnya.md): --no-write = день без печати и карточки
+        from orchestrator import autopilot as AP
+        return AP.main(["run"] + (["--dry"] if args.no_write else []))
     if args.mode == "challenge":
         return _run_challenge(args)
     if args.mode == "challenge-digest":
