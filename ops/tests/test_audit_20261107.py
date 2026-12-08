@@ -416,3 +416,11 @@ def test_trade_claim_without_record_is_flagged():
     t = "Принято — отмечаю как реальную сделку: $241 в MU по цене пятницы $646.95."
     assert any(f["code"] == "trade" for f in CC.check(t, [], {}))
     assert not any(f["code"] == "trade" for f in CC.check("Сделку внесу по подтверждению брокера.", [], {}))
+
+
+def test_record_bet_description_mentions_long_horizon():
+    """Испытатель 08.12: агент сказал владельцу «годовую полку записать не может» — описание инструмента знало
+    только 3–13 недель, хотя chat_seal с 14.11 принимает длинный срок до 104 недель."""
+    import chat_seal as CS
+    desc = next(t["function"]["description"] for t in A.TOOL_SPECS if t["function"]["name"] == "record_bet")
+    assert f"до {CS.MAX_WEEKS_LONG} недель" in desc

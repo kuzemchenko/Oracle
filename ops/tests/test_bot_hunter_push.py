@@ -1385,14 +1385,17 @@ def test_status_back_from_waiting_to_active_is_announced(tmp_path, monkeypatch):
     """Испытатель 17.11: цена вернулась к границе входа → «действует» — владелец получает одну строку,
     а не остаётся с последним «по плану не входить»."""
     import datetime as _dt
+    import json as _json
     from ops import idea_revision as IR
     b, _notes = _setup(tmp_path, monkeypatch, [])
     d = b._ideas_dir()
     d.mkdir(parents=True, exist_ok=True)
-    (d / "idea_2026-11-04_FSLR.card.json").write_text(
-        (ROOT / "reports" / "ideas" / "idea_2026-11-04_FSLR.card.json").read_text("utf-8"), encoding="utf-8")
-    monkeypatch.setattr(IR, "REV_DIR", tmp_path / "rev")
     d0 = _dt.datetime.now(_dt.timezone.utc).date()                 # _idea_current смотрит на сегодняшнюю дату
+    card = _json.loads((ROOT / "reports" / "ideas" / "idea_2026-11-04_FSLR.card.json").read_text("utf-8"))
+    card["catalyst"]["date"] = str(d0 + _dt.timedelta(days=30))     # испытатель 08.12: катализатор 04.12 прошёл —
+    (d / "idea_2026-11-04_FSLR.card.json").write_text(              # тест проверяет «ждёт входа», не катализатор
+        _json.dumps(card, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(IR, "REV_DIR", tmp_path / "rev")
     day1, day2 = str(d0 - _dt.timedelta(days=2)), str(d0 - _dt.timedelta(days=1))
     prices = {"v": [(day1, 201.14)]}
     monkeypatch.setattr(IR, "closes_from_snapshot", lambda *a, **k: prices["v"])
