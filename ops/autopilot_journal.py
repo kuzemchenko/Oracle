@@ -51,18 +51,59 @@ class JournalBroken(RuntimeError):
     """Журнал не сходится с цепочкой или якорем — запись остановлена (иначе якорь «узаконит» усечение)."""
 
 
+def _intent_path(p):
+    return pathlib.Path(str(p) + ".intent.json")
+
+
+def _recover_intent(p):
+    """Обрыв между дозаписью строки и обновлением якоря (ревью Codex р.2): если журнал ровно совпадает с заранее
+    объявленным намерением (число строк и hash новой записи), якорь дописывается. Иной хвост не принимается."""
+    ip = _intent_path(p)
+    if not ip.exists():
+        return
+    try:
+        intent = json.loads(ip.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    recs = SEAL.read_predictions(p)
+    if len(recs) == intent.get("count") and recs and recs[-1].get(HASH) == intent.get("last_hash"):
+        ok_chain, _bad = SEAL.verify_chain(p, hash_field=HASH, prev_field=PREV, require_hash=True)
+        if ok_chain:
+            SEAL._write_anchor(p, intent["count"], intent["last_hash"])
+            ip.unlink()
+    elif len(recs) == intent.get("count", 0) - 1:
+        ip.unlink()                                       # строка не успела записаться — намерение снимается
+
+
 def append(rec, path=None):
-    """Единственный путь записи: ПОД ЛОКОМ сначала проверка цепочки и прежнего якоря, потом дозапись + новый якорь
-    (ревью Codex 08.12: без проверки потерянный хвост узаконивался следующей записью)."""
+    """Единственный путь записи. ПОД ЛОКОМ: (1) дозавершить оборванное намерение, (2) проверить цепочку и прежний
+    якорь (ревью Codex: без этого потерянный хвост узаконивался), (3) объявить намерение (ожидаемые число строк и
+    hash), (4) дописать строку, (5) обновить якорь, (6) снять намерение."""
     p = pathlib.Path(path or JOURNAL)
     rec = dict(rec)
     rec.setdefault("ts", SEAL.now_utc_iso())
+    rec.pop(HASH, None)
     with SEAL._locked(p):
+        _recover_intent(p)
         ok_chain, bad = SEAL.verify_chain(p, hash_field=HASH, prev_field=PREV, require_hash=True)
         ok_anchor, why = SEAL.verify_anchor(p, hash_field=HASH)
         if not (ok_chain and ok_anchor):
             raise JournalBroken(f"журнал автопилота повреждён: битые {bad}, якорь: {why} — запись остановлена")
-        return SEAL.append_chained(p, rec, hash_field=HASH, prev_field=PREV, lock=False)
+        recs = SEAL.read_predictions(p)
+        rec[PREV] = (recs[-1].get(HASH) if recs else None) or SEAL.GENESIS_PREV_HASH
+        rec[HASH] = SEAL._content_hash(rec, HASH)
+        ip = _intent_path(p)
+        tmp = ip.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"count": len(recs) + 1, "last_hash": rec[HASH]}), encoding="utf-8")
+        os.replace(tmp, ip)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        SEAL._write_anchor(p, len(recs) + 1, rec[HASH])
+        ip.unlink()
+    return rec
 
 
 def verify(path=None):

@@ -68,6 +68,7 @@ def compute(journal=None, decisions=None, prices=None, cfg=None):
           for b in main if b["вход"]]
     bm = [x for x in bm if x is not None]
     board["бенчмарк_средний"] = round(sum(bm) / len(bm), 6) if bm else None
+    board["бенчмарк_сопоставимых"] = len(bm)
     # 3. по оценкам
     board["по_словам"] = {w: A.summarize(res([b for b in main if b["ставка"].get("слово") == w]), size)
                           for w in ("сильная", "рабочая", "слабая")}
@@ -98,7 +99,8 @@ def text(board, monthly=False):
     share = "—" if s["доля_выигрышных"] is None else f"{s['доля_выигрышных'] * 100:.0f}%"
     lines.append(f"Ставки: записано {board['записано']}, закрыто {s['закрыто']}, выигрышных {share}, "
                  f"в среднем {_p(s['средний_результат'])} на ставку после издержек, всего ${s['сумма_usd']:+.0f} при $500 на идею.")
-    lines.append(f"Рынок (60% SPY + 40% DBC) за те же сроки: в среднем {_p(board['бенчмарк_средний'])}.")
+    lines.append(f"Рынок (60% SPY + 40% DBC) за те же сроки: в среднем {_p(board['бенчмарк_средний'])} "
+                 f"(сопоставимых ставок: {board['бенчмарк_сопоставимых']} из {s['закрыто']}).")
     pw = board["по_словам"]
     lines.append("По оценкам: " + "; ".join(f"{w} — {pw[w]['закрыто']} шт., {_p(pw[w]['средний_результат'])}"
                                             for w in ("сильная", "рабочая", "слабая")) + ".")

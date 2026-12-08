@@ -118,3 +118,25 @@ def test_each_card_has_its_own_reply_window(tmp_path):
     # просто слово — последней открытой (вторничной)
     assert BA.capture_reply(bot, 42, "согласен", {}, now=now, path=path)
     assert json.loads(path.read_text(encoding="utf-8").splitlines()[-1])["bet_id"] == "tue"
+
+
+
+def test_expired_quote_is_not_moved_to_new_card(tmp_path):
+    bot = _Bot()
+    mon = dt.datetime(2026, 12, 7, 7, 45, tzinfo=dt.timezone.utc)
+    tue = dt.datetime(2026, 12, 8, 7, 45, tzinfo=dt.timezone.utc)
+    bot.state["autopilot_cards"] = [{"bet_id": "mon", "mid": 1, "sent_at": mon.isoformat(), "replied": False},
+                                    {"bet_id": "tue", "mid": 2, "sent_at": tue.isoformat(), "replied": False}]
+    path = tmp_path / "d.jsonl"
+    assert BA.capture_reply(bot, 42, "против", {"reply_to_message": {"message_id": 1}},
+                            now=tue + dt.timedelta(hours=2), path=path)
+    assert not path.exists()                         # ничего не записано на вторничную ставку
+    assert "закрыто" in bot.tg.sent[-1]
+
+
+def test_missed_card_of_previous_day_is_delivered(tmp_path):
+    _card(tmp_path, day="2026-12-08")
+    bot = _Bot()
+    now = dt.datetime(2026, 12, 9, 6, 0, tzinfo=dt.timezone.utc)         # до времени сегодняшней карточки
+    assert BA.tick(bot, now, pres={"autopilot_push": True}, out_dir=tmp_path) == 777
+    assert bot.state["autopilot_cards"][-1]["day"] == "2026-12-08"

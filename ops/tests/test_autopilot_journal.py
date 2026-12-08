@@ -83,3 +83,34 @@ def test_append_refuses_after_lost_tail(tmp_path):
     with pytest.raises(J.JournalBroken):
         J.seal_day("2026-12-09", "без ставки", path=p)            # запись не «узаконивает» усечение
     assert not J.verify(p)["ok"]
+
+
+def test_crash_between_line_and_anchor_is_recovered_only_for_declared_tail(tmp_path, monkeypatch):
+    import json as _json
+    from mathlib import sealing as SEAL
+    p = tmp_path / "ap.jsonl"
+    J.seal_day("2026-12-08", "без ставки", path=p)
+    real = SEAL._write_anchor
+    calls = {"n": 0}
+
+    def crash(path, count, last):
+        calls["n"] += 1
+        raise RuntimeError("обрыв процесса до обновления якоря")
+    monkeypatch.setattr(SEAL, "_write_anchor", crash)
+    with pytest.raises(RuntimeError):
+        J.seal_day("2026-12-09", "без ставки", path=p)
+    monkeypatch.setattr(SEAL, "_write_anchor", real)
+    assert not J.verify(p)["ok"]                           # строка есть, якорь старый
+    J.seal_day("2026-12-10", "без ставки", path=p)         # намерение совпало — якорь дозавершён, запись идёт
+    assert J.verify(p)["ok"] and len(J.read(p)) == 3
+
+
+def test_undeclared_tail_is_not_accepted(tmp_path):
+    import json as _json
+    p = tmp_path / "ap.jsonl"
+    J.seal_day("2026-12-08", "без ставки", path=p)
+    rec = _json.loads(p.read_text(encoding="utf-8").splitlines()[0])
+    with open(p, "a", encoding="utf-8") as f:                 # чужая дописка в обход append, без намерения
+        f.write(_json.dumps(rec, ensure_ascii=False) + "\n")
+    with pytest.raises(J.JournalBroken):
+        J.seal_day("2026-12-09", "без ставки", path=p)

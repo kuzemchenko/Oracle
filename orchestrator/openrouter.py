@@ -190,8 +190,11 @@ class LiveClient(BaseClient):
             raise _Retryable("refusal", f"нет choices: {str(data)[:200]}")
         text = choices[0].get("message", {}).get("content") or ""
         if not str(text).strip():
-            # пустой/None контент — транзиент: фолбек на следующую модель цепочки (§26), а не падение
-            raise _Retryable("empty", f"пустой content от {model}: {str(data)[:160]}")
+            # пустой/None контент — транзиент: фолбек на следующую модель цепочки (§26), а не падение.
+            # Автопилот 08.12: попытка могла быть платной — цена передаётся дальше, чтобы её учёл страж трат.
+            e = _Retryable("empty", f"пустой content от {model}: {str(data)[:160]}")
+            e.cost = (data.get("usage") or {}).get("cost")
+            raise e
         usage = data.get("usage") or {}
         cost = usage.get("cost")  # OpenRouter возвращает реальную стоимость при usage.include
         return text, usage, cost
@@ -217,10 +220,17 @@ class LiveClient(BaseClient):
     RETRY_BACKOFF_S = (2.0, 5.0)
 
     def complete(self, role, system, user, *, agent_id, output_kind, exclude_family=None):
+        # автопилот (08.12): страж с проверкой ДО вызова (лимит ответа роли + верхняя оценка цены + все потолки).
+        # Обычные стражи (RunBudgetGuard) такого метода не имеют — поведение остальных режимов не меняется.
+        pre = getattr(self.cost_guard, "before", None) if self.cost_guard is not None else None
+        failed = getattr(self.cost_guard, "failed", None) if self.cost_guard is not None else None
         role_cfg = resolve_role(role, self.models)
         chain = filtered_chain(role_cfg, exclude_family, self.models)  # П10: фильтр семейства
         last_err = None
         for i, model in enumerate(chain):
+            if pre is not None:
+                pre(self, role, system, user, exclude_family, model)
+                role_cfg = resolve_role(role, self.models)   # страж мог задать лимит ответа роли
             try:
                 text, usage, cost = self._call_with_retry(model, role_cfg, system, user)
                 if i > 0:
@@ -233,11 +243,15 @@ class LiveClient(BaseClient):
                         "cost": cost, "fallback_index": i}
             except _Retryable as e:
                 last_err = f"{e.kind}: {e}"
-                log_cost(self.mode, agent_id, model, None, None, ok=False, run_id=self.run_id)
+                log_cost(self.mode, agent_id, model, None, getattr(e, "cost", None), ok=False, run_id=self.run_id)
+                if failed is not None:
+                    failed(getattr(e, "cost", None))
                 continue
             except Exception as e:  # сетевые/прочие — тоже триггер фолбека (§26)
                 last_err = f"error: {type(e).__name__}: {e}"
                 log_cost(self.mode, agent_id, model, None, None, ok=False, run_id=self.run_id)
+                if failed is not None:
+                    failed(None)
                 continue
         raise RuntimeError(f"все модели роли '{role}' исчерпаны для {agent_id}: {last_err}")
 

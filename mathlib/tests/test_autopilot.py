@@ -169,3 +169,8 @@ def test_no_signal_means_no_expected_profit():
         e = A.expectation(fp["p_win"], fp["win_mean"], A.avg_loss(fp, 0.05), 0.0)
         assert abs(e - fp["mean"]) < 1e-9                 # формула ТЗ = средний фактический результат путей
         assert abs(e) < 0.0015, (d, e)
+
+
+def test_benchmark_single_quote_inside_is_no_data():
+    px = {"SPY.US": {"2026-12-05": 100}, "DBC.US": {"2026-12-05": 20}}
+    assert A.benchmark_return(px, {"SPY.US": 0.6, "DBC.US": 0.4}, "2026-12-03", "2026-12-08") is None

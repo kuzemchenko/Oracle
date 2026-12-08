@@ -33,11 +33,25 @@ ZERO_LIMITS = {"budget": {"tokens_usd_month": 500, "total_usd_month": 700}, "per
 
 
 def stub_llm(role, system, user, run_id, exclude):
+    pay = json.loads(user)
+    facts = pay.get("факты") or {}
+    news = [n.get("адрес") for n in facts.get("новости") or [] if n.get("адрес")]
+    comp = (facts.get("компания") or {}).get("адрес")
+    links = pay.get("звенья") or []
+    last = max([z["номер"] for z in links] or [0])
+
+    def addr(no):                       # заглушка ссылается только на РЕАЛЬНЫЕ адреса пакета (исторические новости)
+        if no == 1:
+            return news[0] if news else None
+        if no == last:
+            return news[0] if news else comp
+        return news[0] if news else None
+    review = [{"номер": z["номер"], "ключевое": z.get("ключевое"), "подтверждение": "источник" if addr(z["номер"]) else
+               "нет данных", "адрес": addr(z["номер"])} for z in links]
     body = {"autopilot_recon": {"тезис": "заглушка ретро-проверки", "кто_продаёт": "заглушка: модель не вызывалась (П16)",
                                 "макродрайвер": json.loads(user).get("событие", "")[:40], "что_опровергнет": "нет данных",
                                 "неизвестно": ["нет данных"]},
-            "autopilot_reviewer": {"звенья": [{"номер": 1, "ключевое": True, "подтверждение": "источник", "адрес": "ретро"}],
-                                   "вердикт": "OK"},
+            "autopilot_reviewer": {"звенья": review, "вердикт": "OK"},
             "autopilot_critic": {"главное_возражение": "заглушка", "уже_в_цене": "нет данных", "манип_балл": 0},
             "autopilot_midjudge": {"вердикт": "устоял", "почему": "заглушка", "почему_возражение_не_разбило": "заглушка"},
             "autopilot_card": {}}[role]
@@ -88,7 +102,11 @@ def protocols():
         except (OSError, ValueError):
             continue
         if (p.get("граф_отбор") or {}).get("провизорный_трек") or (p.get("граф_отбор") or {}).get("money_трек"):
-            out[day] = (p, t + dt.timedelta(minutes=30))
+            # готовность = момент записи файла протокола (конец прогона), но не раньше старта
+            ready = max(t, dt.datetime.fromtimestamp(f.stat().st_mtime, tz=dt.timezone.utc))
+            if ready.date() != t.date():
+                ready = t + dt.timedelta(minutes=30)          # файл трогали позже (чекпоинт) — берём оценку
+            out[day] = (p, ready)
     return out
 
 
@@ -119,17 +137,20 @@ def _run_in(out):
     cfg = AP.load_cfg()
     px = Prices()
     days = protocols()
-    res = {"дней_с_протоколом": len(days), "дней": 0, "ставок": 0, "без_ставки": 0, "сбоев": 0}
+    res = {"дней_с_протоколом": len(days), "дней": 0, "ставок": 0, "без_ставки": 0, "сбоев": 0, "ступени": {}}
     for day, (p, ready) in sorted(days.items()):
         if not AP.is_trading_day(day, cfg):
             continue
         # перед решением дня — сверка по уже известным закрытиям (строго до этого дня): закрытая ставка не блокирует вход
-        J.resolve_all(path=journal, fetch=lambda s, since, day=day: [b for b in px.closes(s, since) if b[0] < day],
+        known_until = day if ready > A.session_close_utc(day) else (dt.date.fromisoformat(day) - dt.timedelta(days=1)).isoformat()
+        J.resolve_all(path=journal, fetch=lambda s, since, k=known_until: [b for b in px.closes(s, since) if b[0] <= k],
                       log=lambda *a: None)
         b = AP.Budget(cfg, day, limits=ZERO_LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
         r = AP.run_day(day, cfg=cfg, llm=stub_llm, budget=b, scan_fn=lambda d, p=p: p, court_fn=no_court,
                        fetch=px.ohlc, journal=journal, out_dir=out, card_words_fn=lambda D, st, bet: None, now=ready,
-                       log=lambda *a: None, estimate=lambda *a: 0.0)
+                       log=lambda *a: None, estimate=lambda *a: 0.0, facts_db=DB)
+        for st in (r.get("идеи") or {}).values():
+            res["ступени"][st.get("ступень") or 0] = res["ступени"].get(st.get("ступень") or 0, 0) + 1
         res["дней"] += 1
         res[{"ставка": "ставок", "без ставки": "без_ставки"}.get(r.get("статус"), "сбоев")] += 1
     J.resolve_all(path=journal, fetch=px.closes, log=lambda *a: None)

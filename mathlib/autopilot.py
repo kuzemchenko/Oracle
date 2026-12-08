@@ -282,7 +282,7 @@ def benchmark_return(prices_by_symbol, weights, start, end, slack_days=5):
         ds = sorted(px)
         sd = next((d for d in ds if start <= d <= s_hi), None)
         ed = next((d for d in reversed(ds) if e_lo <= d <= end), None)
-        if not sd or not ed or sd > ed or not px[sd] or not px[ed]:
+        if not sd or not ed or sd >= ed or not px[sd] or not px[ed]:     # одна котировка на оба конца — «нет данных»
             return None
         tot += float(w) * (px[ed] / px[sd] - 1)
     return round(tot, 6)

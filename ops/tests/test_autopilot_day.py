@@ -48,7 +48,9 @@ def _protocol(n=6, move=0.15, played=0.1, rel=0.8):
 def _llm_factory(cost=0.05, verdict="устоял", calls=None, manip=2, links_ok=True):
     def llm(role, system, user, run_id, exclude):
         pay = json.loads(user)
-        addr = ((pay.get("факты") or {}).get("цена") or {}).get("адрес")
+        facts = pay.get("факты") or {}
+        news = [n["адрес"] for n in facts.get("новости") or []] or [None]
+        comp = (facts.get("компания") or {}).get("адрес")
         if calls is not None:
             calls.append((role, run_id, exclude))
         fam = {"autopilot_recon": "anthropic/x", "autopilot_reviewer": "google/x", "autopilot_critic": "x-ai/x",
@@ -57,7 +59,8 @@ def _llm_factory(cost=0.05, verdict="устоял", calls=None, manip=2, links_o
         body = {"autopilot_recon": {"тезис": "событие двигает спрос", "кто_продаёт": "фонды по правилу ребалансировки",
                                     "макродрайвер": "спрос", "что_опровергнет": "отмена события", "неизвестно": ["сроки"]},
                 "autopilot_reviewer": {"звенья": ([{"номер": z["номер"], "ключевое": z["ключевое"],
-                                                    "подтверждение": "источник", "адрес": addr}
+                                                    "подтверждение": "источник",
+                                                    "адрес": news[0] if z["номер"] == 1 else (comp or news[0])}
                                                    for z in pay.get("звенья") or []] if links_ok else []),
                                        "вердикт": "OK"},
                 "autopilot_critic": {"главное_возражение": "рынок уже знает", "уже_в_цене": "частично", "манип_балл": manip},
@@ -79,8 +82,16 @@ def _court(outcome="УСТОЯЛА", prob=0.6, cost=0.4):
     return fn
 
 
+def _facts(c, mf, db=None, day=None):
+    return {"цена": {"последнее_закрытие": mf["last_close"], "адрес": f"база:quotes:{c['бумага']}"},
+            "новости": [{"заголовок": "событие", "адрес": "https://news.example/1", "дата": "2026-12-08"}],
+            "компания": {"имя": "X", "адрес": f"база:fundamentals:{c['бумага']}"}}
+
+
 def _run(tmp_path, monkeypatch, *, protocol=None, llm=None, court=None, budget=None, **kw):
     monkeypatch.setattr(AP, "_false_breakout", lambda mf: False)
+    monkeypatch.setattr(AP, "moved_against", lambda mf, d, **k: False)
+    monkeypatch.setattr(AP, "facts_pack", _facts)
     cfg = AP.load_cfg()
     b = budget or AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
     return AP.run_day(DAY, cfg=cfg, llm=llm or _llm_factory(), budget=b,
@@ -182,7 +193,7 @@ def test_failure_is_recorded_not_masked(tmp_path, monkeypatch):
     monkeypatch.setattr(AP, "_false_breakout", lambda mf: False)
     cfg = AP.load_cfg()
     b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
-    r = AP.run_day(DAY, cfg=cfg, llm=_llm_factory(), budget=b, scan_fn=boom, fetch=_fetch,
+    r = AP.run_day(DAY, cfg=cfg, llm=_llm_factory(), budget=b, scan_fn=boom, fetch=_fetch, court_fn=_court(),
                    journal=tmp_path / "ap.jsonl", out_dir=tmp_path / "out", estimate=lambda *a: 0.6,
                    now=dt.datetime(2026, 12, 9, 7, 20, tzinfo=dt.timezone.utc))
     assert r["статус"] == "сбой"
@@ -287,3 +298,82 @@ def test_call_bound_uses_prices_and_max_tokens():
     est = AP.call_bound("autopilot_recon", "x" * 1000, "y" * 1000, prices={"anthropic/claude-haiku-5.5": [1e-7, 5e-7]})
     # цепочка роли включает модели без цены в словаре → запасная (дорогая) цена — верхняя граница честно высокая
     assert est >= 2000 * 75e-6
+
+
+
+def test_quote_address_does_not_confirm_event():
+    links = [{"номер": 1, "ключевое": True}, {"номер": 2, "ключевое": True}]
+    facts = {"цена": {"адрес": "база:quotes:X"}, "новости": [], "компания": {"адрес": "база:fundamentals:X"}}
+    rev = {"звенья": [{"номер": 1, "подтверждение": "источник", "адрес": "база:quotes:X"},
+                      {"номер": 2, "подтверждение": "источник", "адрес": "база:fundamentals:X"}]}
+    assert AP.link_gaps(links, rev, facts) == [1]          # событие — только новостью; справка о компании — для звена 2
+
+
+def test_manip_failure_excludes_even_if_judge_not_reached(tmp_path, monkeypatch):
+    calls = []
+    base = _llm_factory(manip=9, calls=calls)
+
+    def llm(role, system, user, run_id, exclude):
+        if role == "autopilot_midjudge":
+            raise AP.BudgetStop("нет денег на судью")
+        return base(role, system, user, run_id, exclude)
+    r, _ = _run(tmp_path, monkeypatch, llm=llm)
+    for x in J.read(tmp_path / "ap.jsonl"):
+        if x["тип"] == "ставка" and not x["shadow"]:
+            assert (x.get("отчёт_§8") or {}).get("7_манипуляции", {}).get("балл_критика") != 9
+
+
+def test_judge_probability_zero_is_respected(tmp_path, monkeypatch):
+    r, _ = _run(tmp_path, monkeypatch, court=_court(prob=0.0))
+    for x in J.read(tmp_path / "ap.jsonl"):
+        if x["тип"] == "ставка" and not x["shadow"]:
+            assert x.get("p_суда") != 0.0, "ставка с нулевым шансом суда не может быть идеей дня"
+
+
+def test_court_quota_is_per_day_in_economy(tmp_path, monkeypatch):
+    seen = []
+    court = _court(outcome="РАЗБИТА")
+
+    def spy(day, st, key):
+        seen.append(key)
+        return court(day, st, key)
+    cfg = AP.load_cfg()
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=450, spent_day=0, spent_month_ap=0)   # экономный режим
+    assert b.economy
+    _run(tmp_path, monkeypatch, court=spy, budget=b)
+    assert len(seen) <= cfg["money"]["economy"]["court_n"]
+
+
+def test_veto_does_not_count_as_broken(tmp_path, monkeypatch):
+    r, _ = _run(tmp_path, monkeypatch, court=_court(outcome="ВЕТО"))
+    day = [x for x in J.read(tmp_path / "ap.jsonl") if x["тип"] == "день"][0]
+    assert not day.get("разбиты") or all(k not in (day.get("вето_суда") or []) for k in day["разбиты"])
+
+
+def test_recover_yesterday_decision_without_models(tmp_path, monkeypatch):
+    r, _ = _run(tmp_path, monkeypatch)
+    out = tmp_path / "out" / DAY
+    dec = json.loads((out / "decision.json").read_text(encoding="utf-8"))
+    (tmp_path / "ap.jsonl").unlink()
+    pathlib.Path(str(tmp_path / "ap.jsonl") + ".anchor.json").unlink()
+    (out / "card.json").unlink()
+    monkeypatch.setattr(AP, "_now", lambda: dt.datetime(2026, 12, 10, 7, 20, tzinfo=dt.timezone.utc))
+    done = AP.recover_pending(tmp_path / "out", tmp_path / "ap.jsonl", AP.load_cfg(), skip="2026-12-10")
+    assert done == [DAY] and (out / "card.json").exists()
+    ids = [x["id"] for x in J.read(tmp_path / "ap.jsonl") if x["тип"] == "ставка" and not x["shadow"]]
+    assert ids == [dec["ставка"]["id"]]
+
+
+def test_card_dates_follow_nyse_calendar():
+    cfg = AP.load_cfg()
+    assert AP.add_trading_days("2026-12-14", 10, cfg) == "2026-12-29"          # Рождество 25.12 — не сессия
+    t = "Записано по цене закрытия " + AP.ENTRY_MARK + ". Срок до " + AP.END_MARK + "."
+    assert AP.fill_card(t, "2026-12-14", 10, cfg) == "Записано по цене закрытия 14 декабря. Срок до 29 декабря."
+
+
+def test_scan_cap_checked_before_call():
+    cfg = AP.load_cfg()
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    b.charge("scan", None, 1.4)
+    with pytest.raises(AP.BudgetStop):
+        b.check("scan", None, 0.2)                   # 1.4 + 0.2 > потолка скана 1.5

@@ -37,19 +37,24 @@ def _hhmm(s, default=(7, 30)):
         return default
 
 
-def card_due(day, now, out_dir=None):
-    """Готовая и ещё не отправленная карточка дня или None."""
-    p = pathlib.Path(out_dir or OUT) / day / "card.json"
-    try:
-        card = json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if card.get("отправлено"):
-        return None
+def card_due(day, now, out_dir=None, days_back=5):
+    """Самая ранняя готовая и ещё не отправленная карточка за последние дни (дозавершённый после обрыва день
+    тоже доходит — ревью Codex р.2). Сегодняшняя — не раньше card_after_utc. Возвращает (день, карточка) или None."""
+    import datetime as _d
+    base = pathlib.Path(out_dir or OUT)
     hh, mm = _hhmm((_cfg().get("schedule") or {}).get("card_after_utc"))
-    if (now.hour, now.minute) < (hh, mm):
-        return None
-    return card
+    for back in range(days_back, -1, -1):
+        d = (_d.date.fromisoformat(day) - _d.timedelta(days=back)).isoformat()
+        try:
+            card = json.loads((base / d / "card.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if card.get("отправлено"):
+            continue
+        if d == day and (now.hour, now.minute) < (hh, mm):
+            continue
+        return d, card
+    return None
 
 
 def mark_sent(day, mid, now, out_dir=None):
@@ -69,8 +74,10 @@ def tick(bot, now=None, pres=None, out_dir=None):
         return None
     day = now.date().isoformat()
     sent = None
-    card = card_due(day, now, out_dir)
+    due = card_due(day, now, out_dir)
+    card = due[1] if due else None
     if card and card.get("текст"):
+        day = due[0]
         mid = bot._send_card(card["текст"], None)
         if mid is None:
             return None                                       # не дошло — повтор в следующий тик
@@ -147,8 +154,10 @@ def capture_reply(bot, chat, text, msg, now=None, path=None):
     if quoted is not None:
         target = next((c for c in wins if c.get("mid") == quoted), None)
         if target is not None and not _open(target):
-            target = None
-    if target is None and verdict is not None:
+            # цитата ИСТЁКШЕЙ карточки на другую ставку не переносится (ревью Codex р.2)
+            bot.tg.send_message(chat, "Окно ответа на эту карточку уже закрыто (24 часа) — ответ в сверку не записан.")
+            return True
+    if target is None and verdict is not None and quoted is None:
         target = next((c for c in reversed(wins) if _open(c)), None)
     if target is None:
         return False
