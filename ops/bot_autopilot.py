@@ -135,6 +135,9 @@ def tick(bot, now=None, pres=None, out_dir=None):
                     "Исследовательский инструмент, не инвестиционная рекомендация.")
         # слот дня — АТОМАРНО по UTC-дате доставки (создание файла с O_EXCL): из двух экземпляров бота шлёт один
         # (ревью Codex р.6); плюс «отправка начата» на карточке — при обрыве карточка сама не уйдёт второй раз
+        real = S.now_utc()
+        if real.date().isoformat() > day:
+            return None                               # сутки сменились за время тика — решит следующий тик (ревью Codex р.7)
         if not claim_slot(day, out_dir):
             return None
         bot.state["autopilot_sent_on"] = day

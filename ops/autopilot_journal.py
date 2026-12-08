@@ -221,7 +221,8 @@ def db_closes(symbol, since=None, db=None):
         return []
     con = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=30)
     try:
-        q = "SELECT date, close FROM quotes WHERE symbol=? AND close IS NOT NULL"
+        # сверка в СКОРРЕКТИРОВАННЫХ на сплиты и дивиденды ценах (ревью Codex р.7: сплит 2:1 давал ложный «выход»)
+        q = "SELECT date, COALESCE(adjusted_close, close) FROM quotes WHERE symbol=? AND close IS NOT NULL"
         args = [symbol]
         if since:
             q += " AND date>=?"
@@ -243,7 +244,8 @@ def eodhd_closes(symbol, since):
             rows = json.loads(r.read().decode("utf-8", "ignore"))
     except Exception:                                   # noqa: BLE001 — П8: нет данных, а не выдумка
         return []
-    return [(x["date"], float(x["close"])) for x in rows if x.get("close") is not None]
+    return [(x["date"], float(x.get("adjusted_close") if x.get("adjusted_close") is not None else x["close"]))
+            for x in rows if x.get("close") is not None]
 
 
 def closes(symbol, since, fetch=None):
@@ -268,13 +270,19 @@ def _half_days():
 
 
 # ───────────────────────────────────────────────── сверка
+class CalendarUnavailable(RuntimeError):
+    """Календарь сессий не прочитан — сверка откладывается (не подставляем обычные будни: ревью Codex р.7)."""
+
+
 def _calendar():
     try:
         import yaml
         cfg = yaml.safe_load((ROOT / "config" / "autopilot.yaml").read_text(encoding="utf-8")) or {}
-    except (OSError, ValueError):
-        cfg = {}
+    except (OSError, ValueError) as e:
+        raise CalendarUnavailable(str(e)) from e
     sch = cfg.get("schedule") or {}
+    if not sch.get("nyse_holidays"):
+        raise CalendarUnavailable("нет списка праздников NYSE")
     hol = set(sch.get("nyse_holidays") or [])
     wd = set(sch.get("weekdays") or [1, 2, 3, 4, 5])
 
@@ -296,7 +304,11 @@ def resolve_all(path=None, fetch=None, log=print):
     """Входы и исходы для всех незакрытых ставок и теней. Вход — закрытие ИМЕННО обещанной сессии (первая сессия
     после печати по календарю NYSE): нет её бара — ждём, а не берём следующий (ревью Codex р.6). Исход — только по
     непрерывной последовательности сессий: пробел в данных — ждём. Одна запись вход/исход на ставку (под локом)."""
-    trading, half = _calendar()
+    try:
+        trading, half = _calendar()
+    except CalendarUnavailable as e:
+        log(f"автопилот: сверка отложена — календарь сессий недоступен ({e})")
+        return {"входов": 0, "исходов": 0}
     bets, _ = state(path)
     n_in = n_out = 0
     for bid, b in bets.items():
@@ -306,7 +318,7 @@ def resolve_all(path=None, fetch=None, log=print):
         bars = dict(closes(st["бумага"], st["дата"], fetch=fetch))
         ent = b["вход"]
         if ent is None:
-            sess = A.entry_session(st["ts"], trading, half)
+            sess = st.get("сессия_входа") or A.entry_session(st["ts"], trading, half)
             if not sess or sess not in bars:
                 continue
             lv = A.levels(st, bars[sess])
@@ -321,7 +333,10 @@ def resolve_all(path=None, fetch=None, log=print):
             if d not in bars:
                 break                                    # пробел в данных: дальше не судим, ждём
             seq.append((d, bars[d]))
-        out = A.resolve(st, ent["цена_входа"], seq, horizon_days=int(st["срок_дней"]))
+        if ent["дата_входа"] not in bars:
+            continue                                     # цена входа в текущем ряду не найдена — ждём
+        # вход и последующие бары — из ОДНОГО текущего скорректированного ряда (сопоставимые единицы при сплите)
+        out = A.resolve(st, bars[ent["дата_входа"]], seq, horizon_days=int(st["срок_дней"]))
         if out:
             if append({"тип": "исход", "ref": bid, **out}, path, unique=("тип", "ref")) is not None:
                 n_out += 1

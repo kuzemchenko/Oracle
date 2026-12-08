@@ -416,3 +416,68 @@ def test_economy_counts_upcoming_reservation():
     b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=399.9, spent_day=11.9, spent_month_ap=11.9)
     with pytest.raises(AP.BudgetStop):
         b.check("court", "X", 0.4)                       # 399.9 + 0.4 ≥ 400 → экономный день $12; 11.9 + 0.4 > 12
+
+
+def test_unreadable_attempt_folder_stops_paid_calls(tmp_path, monkeypatch):
+    res = tmp_path / "state" / f"reserve_{DAY}.jsonl"
+    res.parent.mkdir()
+    res.write_text('{"id": "a", "usd": 19.9}\n', encoding="utf-8")
+
+    def boom(*a, **k):
+        raise PermissionError("нет доступа")
+    monkeypatch.setattr(AP.os, "listdir", boom)
+    with pytest.raises(AP.BudgetStop):
+        AP.Budget(AP.load_cfg(), DAY, costs_log=tmp_path / "c.jsonl", limits=LIMITS, reserve_path=res)
+
+
+def test_paid_attempts_stop_when_utc_day_changes(monkeypatch):
+    b = AP.Budget(AP.load_cfg(), DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    b.clock_check = True
+    monkeypatch.setattr(AP, "_now", lambda: dt.datetime(2026, 12, 10, 0, 0, 1, tzinfo=dt.timezone.utc))
+    with pytest.raises(AP.BudgetStop):
+        b.check("recon", "X", 0.1)
+
+
+def test_costs_read_error_blocks_reservation(tmp_path, monkeypatch):
+    costs = tmp_path / "c.jsonl"
+    costs.write_text("", encoding="utf-8")
+    b = AP.Budget(AP.load_cfg(), DAY, costs_log=costs, limits=LIMITS, reserve_path=tmp_path / "s" / f"reserve_{DAY}.jsonl")
+    import builtins
+    real = builtins.open
+
+    def bad(file, mode="r", *a, **k):
+        if str(file) == str(costs):
+            raise OSError("разовый сбой чтения")
+        return real(file, mode, *a, **k)
+    monkeypatch.setattr(builtins, "open", bad)
+    with pytest.raises(AP.BudgetStop):
+        b.check("recon", "X", 0.1)
+
+
+def test_wrong_field_types_from_model_do_not_break_day(tmp_path, monkeypatch):
+    base = _llm_factory()
+
+    def llm(role, system, user, run_id, exclude):
+        r = base(role, system, user, run_id, exclude)
+        body = json.loads(r["text"])
+        if role == "autopilot_recon":
+            body["макродрайвер"] = ["медь", "Китай"]          # список вместо строки
+            body["неизвестно"] = {"а": "сроки"}               # объект вместо списка
+        if role == "autopilot_card":
+            body["неизвестно"] = {"x": 1}
+        r["text"] = json.dumps(body, ensure_ascii=False)
+        return r
+    r, _ = _run(tmp_path, monkeypatch, llm=llm)
+    assert r["статус"] == "ставка" and not r["линт"]
+    bet = [x for x in J.read(tmp_path / "ap.jsonl") if x["тип"] == "ставка" and not x["shadow"]][0]
+    assert isinstance(bet["макродрайвер"], str) and bet.get("сессия_входа") == DAY
+
+
+def test_recon_quota_follows_economy_switch(tmp_path, monkeypatch):
+    cfg = AP.load_cfg()
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=399.0, spent_day=0, spent_month_ap=0)
+    calls = []
+    base = _llm_factory(cost=0.4, calls=calls)
+    _run(tmp_path, monkeypatch, llm=base, budget=b)
+    # $399 + первые разведки → экономный режим: квота разведки 3, а не 5
+    assert sum(1 for c in calls if c[0] == "autopilot_recon") <= cfg["money"]["economy"]["recon_n"]

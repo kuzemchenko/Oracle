@@ -177,3 +177,12 @@ def test_two_bot_instances_send_once(tmp_path):
     BA.tick(a, t, pres={"autopilot_push": True}, out_dir=tmp_path)
     BA.tick(b, t, pres={"autopilot_push": True}, out_dir=tmp_path)
     assert len(a.cards) + len(b.cards) == 1
+
+
+def test_tick_started_before_midnight_does_not_take_previous_day_slot(tmp_path, monkeypatch):
+    _card(tmp_path, day="2026-12-08")
+    bot = _Bot()
+    monkeypatch.setattr(BA.S, "now_utc", lambda: dt.datetime(2026, 12, 9, 0, 0, 1, tzinfo=dt.timezone.utc))
+    started = dt.datetime(2026, 12, 8, 23, 59, 59, tzinfo=dt.timezone.utc)
+    assert BA.tick(bot, started, pres={"autopilot_push": True}, out_dir=tmp_path) is None
+    assert not (tmp_path / "state" / "delivery_2026-12-08.claim").exists()

@@ -86,6 +86,7 @@ class Budget:
         self.mode_cap = float((lim.get("per_run_token_budget_usd") or {}).get("autopilot", m["day_cap_usd"]))
         self.costs_path = pathlib.Path(costs_log or COSTS)
         self.reserve_path = pathlib.Path(reserve_path) if reserve_path else None
+        self.clock_check = False                 # боевой день: при смене UTC-суток платные попытки прекращаются
         self._offset = None
         by_idea, by_stage = {}, {}
         if month_total is None or spent_day is None or spent_month_ap is None:
@@ -175,7 +176,13 @@ class Budget:
             return 0.0, 0.0, {}, {}
         day_t = month_t = 0.0
         by_idea, by_stage = {}, {}
-        for f in sorted(self.reserve_path.parent.glob(f"reserve_{self.day[:7]}-*.jsonl")):
+        d = self.reserve_path.parent
+        try:
+            names = os.listdir(d) if d.exists() else []
+        except OSError as e:
+            raise BudgetStop(f"папка файлов попыток не читается ({type(e).__name__}) — траты неизвестны") from e
+        files = sorted(d / n for n in names if n.startswith(f"reserve_{self.day[:7]}-") and n.endswith(".jsonl"))
+        for f in files:
             for a in self._read_attempts(f).values():
                 if "usd" not in a:
                     continue
@@ -255,12 +262,14 @@ class Budget:
         """Чужие траты месяца, записанные после старта: дочитываем журнал трат с прошлой границы ПОЛНЫХ строк."""
         if self._offset is None:
             return
+        if self._offset == 0 and not self.costs_path.exists():
+            return                                   # журнала трат нет и не было — чужих трат нет
         try:
             with open(self.costs_path, "rb") as f:
                 f.seek(self._offset)
                 chunk = f.read()
-        except OSError:
-            return
+        except OSError as e:
+            raise BudgetStop(f"журнал трат не дочитан ({type(e).__name__}) — месячный остаток неизвестен") from e
         end = chunk.rfind(b"\n") + 1
         if end <= 0:
             return
@@ -276,6 +285,8 @@ class Budget:
             self.month_other += float(r.get("cost_usd") or 0)
 
     def check(self, stage, idea, est):
+        if self.clock_check and _now().date().isoformat() != self.day:
+            raise BudgetStop(f"сутки сменились (день {self.day} закончился по UTC) — платные попытки прекращены")
         self.refresh()
         est = float(est)
         self._apply_mode(upcoming=est)           # режим — с учётом предстоящего резерва этой попытки
@@ -426,6 +437,63 @@ class StageGuard:
 
 
 # ═════════════════════════════════════════════════ вызовы моделей (через один шлюз)
+def as_text(v):
+    """Поле ответа модели → строка или None (ревью Codex р.7: список/объект вместо строки ронял день)."""
+    if v is None:
+        return None
+    if isinstance(v, str):
+        return v.strip() or None
+    if isinstance(v, (list, tuple)):
+        parts = [as_text(x) for x in v]
+        return "; ".join(p for p in parts if p) or None
+    if isinstance(v, dict):
+        return as_text(list(v.values()))
+    return str(v)
+
+
+def as_list(v):
+    if v is None:
+        return []
+    if isinstance(v, (list, tuple)):
+        return [t for t in (as_text(x) for x in v) if t]
+    t = as_text(v)
+    return [t] if t else []
+
+
+def as_number(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+SCHEMAS = {   # форма ответа каждой роли: текстовые поля, списки, числа (всё прочее — как есть)
+    "autopilot_recon": {"text": ("тезис", "кто_продаёт", "макродрайвер", "что_опровергнет"), "list": ("неизвестно",)},
+    "autopilot_critic": {"text": ("главное_возражение", "уже_в_цене", "манип_причина", "что_бы_изменило_мнение"),
+                         "num": ("манип_балл",)},
+    "autopilot_midjudge": {"text": ("вердикт", "почему", "почему_возражение_не_разбило")},
+    "autopilot_reviewer": {"text": ("вердикт", "почему")},
+    "autopilot_card": {"text": ("почему", "что_за_бумага", "возражение", "судья"), "list": ("неизвестно",)},
+}
+
+
+def normalize(role, obj):
+    if not isinstance(obj, dict):
+        return None
+    sch = SCHEMAS.get(role) or {}
+    out = dict(obj)
+    for k in sch.get("text", ()):
+        if k in out:
+            out[k] = as_text(out[k])
+    for k in sch.get("list", ()):
+        if k in out:
+            out[k] = as_list(out[k])
+    for k in sch.get("num", ()):
+        if k in out:
+            out[k] = as_number(out[k])
+    if role == "autopilot_reviewer":
+        out["звенья"] = [z for z in (out.get("звенья") or []) if isinstance(z, dict)] if isinstance(
+            out.get("звенья"), list) else []
+    return out
+
+
 def _parse_json(text):
     t = str(text or "").strip()
     t = re.sub(r"^```(?:json)?|```$", "", t, flags=re.M).strip()
@@ -469,7 +537,7 @@ class Caller:
             r = self.llm(role, system, user, run_id, exclude)
             self.budget.charge(stage, idea, r.get("cost"), est=est)
         self.models_used[f"{stage}:{role}"] = r.get("model")
-        return _parse_json(r.get("text")), r.get("model")
+        return normalize(role, _parse_json(r.get("text"))), r.get("model")
 
 
 def family(model):
@@ -820,7 +888,7 @@ class Day:
     def _open_state(self):
         drivers = {}
         for b in self.open_bets:
-            d = (b.get("макродрайвер") or "").strip().lower()
+            d = (as_text(b.get("макродрайвер")) or "").lower()
             if d:
                 drivers[d] = drivers.get(d, 0) + 1
         return drivers, {(b.get("бумага"), b.get("направление")) for b in self.open_bets}
@@ -830,10 +898,10 @@ class Day:
         req = self.cfg["requirements"]
         drivers, open_keys = self._open_state()
         r = st.get("разведка") or {}
-        who = r.get("кто_продаёт")
+        who = as_text(r.get("кто_продаёт"))
         if who and str(who).strip().lower() in ("нет данных", "—", "-"):
             who = None
-        drv = str(r.get("макродрайвер") or "").strip().lower()
+        drv = (as_text(r.get("макродрайвер")) or "").lower()
         liquid = (st["mf"].get("median_volume") or 0) >= _min_volume()
         return A.requirements(st["bet"], timing=st["timing"], ratio_min=req["ratio_min"],
                               horizon_min=req["horizon_days_min"], horizon_max=req["horizon_days_max"],
@@ -879,7 +947,13 @@ class Day:
         passed = []
         asked = 0
         for _s, k in scored:
-            if asked >= self.n["recon"]:          # квота — по ТЕКУЩЕМУ режиму перед каждой идеей (ревью Codex р.5)
+            try:
+                self.budget.refresh()
+                self.budget._apply_mode()
+            except BudgetStop as e:
+                self.note("стоп бюджета перед разведкой:", e)
+                break
+            if asked >= self.n["recon"]:          # квота — по ТЕКУЩЕМУ режиму перед каждой идеей (ревью Codex р.5–7)
                 break
             asked += 1
             st = self.ideas[k]
@@ -1095,7 +1169,8 @@ class Day:
             if "/" not in model:
                 continue                                   # автор неизвестен — П10 не проверить, не угадываем
             timing = day_timing(c, mf, req)                # тайминг заново на сегодняшних ценах
-            st = {"c": c, "bet": bet, "mf": mf, "timing": timing, "ступень": 1, "круг": 3, "разведка": e.get("разведка"),
+            st = {"c": c, "bet": bet, "mf": mf, "timing": timing, "ступень": 1, "круг": 3,
+                  "разведка": normalize("autopilot_recon", e.get("разведка")) or {},
                   "модели": {"разведка": model}, "со_скамейки": e["дата"]}
             self.counts["просмотрено"] += 1
             ok, fails, _ = self._full_requirements(st)
@@ -1393,15 +1468,14 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
     end = END_MARK                                     # заполняется fill_card по фактической сессии входа
     lv = bet["уровни_ориентир"]
     court = st.get("суд") or {}
-    judge_line = w.get("судья") or (court.get("почему_возможность") if court.get("исход") == "УСТОЯЛА"
-                                    else (st.get("промсудья") or {}).get("почему_возражение_не_разбило")
-                                    or "судья не проверял")
-    objection = w.get("возражение") or (st.get("критик") or {}).get("главное_возражение") or "критик не привлекался (идея прошла только разведку)"
-    unknown = w.get("неизвестно") or (st.get("разведка") or {}).get("неизвестно") or ["нет данных"]
-    if isinstance(unknown, str):
-        unknown = [unknown]
-    why = w.get("почему") or (st.get("разведка") or {}).get("тезис") or c["событие"]
-    what = w.get("что_за_бумага") or "нет данных о компании"
+    judge_line = as_text(w.get("судья")) or (as_text(court.get("почему_возможность")) if court.get("исход") == "УСТОЯЛА"
+                                             else as_text((st.get("промсудья") or {}).get("почему_возражение_не_разбило"))
+                                             ) or "судья не проверял"
+    objection = (as_text(w.get("возражение")) or as_text((st.get("критик") or {}).get("главное_возражение"))
+                 or "критик не привлекался (идея прошла только разведку)")
+    unknown = as_list(w.get("неизвестно")) or as_list((st.get("разведка") or {}).get("неизвестно")) or ["нет данных"]
+    why = as_text(w.get("почему")) or as_text((st.get("разведка") or {}).get("тезис")) or as_text(c["событие"]) or "нет данных"
+    what = as_text(w.get("что_за_бумага")) or "нет данных о компании"
     lines = [
         f"Идея дня, {_ru_date(day)}. Оценка: {grade} из 10, {word}.",
         "",
@@ -1572,6 +1646,10 @@ def finalize(decision, *, day, journal, out, cfg):
             main = dict(main, ts=real)
         decision["тени"] = [dict(sh, ts=real) for sh in decision.get("тени") or []]
     sealed = None
+    if main and main["id"] not in have:
+        # обещанная сессия входа — по фактическому времени печати и календарю NYSE, хранится в самой ставке
+        main = dict(main, сессия_входа=A.entry_session(main["ts"], lambda d: is_trading_day(d, cfg),
+                                                       (cfg.get("schedule") or {}).get("nyse_half_days") or []))
     if main:
         sealed = have.get(main["id"]) or J.seal_bet(main, path=journal)       # СНАЧАЛА печать, ПОТОМ карточка
     for sh in decision.get("тени") or []:
@@ -1702,7 +1780,9 @@ def _run_day_body(day, *, cfg, llm, budget, scan_fn, court_fn, fetch, journal, b
     import autopilot_journal as J
     half = (cfg.get("schedule") or {}).get("nyse_half_days") or []
     try:
-        budget = budget or Budget(cfg, day, reserve_path=base / "state" / f"reserve_{day}.jsonl")
+        if budget is None:
+            budget = Budget(cfg, day, reserve_path=base / "state" / f"reserve_{day}.jsonl")
+            budget.clock_check = not explicit_now
         budget.now_iso = now.isoformat(timespec="seconds") if explicit_now else None
         caller = Caller(budget, llm, day, estimate=estimate)
         open_b = [b["ставка"] for b in J.open_bets(journal)]

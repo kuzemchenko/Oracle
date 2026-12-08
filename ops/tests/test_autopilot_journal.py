@@ -195,3 +195,20 @@ def test_unicode_line_separator_in_text_does_not_split_record(tmp_path):
     p = tmp_path / "ap.jsonl"
     J.seal_day("2026-12-08", "без ставки", path=p, почему="заголовок с разделителем")
     assert J.read(p)[0]["почему"] == "заголовок с разделителем" and J.verify(p)["ok"]
+
+
+def test_resolution_waits_without_calendar(tmp_path, monkeypatch):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(), path=p)
+    monkeypatch.setattr(J, "_calendar", lambda: (_ for _ in ()).throw(J.CalendarUnavailable("нет файла")))
+    bars = [("2026-12-08", 100.0), ("2026-12-09", 104.0), ("2026-12-10", 111.0)]
+    assert J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None) == {"входов": 0, "исходов": 0}
+
+
+def test_promised_session_stored_in_bet_is_used(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(ts="2026-12-24T19:00:00+00:00", сессия_входа="2026-12-28", дата="2026-12-24"), path=p)
+    bars = [("2026-12-24", 90.0), ("2026-12-28", 100.0), ("2026-12-29", 112.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
+    bets, _ = J.state(p)
+    assert list(bets.values())[0]["вход"]["дата_входа"] == "2026-12-28"
