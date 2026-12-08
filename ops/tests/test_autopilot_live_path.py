@@ -70,17 +70,18 @@ def test_live_scan_builds_protocol_with_stage_guard(transport, monkeypatch, tmp_
         monkeypatch.setattr(EF.PROG, fn, lambda *a, **k: None)
     p = AP.live_scan(day)
     assert calls and "граф_отбор" in p
-    assert p["бюджет_прогона"]["вызовов"] == 1 and p["бюджет_прогона"]["без_стоимости"] == 0
+    # каждая HTTP-попытка учитывается: 503 без цены — резерв остаётся тратой, успешная — по цене
+    assert p["бюджет_прогона"]["вызовов"] == 2 and p["бюджет_прогона"]["без_стоимости"] == 1
     assert transport["attempts"] == 2                     # 503 и повтор — две HTTP-попытки
     assert transport["max_tokens"][-1] == AP.COURT_MAX_TOKENS   # страж задал жёсткий лимит ответа роли скана
-    assert abs(budget.by_stage["scan"] - 0.02) < 1e-9 and abs(budget.spent_day - 0.02) < 1e-9
+    assert abs(budget.by_stage["scan"] - 0.07) < 1e-9 and abs(budget.spent_day - 0.07) < 1e-9   # 0.05 резерв + 0.02
 
 
 def test_live_scan_stops_at_scan_cap(transport, monkeypatch):
     cfg = AP.load_cfg()
     budget = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
     day = _day(cfg, budget)
-    day.caller.estimate = lambda *a: 0.6          # верхняя оценка вызова: 3 попытки × 0.6 > потолка скана 1.5
+    day.caller.estimate = lambda *a: 1.6          # верхняя граница одной попытки больше потолка скана 1.5
     monkeypatch.setattr(EF.ES, "scan_events_live", lambda **k: {
         "источники": {}, "сырых_сигналов": 0, "статистических_после_FDR": 0, "топ_события": [],
         "новостные_события": [], "сигналы": [], "кандидат_события": []})
@@ -115,3 +116,61 @@ def test_live_caller_path_checks_before_and_books_failed_paid_attempt(transport,
     r, model = caller.ask("autopilot_recon", "autopilot_recon", {"x": 1}, stage="recon", idea="X.US_L")
     assert r == {"тезис": "т"}
     assert abs(budget.by_idea["X.US_L"] - 0.05) < 1e-9          # 0.03 пустой + 0.02 успешный
+
+
+
+class _Crash(BaseException):
+    """Смерть процесса посреди HTTP-запроса (не перехватывается обычными except Exception)."""
+
+
+def test_restart_after_paid_attempt_keeps_money_and_one_delivery(transport, monkeypatch, tmp_path):
+    import autopilot_journal as J
+    import bot_autopilot as BA
+    cfg = AP.load_cfg()
+    costs = tmp_path / "costs.jsonl"
+    costs.write_text("", encoding="utf-8")
+    res = tmp_path / "state" / f"reserve_{DAY}.jsonl"
+    # процесс 1: попытка зарезервирована на диске и отправлена — процесс умер до известной цены
+    b1 = AP.Budget(cfg, DAY, costs_log=costs, limits=LIMITS, reserve_path=res)
+    caller = AP.Caller(b1, None, DAY, estimate=lambda *a: 0.4)
+
+    def die(self, model, role_cfg, system, user):
+        transport["attempts"] += 1
+        raise _Crash()
+    monkeypatch.setattr(OR.LiveClient, "_one_call", die)
+    with pytest.raises(_Crash):
+        caller.ask("autopilot_recon", "autopilot_recon", {"x": 1}, stage="recon", idea="X.US_L")
+    # процесс 2: бюджет восстановлен с диска — неснятый резерв = трата (деньги не потеряны)
+    b2 = AP.Budget(cfg, DAY, costs_log=costs, limits=LIMITS, reserve_path=res)
+    assert abs(b2.spent_day - 0.4) < 1e-9 and abs(b2.by_idea["X.US_L"] - 0.4) < 1e-9
+    # доставка: бот отправил карточку и умер до отметки «отправлено» — после рестарта второй раз не шлёт
+    out = tmp_path / "out"
+    (out / DAY).mkdir(parents=True)
+    (out / DAY / "card.json").write_text(json.dumps({"дата": DAY, "статус": "без ставки", "ставка": None,
+                                                     "текст": "Идея дня: ставки нет.\n" + AP.FRAME},
+                                                    ensure_ascii=False), encoding="utf-8")
+
+    class Bot:
+        def __init__(self, state):
+            self.state, self.chat_id, self.sent = state, 1, []
+            self.tg = type("T", (), {"send_message": lambda *a, **k: None})()
+
+        def save(self):
+            pass
+
+        def _send_card(self, text, kb):
+            self.sent.append(text)
+            return 555
+
+        def _log_delivery(self, *a, **k):
+            pass
+    shared = {}
+    bot = Bot(shared)
+    now = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
+    monkeypatch.setattr(BA, "mark_sent", lambda *a, **k: (_ for _ in ()).throw(_Crash()))
+    with pytest.raises(_Crash):
+        BA.tick(bot, now, pres={"autopilot_push": True}, out_dir=out)
+    monkeypatch.undo()
+    bot2 = Bot(dict(shared))                                  # тот же сохранённый state после рестарта
+    assert BA.tick(bot2, now + dt.timedelta(minutes=2), pres={"autopilot_push": True}, out_dir=out) is None
+    assert len(bot.sent) == 1 and bot2.sent == []

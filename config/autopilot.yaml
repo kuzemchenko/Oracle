@@ -51,6 +51,20 @@ requirements:                        # минимальные требовани
   late_fraction: 0.8                 # отыгранность ≥ 0.8 → ПОЗДНО
   early_fraction: 0.0                # отыгранность < 0 (цена пошла против тезиса) → РАНО, в лист ожидания
 
+prices_fallback_usd_per_mtok:        # запасные цены ($ за млн токенов вход/выход) — каталог OpenRouter 08.12; только если
+  anthropic/claude-opus-4.8: [5, 25]  # каталог и его кэш недоступны (холодный старт). Иначе — дорогая заглушка 15/75.
+  anthropic/claude-sonnet-4.6: [3, 15]
+  anthropic/claude-haiku-5.5: [0.1, 0.5]
+  anthropic/claude-fable-5: [10, 50]
+  openai/gpt-5.5: [5, 30]
+  openai/gpt-5-mini: [0.25, 2]
+  openai/gpt-6.1-terra: [1, 8]
+  google/gemini-3.1-pro-preview: [2, 12]
+  google/gemini-3.5-flash: [1.5, 9]
+  x-ai/grok-4.3: [1.25, 2.5]
+  deepseek/deepseek-chat-v3.1: [0.25, 0.95]
+  moonshotai/kimi-k2.5: [0.5, 2.5]
+
 exit_rule:                           # правило выхода ставит КОД (единого действующего правила не было — этап 0)
   name: "half_horizon_sigma"
   k_sigma: 0.5                       # L = k × σ_дневн × √(срок)

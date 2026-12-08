@@ -65,8 +65,24 @@ def _recover_intent(p):
         return
     try:
         intent = json.loads(ip.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if "size" not in intent or "line" not in intent:
+        # намерение прежнего формата (только число строк и hash): дозаписать якорь, если журнал ровно совпадает
+        try:
+            recs = SEAL.read_predictions(p)
+        except ValueError:
+            return
+        if len(recs) == intent.get("count") and recs and recs[-1].get(HASH) == intent.get("last_hash"):
+            if SEAL.verify_chain(p, hash_field=HASH, prev_field=PREV, require_hash=True)[0]:
+                SEAL._write_anchor(p, intent["count"], intent["last_hash"])
+                ip.unlink()
+        elif len(recs) == intent.get("count", 0) - 1:
+            ip.unlink()
+        return
+    try:
         size0, line = int(intent["size"]), intent["line"].encode("utf-8")
-    except (OSError, ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError, AttributeError):
         return
     size = p.stat().st_size if p.exists() else 0
     if size == size0:
@@ -82,6 +98,15 @@ def _recover_intent(p):
         with open(p, "r+b") as f:
             f.truncate(size0)
         ip.unlink()
+
+
+def recover(path=None):
+    """Дозавершить оборванную запись ПОД ЛОКОМ — вызывается до первого чтения журнала (ревью Codex р.4)."""
+    p = pathlib.Path(path or JOURNAL)
+    if not _intent_path(p).exists():
+        return
+    with SEAL._locked(p):
+        _recover_intent(p)
 
 
 def append(rec, path=None):
@@ -120,6 +145,7 @@ def append(rec, path=None):
 
 def verify(path=None):
     p = pathlib.Path(path or JOURNAL)
+    recover(p)
     ok_chain, bad = SEAL.verify_chain(p, hash_field=HASH, prev_field=PREV, require_hash=True)
     ok_anchor, why = SEAL.verify_anchor(p, hash_field=HASH)
     return {"ok": ok_chain and ok_anchor, "битые": bad, "якорь": why}
@@ -152,7 +178,8 @@ def seal_day(day, status, **fields):
 
 
 def state(path=None):
-    """Свёртка событий: {id: {ставка, вход, исход}} + дни."""
+    """Свёртка событий: {id: {ставка, вход, исход}} + дни. Сначала — дозавершение оборванной записи."""
+    recover(path)
     bets, days = {}, {}
     for r in read(path):
         t = r.get("тип")

@@ -1026,14 +1026,14 @@ def run_event_first(mode="mock", k=3, horizon_days=5, write=True, run_id=None, s
             from data import trends as _TR
             внимание_покрытие = AF.annotate_ideas(con, картограф_идеи, треки,
                                                   asof=now.isoformat(timespec="seconds"), run_id=run_id,
-                                                  fix_keys=(mode != "mock"),   # mock реестр не трогает (П16)
+                                                  fix_keys=(mode != "mock" and stage_proposals),   # mock реестр не трогает (П16)
                                                   track_candidates=AF.track_candidates_for(
                                                       треки, universe=universe,
                                                       chain_keys={(pc.get("chain") or {}).get("id"):
                                                                   list(pc.get("ключи") or [])
                                                                   for pc in (pcs or [])
                                                                   if (pc.get("chain") or {}).get("id")}),
-                                                  fetcher=(None if mode == "mock" else
+                                                  fetcher=(None if (mode == "mock" or not stage_proposals) else
                                                            # кэп режет annotate_ideas (fetch_cap) —
                                                            # здесь cap=len, чтобы кэпы не рассинхр.
                                                            (lambda keys: _TR.fetch_keywords_now(

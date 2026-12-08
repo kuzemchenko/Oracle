@@ -295,9 +295,12 @@ def test_budget_restores_idea_spend_from_costs(tmp_path):
 
 
 def test_call_bound_uses_prices_and_max_tokens():
-    est = AP.call_bound("autopilot_recon", "x" * 1000, "y" * 1000, prices={"anthropic/claude-haiku-5.5": [1e-7, 5e-7]})
-    # цепочка роли включает модели без цены в словаре → запасная (дорогая) цена — верхняя граница честно высокая
-    assert est >= 2000 * 75e-6
+    # граница = максимум по цепочке роли: (байты ввода × вход + лимит ответа × выход) × 1.15
+    est = AP.call_bound("autopilot_recon", "x" * 1000, "y" * 1000, prices={"anthropic/claude-haiku-5.5": [1e-7, 5e-7],
+                        "deepseek/deepseek-chat-v3.1": [2.5e-7, 9.5e-7], "openai/gpt-5-mini": [2.5e-7, 2e-6]})
+    assert abs(est - round((2000 * 2.5e-7 + 2000 * 2e-6) * 1.15, 6)) < 1e-9
+    unknown = AP.call_bound("autopilot_recon", "x", "y", prices={}, model="vendor/unknown-model")
+    assert unknown >= 2000 * 75e-6                       # модели нет ни в каталоге, ни в запасных — дорогая заглушка
 
 
 

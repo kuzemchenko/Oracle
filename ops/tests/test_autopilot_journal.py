@@ -100,8 +100,8 @@ def test_crash_between_line_and_anchor_is_recovered_only_for_declared_tail(tmp_p
     with pytest.raises(RuntimeError):
         J.seal_day("2026-12-09", "без ставки", path=p)
     monkeypatch.setattr(SEAL, "_write_anchor", real)
-    assert not J.verify(p)["ok"]                           # строка есть, якорь старый
-    J.seal_day("2026-12-10", "без ставки", path=p)         # намерение совпало — якорь дозавершён, запись идёт
+    assert J.verify(p)["ok"]                               # проверка сама дозавершила объявленную запись
+    J.seal_day("2026-12-10", "без ставки", path=p)
     assert J.verify(p)["ok"] and len(J.read(p)) == 3
 
 
@@ -142,3 +142,28 @@ def test_half_written_line_is_rolled_back(tmp_path, monkeypatch):
     monkeypatch.setattr(builtins, "open", real_open)
     J.seal_day("2026-12-10", "без ставки", path=p)          # оборванная строка снята, запись идёт
     assert J.verify(p)["ok"] and [r["дата"] for r in J.read(p)] == ["2026-12-08", "2026-12-10"]
+
+
+def test_half_line_is_repaired_before_first_read(tmp_path, monkeypatch):
+    import builtins
+    p = tmp_path / "ap.jsonl"
+    J.seal_day("2026-12-08", "без ставки", path=p)
+    real_open = builtins.open
+
+    def broken_open(file, mode="r", *a, **k):
+        f = real_open(file, mode, *a, **k)
+        if str(file) == str(p) and "a" in mode:
+            w = f.write
+
+            def half(s):
+                w(s[: len(s) // 2])
+                f.flush()
+                raise RuntimeError("обрыв")
+            f.write = half
+        return f
+    monkeypatch.setattr(builtins, "open", broken_open)
+    with pytest.raises(RuntimeError):
+        J.seal_day("2026-12-09", "без ставки", path=p)
+    monkeypatch.setattr(builtins, "open", real_open)
+    bets, days = J.state(p)                                  # чтение не падает: строка снята до чтения
+    assert list(days) == ["2026-12-08"] and J.verify(p)["ok"]

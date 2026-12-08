@@ -42,7 +42,7 @@ class _Bot:
 def _card(tmp, day="2026-12-09", status="ставка"):
     p = tmp / day
     p.mkdir(parents=True)
-    (p / "card.json").write_text(json.dumps({"дата": day, "статус": status, "текст": "Идея дня…", "ставка": "ap_x"},
+    (p / "card.json").write_text(json.dumps({"дата": day, "статус": status, "текст": "Идея дня…\nИсследовательский инструмент, не инвестиционная рекомендация.", "ставка": "ap_x"},
                                             ensure_ascii=False), encoding="utf-8")
 
 
@@ -54,7 +54,7 @@ def test_card_sent_once_after_time(tmp_path):
     assert BA.tick(bot, early, pres={"autopilot_push": True}, out_dir=tmp_path) is None
     assert BA.tick(bot, late, pres={"autopilot_push": True}, out_dir=tmp_path) == 777
     assert BA.tick(bot, late, pres={"autopilot_push": True}, out_dir=tmp_path) is None   # второй раз не шлёт
-    assert bot.cards == ["Идея дня…"] and bot.state["autopilot_cards"][-1]["bet_id"] == "ap_x"
+    assert bot.cards[0].startswith("Идея дня…") and len(bot.cards) == 1 and bot.state["autopilot_cards"][-1]["bet_id"] == "ap_x"
     assert BA.tick(_Bot(), late, pres={"autopilot_push": False}, out_dir=tmp_path) is None
 
 
@@ -146,12 +146,23 @@ def test_one_card_per_day_older_archived(tmp_path):
     _card(tmp_path, day="2026-12-07")
     (tmp_path / "2026-12-08").mkdir()
     (tmp_path / "2026-12-08" / "card.json").write_text(json.dumps({"дата": "2026-12-08", "статус": "ставка",
-                                                                   "текст": "сегодня", "ставка": "ap_t"},
+                                                                   "текст": "сегодня\nИсследовательский инструмент, не инвестиционная рекомендация.", "ставка": "ap_t"},
                                                                   ensure_ascii=False), encoding="utf-8")
     bot = _Bot()
     t = dt.datetime(2026, 12, 8, 7, 45, tzinfo=dt.timezone.utc)
     assert BA.tick(bot, t, pres={"autopilot_push": True}, out_dir=tmp_path) == 777
     assert BA.tick(bot, t + dt.timedelta(minutes=5), pres={"autopilot_push": True}, out_dir=tmp_path) is None
-    assert bot.cards == ["сегодня"]                                   # одна карточка в день, сегодняшняя
+    assert len(bot.cards) == 1 and bot.cards[0].startswith("сегодня")   # одна карточка в день, сегодняшняя
     old = json.loads((tmp_path / "2026-12-07" / "card.json").read_text(encoding="utf-8"))
     assert old.get("архив") and not old.get("отправлено")
+
+
+
+def test_card_failing_lint_is_not_sent_as_is(tmp_path):
+    (tmp_path / "2026-12-09").mkdir()
+    (tmp_path / "2026-12-09" / "card.json").write_text(json.dumps({"дата": "2026-12-09", "статус": "ставка",
+                                                                   "текст": "без рамки", "ставка": "ap_z"},
+                                                                  ensure_ascii=False), encoding="utf-8")
+    bot = _Bot()
+    BA.tick(bot, dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc), pres={"autopilot_push": True}, out_dir=tmp_path)
+    assert bot.cards and "не прошла проверку" in bot.cards[0] and "без рамки" not in bot.cards[0]

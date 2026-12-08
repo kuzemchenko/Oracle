@@ -105,7 +105,7 @@ def protocols():
             # готовность = момент записи файла протокола (конец прогона), но не раньше старта
             ready = max(t, dt.datetime.fromtimestamp(f.stat().st_mtime, tz=dt.timezone.utc))
             if ready.date() != t.date():
-                ready = t + dt.timedelta(hours=2)             # файл трогали позже — берём заведомо позднюю оценку
+                continue                                      # время окончания неизвестно — день не используем (не угадываем)
             out[day] = (p, ready)
     return out
 

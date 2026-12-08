@@ -21,6 +21,7 @@ import argparse
 import datetime as _dt
 import json
 import math
+import os
 import pathlib
 import random
 import re
@@ -65,12 +66,15 @@ class BudgetStop(Exception):
 
 
 class Budget:
-    """Три потолка (идея / день / месяц) + резерв под суд. Проверка — ДО вызова по ВЕРХНЕЙ оценке его цены (вход ×
-    тариф + жёсткий лимит ответа × тариф, см. call_bound). Месяц — и свой потолок автопилота, и общий потолок моделей
-    проекта (limits.yaml tokens_usd_month), не общий бюджет с данными (ревью Codex 08.12). После перезапуска траты дня
-    и траты по идеям восстанавливаются из journal/costs.jsonl по run_id ap_<день>_<ступень>_<идея>."""
+    """Три потолка (идея / день / месяц) + резерв под суд. Проверка — ДО каждой HTTP-попытки по ВЕРХНЕЙ границе её
+    цены; попытка сначала РЕЗЕРВИРУЕТСЯ на диске (reserve_<день>.jsonl), резерв снимается только при известной цене
+    (ревью Codex р.4: обрыв после отправки не должен терять деньги). После перезапуска траты дня = известные цены из
+    journal/costs.jsonl + неснятые резервы. Месяц — свой потолок автопилота и потолок моделей проекта; чужие траты
+    дочитываются перед каждой проверкой, экономный режим пересчитывается на лету."""
 
-    def __init__(self, cfg, day, *, costs_log=None, limits=None, month_total=None, spent_day=None, spent_month_ap=None):
+    def __init__(self, cfg, day, *, costs_log=None, limits=None, month_total=None, spent_day=None, spent_month_ap=None,
+                 reserve_path=None):
+        self.cfg = cfg
         m = cfg["money"]
         self.day = day
         lim = limits
@@ -78,42 +82,56 @@ class Budget:
             from mathlib import limits as L
             lim = L.load_limits()
         self.tokens_month_cap = float(lim["budget"]["tokens_usd_month"])
-        mode_cap = float((lim.get("per_run_token_budget_usd") or {}).get("autopilot", m["day_cap_usd"]))
-        by_idea = {}
+        self.mode_cap = float((lim.get("per_run_token_budget_usd") or {}).get("autopilot", m["day_cap_usd"]))
         self.costs_path = pathlib.Path(costs_log or COSTS)
-        self._offset = None                                  # с какого места журнала трат читать чужие новые строки
+        self.reserve_path = pathlib.Path(reserve_path) if reserve_path else None
+        self._offset = None
+        by_idea = {}
         if month_total is None or spent_day is None or spent_month_ap is None:
-            md, dd, ma, by_idea = self._from_costs(self.costs_path, day, day[:7])
-            try:
-                self._offset = self.costs_path.stat().st_size
-            except OSError:
-                self._offset = 0
+            md, dd, ma, by_idea, self._offset = self._from_costs(self.costs_path, day, day[:7])
+            rd, rby = self._open_reserves()
+            dd += rd
+            md += rd
+            ma += rd
+            for k, v in rby.items():
+                by_idea[k] = by_idea.get(k, 0.0) + v
             month_total = md if month_total is None else month_total
             spent_day = dd if spent_day is None else spent_day
             spent_month_ap = ma if spent_month_ap is None else spent_month_ap
         self.spent_day = float(spent_day)
-        self.month_other = float(month_total) - float(spent_day)      # всё, кроме сегодняшнего автопилота (без двойного счёта)
+        self.month_other = float(month_total) - float(spent_day)      # всё, кроме сегодняшнего автопилота
         self.month_ap0 = float(spent_month_ap) - float(spent_day)
-        econ = m["economy"]
-        self.economy = float(month_total) >= econ["trigger_fraction"] * self.tokens_month_cap
-        self.day_cap = min(mode_cap, econ["day_cap_usd"] if self.economy else m["day_cap_usd"])
-        self.court_cap = econ["court_cap_usd"] if self.economy else m["idea_caps_usd"]["court"]
-        self.reserve = min(float(m["court_reserve_usd"]), self.court_cap, self.day_cap)
         self.month_cap = float(m["month_cap_usd"])
-        self.idea_caps = dict(m["idea_caps_usd"], court=self.court_cap)
         self.scan_cap = float(m["scan_cap_usd"])
         self.margin = float(m["per_call_margin_usd"])
         self.by_idea = dict(by_idea)
         self.by_stage = {}
         self.log = []
+        self._apply_mode()
+
+    def _apply_mode(self):
+        """Экономный режим — сам, при 80% месячного потолка моделей; пересчитывается при каждом дочитывании трат."""
+        m = self.cfg["money"]
+        econ = m["economy"]
+        self.economy = (self.month_other + self.spent_day) >= econ["trigger_fraction"] * self.tokens_month_cap
+        self.day_cap = min(self.mode_cap, econ["day_cap_usd"] if self.economy else m["day_cap_usd"])
+        self.court_cap = econ["court_cap_usd"] if self.economy else m["idea_caps_usd"]["court"]
+        self.reserve = min(float(m["court_reserve_usd"]), self.court_cap, self.day_cap)
+        self.idea_caps = dict(m["idea_caps_usd"], court=self.court_cap)
 
     @staticmethod
     def _from_costs(path, day, month):
+        """Известные цены месяца из журнала трат; смещение — после последней ПОЛНОЙ строки того же чтения."""
         tot = dd = ma = 0.0
         by = {}
+        offset = 0
         p = pathlib.Path(path)
         if p.exists():
-            for ln in p.read_text(encoding="utf-8").splitlines():
+            with open(p, "rb") as f:
+                data = f.read()
+            end = data.rfind(b"\n") + 1
+            offset = end
+            for ln in data[:end].decode("utf-8", "ignore").splitlines():
                 try:
                     r = json.loads(ln)
                 except ValueError:
@@ -121,50 +139,106 @@ class Budget:
                 if r.get("mode") == "mock" or not str(r.get("ts", "")).startswith(month):
                     continue
                 rid = str(r.get("run_id") or "")
-                if r.get("cost_usd") is None and rid.startswith("ap_"):
-                    c = DEFAULT_FAILED_ATTEMPT_USD          # цена вызова автопилота неизвестна — не ноль
-                else:
-                    c = float(r.get("cost_usd") or 0)
+                c = r.get("cost_usd")
+                if c is None:
+                    continue                                 # цена неизвестна: её покрывает неснятый резерв попытки
+                c = float(c)
                 tot += c
                 if rid.startswith("ap_"):
                     ma += c
                     if rid.startswith(f"ap_{day}"):
                         dd += c
-                        parts = rid.split("_", 3)            # ap, день, ступень, идея
+                        parts = rid.split("_", 3)
                         if len(parts) == 4 and parts[3] and parts[3] != "day":
                             by[parts[3]] = by.get(parts[3], 0.0) + c
-        return tot, dd, ma, by
+        return tot, dd, ma, by, offset
+
+    def _open_reserves(self):
+        """Неснятые резервы попыток (обрыв до известной цены) — считаются потраченными."""
+        if not self.reserve_path or not self.reserve_path.exists():
+            return 0.0, {}
+        held, done = {}, set()
+        for ln in self.reserve_path.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if r.get("снят"):
+                done.add(r["id"])
+            else:
+                held[r["id"]] = r
+        tot, by = 0.0, {}
+        for rid, r in held.items():
+            if rid in done:
+                continue
+            tot += float(r["usd"])
+            if r.get("идея"):
+                by[r["идея"]] = by.get(r["идея"], 0.0) + float(r["usd"])
+        return tot, by
+
+    def _persist(self, rec):
+        if not self.reserve_path:
+            return
+        self.reserve_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.reserve_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+
+    def reserve_attempt(self, stage, idea, est):
+        """Проверка всех потолков → резерв верхней границы попытки (на диск ДО отправки запроса)."""
+        self.check(stage, idea, est)
+        import uuid
+        rid = uuid.uuid4().hex
+        self._persist({"id": rid, "ts": _now().isoformat(timespec="seconds"), "ступень": stage, "идея": idea,
+                       "usd": round(float(est), 6)})
+        self.charge(stage, idea, None, est=est)
+        return {"id": rid, "est": float(est), "stage": stage, "idea": idea}
+
+    def settle_attempt(self, token, cost):
+        """Известна цена — резерв заменяется ценой (поправка в учёте) и снимается; неизвестна — резерв остаётся тратой."""
+        if token is None or not isinstance(cost, (int, float)):
+            return
+        delta = float(cost) - token["est"]
+        self.spent_day += delta
+        self.by_stage[token["stage"]] = self.by_stage.get(token["stage"], 0.0) + delta
+        if token["idea"]:
+            self.by_idea[token["idea"]] = self.by_idea.get(token["idea"], 0.0) + delta
+        self.log.append({"ступень": token["stage"], "идея": token["idea"], "usd": round(delta, 6), "поправка": True})
+        self._persist({"id": token["id"], "снят": True, "цена": float(cost)})
 
     def _day_room(self, stage):
         return self.day_cap - (0.0 if stage in ("court", "card") else self.reserve) - self.spent_day
 
     def available(self, stage, idea=None):
-        """Сколько ещё можно потратить на этой ступени (минимум из всех потолков)."""
+        self.refresh()
         room = [self._day_room(stage), self.month_cap - self.month_ap0 - self.spent_day,
                 self.tokens_month_cap - self.month_other - self.spent_day]
         cap = self.idea_caps.get(stage)
         if idea and cap is not None:
             room.append(cap - self.by_idea.get(idea, 0.0))
         if stage == "scan":
-            room.append(self.scan_cap)
+            room.append(self.scan_cap - self.by_stage.get("scan", 0.0))
         return round(min(room), 6)
 
     def free(self, stage):
         return round(self._day_room(stage), 6)
 
     def refresh(self):
-        """Чужие траты месяца, появившиеся после старта (бот, другие режимы): дочитываем журнал трат с прошлого места.
-        Свои вызовы (run_id ap_<день>) уже учтены в spent_day. Сужает окно гонки до одного вызова (ревью Codex р.3)."""
+        """Чужие траты месяца, записанные после старта: дочитываем журнал трат с прошлой границы ПОЛНЫХ строк."""
         if self._offset is None:
             return
         try:
             with open(self.costs_path, "rb") as f:
                 f.seek(self._offset)
                 chunk = f.read()
-                self._offset = f.tell()
         except OSError:
             return
-        for ln in chunk.decode("utf-8", "ignore").splitlines():
+        end = chunk.rfind(b"\n") + 1
+        if end <= 0:
+            return
+        self._offset += end
+        for ln in chunk[:end].decode("utf-8", "ignore").splitlines():
             try:
                 r = json.loads(ln)
             except ValueError:
@@ -173,13 +247,14 @@ class Budget:
             if r.get("mode") == "mock" or rid.startswith(f"ap_{self.day}") or not str(r.get("ts", "")).startswith(self.day[:7]):
                 continue
             self.month_other += float(r.get("cost_usd") or 0)
+        self._apply_mode()
 
     def check(self, stage, idea, est):
         self.refresh()
         est = float(est)
         if est > self._day_room(stage):
             raise BudgetStop(f"дневной потолок ${self.day_cap:.2f} (потрачено ${self.spent_day:.2f}, резерв под суд "
-                             f"${self.reserve:.2f}, верхняя оценка вызова ${est:.2f}) — ступень {stage}")
+                             f"${self.reserve:.2f}, верхняя граница вызова ${est:.2f}) — ступень {stage}")
         cap = self.idea_caps.get(stage) if stage != "card" else self.idea_caps.get("court")
         if idea and cap is not None and self.by_idea.get(idea, 0.0) + est > cap:
             raise BudgetStop(f"потолок на идею ${cap} (ступень {stage}, идея {idea})")
@@ -194,7 +269,7 @@ class Budget:
         if isinstance(cost, (int, float)):
             c = float(cost)
         else:
-            c = float(est if est is not None else self.margin)   # без цены — верхняя оценка, не ноль (M7)
+            c = float(est if est is not None else self.margin)   # без цены — верхняя граница, не ноль
         self.spent_day += c
         self.by_stage[stage] = self.by_stage.get(stage, 0.0) + c
         if idea:
@@ -241,6 +316,15 @@ def model_prices(out_dir=None, refresh=True):
         return cache.get("цены") or {}
 
 
+def _spare_prices():
+    """Запасные цены из config/autopilot.yaml ($/млн → $/токен) — на холодный старт без каталога и кэша."""
+    try:
+        raw = (load_cfg().get("prices_fallback_usd_per_mtok") or {})
+        return {m: [float(v[0]) / 1e6, float(v[1]) / 1e6] for m, v in raw.items()}
+    except Exception:                                         # noqa: BLE001
+        return {}
+
+
 def call_bound(role, system, user, exclude=None, *, models=None, prices=None, max_tokens=None, model=None):
     """Верхняя граница цены ОДНОГО вызова: (байты ввода × цена входа + лимит ответа × цена выхода) × 1.15.
     Байты UTF-8 — не меньше числа токенов (токен ≥ 1 байта), поэтому это граница, а не оценка (ревью Codex р.2).
@@ -251,24 +335,26 @@ def call_bound(role, system, user, exclude=None, *, models=None, prices=None, ma
     out_tok = int(max_tokens or cfg.get("max_tokens") or DEFAULT_MAX_TOKENS)
     in_tok = len(system.encode("utf-8")) + len(user.encode("utf-8"))
     prices = prices or {}
+    spare = _spare_prices()
     worst = 0.0
     for m in chain:
-        pin, pout = prices.get(m) or FALLBACK_PRICE
+        pin, pout = prices.get(m) or spare.get(m) or FALLBACK_PRICE
         worst = max(worst, in_tok * pin + out_tok * pout)
     return round(worst * 1.15, 6)
 
 
 class StageGuard:
-    """Страж ОДНОЙ ступени для LiveClient (cost_guard): ДО каждой попытки — лимит ответа роли (в копии назначений
-    моделей клиента), верхняя граница цены и все потолки; после — фактическая цена; платная неудачная попытка —
-    тоже в счёт. Для скана отказ = RunBudgetExceeded: event_first штатно останавливается с пометкой «ОСТАНОВ»."""
+    """Страж ступени для LiveClient (cost_guard). before() — один раз на модель: лимит ответа роли (в копии назначений
+    моделей клиента) и верхняя граница цены попытки. attempt_start() — перед КАЖДОЙ HTTP-попыткой (и повтором):
+    все потолки + резерв на диск. attempt_done() — известная цена заменяет резерв; неизвестная — резерв остаётся.
+    Для скана отказ = RunBudgetExceeded: event_first штатно останавливается с пометкой «ОСТАНОВ»."""
 
     def __init__(self, budget, stage, idea, *, prices=None, estimate=None, scan=False):
         self.budget, self.stage, self.idea = budget, stage, idea
         self.prices, self.estimate, self.scan = prices, estimate, scan
-        self.last_est = budget.margin
+        self.est = budget.margin
         self.spent_usd = 0.0
-        self.calls = 0                       # поля, которые читает протокол event_first (ревью Codex р.3: их не было)
+        self.calls = 0                       # поля, которые читает протокол event_first
         self.unaccounted_calls = 0
         self.estimated_usd = 0.0
         self.mode = "autopilot"
@@ -285,34 +371,33 @@ class StageGuard:
                         cfg.setdefault("max_tokens", COURT_MAX_TOKENS)
             client.models = m
             self._capped.add(id(client))
-        est = (self.estimate(role, system, user, exclude) if self.estimate else
-               call_bound(role, system, user, exclude, models=client.models, prices=self.prices, model=model))
-        # одна проверка покрывает и повторы той же модели при 429/5xx (до RETRIES_PER_MODEL+1 запросов)
-        est = est * (1 + int(getattr(client, "RETRIES_PER_MODEL", 0)))
-        self.last_est = est
+        self.est = float(self.estimate(role, system, user, exclude) if self.estimate else
+                         call_bound(role, system, user, exclude, models=client.models, prices=self.prices, model=model))
+
+    def attempt_start(self, model):
         try:
-            self.budget.check(self.stage, self.idea, est)
+            return self.budget.reserve_attempt(self.stage, self.idea, self.est)
         except BudgetStop as e:
             if self.scan:
                 from orchestrator import run_budget as RB
                 raise RB.RunBudgetExceeded("autopilot", self.budget.spent_day, self.budget.day_cap) from e
             raise
 
-    def _book(self, cost):
+    def attempt_done(self, token, cost, ok):
         self.calls += 1
-        if not isinstance(cost, (int, float)):
+        if isinstance(cost, (int, float)):
+            self.spent_usd += float(cost)
+            self.budget.settle_attempt(token, cost)
+        else:
             self.unaccounted_calls += 1
-            self.estimated_usd += self.last_est
-        self.spent_usd += self.budget.charge(self.stage, self.idea, cost, est=self.last_est)
+            self.spent_usd += self.est
+            self.estimated_usd += self.est
 
-    def add(self, cost):
-        self._book(cost)
-
-    def failed(self, cost):
-        self._book(cost)
+    def add(self, cost):                      # учёт уже сделан по попыткам (attempt_*); оставлено для совместимости
+        pass
 
     def __call__(self, cost):
-        self.add(cost)
+        pass
 
 
 # ═════════════════════════════════════════════════ вызовы моделей (через один шлюз)
@@ -474,6 +559,12 @@ def candidates_from_protocol(protocol):
     full = {}
     for ki in protocol.get("картограф_идеи") or []:
         nodes = sorted(ki.get("узлы_каскада") or [], key=lambda u: u.get("порядок") or 0)
+        # путь ДО узла, к которому привязана бумага (в т.ч. средний узел), а не только до дальнего (ревью Codex р.4)
+        for idx, u in enumerate(nodes):
+            path = [x.get("узел") for x in nodes[: idx + 1] if x.get("узел")]
+            for sym in u.get("тикеры") or []:
+                if sym and path:
+                    full.setdefault((sym, ki.get("событие")), path)
         texts = [u.get("узел") for u in nodes if u.get("узел")]
         for sym in ki.get("все_инструменты") or [ki.get("актив")]:
             if sym and texts:
@@ -657,14 +748,17 @@ class Day:
         self.courts_today = 0                   # квота суда — на день, не на один вызов court() (ревью Codex р.2)
         self.court_reached = False
         self.protocol = None
+
+    @property
+    def n(self):
+        """Квоты ступеней — по ТЕКУЩЕМУ режиму бюджета (экономный может включиться посреди дня)."""
         ld = self.cfg["ladder"]
-        if budget.economy:
-            e = cfg["money"]["economy"]
-            self.n = {"recon": e["recon_n"], "stress": e["stress_n"], "stress_max": e["stress_n"], "court": e["court_n"],
-                      "court_max": e["court_n"]}
-        else:
-            self.n = {"recon": ld["recon_n"], "stress": ld["stress_n"], "stress_max": ld["stress_max"],
-                      "court": ld["court_n"], "court_max": ld["court_max"]}
+        if self.budget.economy:
+            e = self.cfg["money"]["economy"]
+            return {"recon": e["recon_n"], "stress": e["stress_n"], "stress_max": e["stress_n"], "court": e["court_n"],
+                    "court_max": e["court_n"]}
+        return {"recon": ld["recon_n"], "stress": ld["stress_n"], "stress_max": ld["stress_max"],
+                "court": ld["court_n"], "court_max": ld["court_max"]}
 
     def note(self, *a):
         self.log.append(" ".join(str(x) for x in a))
@@ -1456,8 +1550,16 @@ def finalize(decision, *, day, journal, out, cfg):
             text = fill_card(text, ed, main["срок_дней"], cfg)
         max_len = int((cfg.get("card") or {}).get("max_len", 1800))
         text = _trim(text, max_len)
+        problems = lint_card(text, max_len)
+        if problems and decision.get("текст_запасной"):
+            alt = decision["текст_запасной"]
+            if main and sealed is not None:
+                alt = fill_card(alt, ed, main["срок_дней"], cfg)
+            alt = _trim(alt, max_len)
+            if not lint_card(alt, max_len):
+                text, problems = alt, []
         _write_card(out, {"дата": day, "статус": decision["статус"], "текст": text,
-                          "ставка": main["id"] if main else None, "линт": lint_card(text, max_len)})
+                          "ставка": main["id"] if main else None, "линт": problems})
 
 
 def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn=None, fetch=None, journal=None,
@@ -1552,7 +1654,7 @@ def _run_day_body(day, *, cfg, llm, budget, scan_fn, court_fn, fetch, journal, b
     import autopilot_journal as J
     half = (cfg.get("schedule") or {}).get("nyse_half_days") or []
     try:
-        budget = budget or Budget(cfg, day)
+        budget = budget or Budget(cfg, day, reserve_path=base / "state" / f"reserve_{day}.jsonl")
         budget.now_iso = now.isoformat(timespec="seconds") if explicit_now else None
         caller = Caller(budget, llm, day, estimate=estimate)
         open_b = [b["ставка"] for b in J.open_bets(journal)]
@@ -1649,7 +1751,8 @@ def _run_day_body(day, *, cfg, llm, budget, scan_fn, court_fn, fetch, journal, b
                   журнал_хода=D.log)
     if seal:
         rec["ts"] = ts
-        dec = {"статус": "ставка", "текст": template, "ts": ts, "ts_историческое": explicit_now, "ставка": rec,
+        dec = {"статус": "ставка", "текст": template, "текст_запасной": build(None), "ts": ts,
+               "ts_историческое": explicit_now, "ставка": rec,
                "тени": shadows, "линт": problems, "день": dict(day_fields, ставка=rec["id"])}
         _decision_save(out, dec)
         finalize(dec, day=day, journal=journal, out=out, cfg=cfg)

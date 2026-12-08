@@ -202,14 +202,30 @@ class LiveClient(BaseClient):
     def _call_with_retry(self, model, role_cfg, system, user):
         """_one_call + ретраи с бэкоффом на ТРАНЗИЕНТНЫХ ошибках (429/5xx) той же модели (M6)."""
         attempt = 0
+        # автопилот (08.12): страж с резервом на КАЖДУЮ HTTP-попытку (сохраняется на диск до отправки, снимается при
+        # известной цене). У обычных стражей этих методов нет — поведение остальных режимов не меняется.
+        g = self.cost_guard
+        start = getattr(g, "attempt_start", None) if g is not None else None
+        done = getattr(g, "attempt_done", None) if g is not None else None
         while True:
+            token = start(model) if start is not None else None
             try:
-                return self._one_call(model, role_cfg, system, user)
+                out = self._one_call(model, role_cfg, system, user)
             except _Retryable as e:
+                if done is not None:
+                    done(token, getattr(e, "cost", None), ok=False)
                 if e.kind not in self.RETRY_KINDS or attempt >= self.RETRIES_PER_MODEL:
                     raise
                 time.sleep(self.RETRY_BACKOFF_S[min(attempt, len(self.RETRY_BACKOFF_S) - 1)])
                 attempt += 1
+                continue
+            except Exception:
+                if done is not None:
+                    done(token, None, ok=False)
+                raise
+            if done is not None:
+                done(token, out[2], ok=True)
+            return out
 
     # Ревью 2026-07-04 M6: транзиентный 429/5xx раньше СРАЗУ уводил на следующую модель — короткий
     # rate-limit выжигал всю цепочку фолбеков за секунды без единой повторной попытки (для П10-ролей
@@ -223,7 +239,6 @@ class LiveClient(BaseClient):
         # автопилот (08.12): страж с проверкой ДО вызова (лимит ответа роли + верхняя оценка цены + все потолки).
         # Обычные стражи (RunBudgetGuard) такого метода не имеют — поведение остальных режимов не меняется.
         pre = getattr(self.cost_guard, "before", None) if self.cost_guard is not None else None
-        failed = getattr(self.cost_guard, "failed", None) if self.cost_guard is not None else None
         role_cfg = resolve_role(role, self.models)
         chain = filtered_chain(role_cfg, exclude_family, self.models)  # П10: фильтр семейства
         last_err = None
@@ -244,14 +259,10 @@ class LiveClient(BaseClient):
             except _Retryable as e:
                 last_err = f"{e.kind}: {e}"
                 log_cost(self.mode, agent_id, model, None, getattr(e, "cost", None), ok=False, run_id=self.run_id)
-                if failed is not None:
-                    failed(getattr(e, "cost", None))
                 continue
             except Exception as e:  # сетевые/прочие — тоже триггер фолбека (§26)
                 last_err = f"error: {type(e).__name__}: {e}"
                 log_cost(self.mode, agent_id, model, None, None, ok=False, run_id=self.run_id)
-                if failed is not None:
-                    failed(None)
                 continue
         raise RuntimeError(f"все модели роли '{role}' исчерпаны для {agent_id}: {last_err}")
 
