@@ -297,6 +297,11 @@ def candidates_from_protocol(protocol):
         for i, n in enumerate(g.get(key) or []):
             full = n.get("полный_ход")
             sym = n.get("актив")
+            restored = False
+            if full in (None, 0) and n.get("edge") not in (None, 0) and (n.get("отыгранность_узла") or 0) < 1:
+                # протоколы до 02.11 не несли полного хода: остаток edge = полный × (1 − отыгранность) → восстановить
+                full = float(n["edge"]) / (1.0 - float(n.get("отыгранность_узла") or 0))
+                restored = True
             if not sym or full in (None, 0):
                 continue
             direction = A.LONG if full > 0 else A.SHORT
@@ -309,7 +314,7 @@ def candidates_from_protocol(protocol):
                         "событие": n.get("событие") or n.get("цепочка") or "нет данных", "цепочка": n.get("цепочка"),
                         "звенья": [u.get("узел") for u in (n.get("узлы_каскада") or []) if u.get("узел")],
                         "ярусы": n.get("ярусы"), "лаг_дней": n.get("лаг_дней"), "трек": track,
-                        "балл_графа": n.get("score") or 0.0, "ранг_графа": i})
+                        "балл_графа": n.get("score") or 0.0, "ранг_графа": i, "ход_восстановлен": restored})
     # события по силе: лучший балл кандидата
     ev = {}
     for c in out:
@@ -332,7 +337,9 @@ def split_circles(cands, cfg):
 def horizon_for(c, cfg):
     r = cfg["requirements"]
     lag = c.get("лаг_дней") or 0
-    return int(max(r["horizon_days_min"], min(r["horizon_days_max"], max(r["horizon_days_default"], int(lag) + 10))))
+    # срок = ожидаемый лаг движения + 2 недели запаса, в рамках 2–8 недель ТЗ. Ход измерителя амплитуды считан по
+    # окну шока в несколько дней; растягивать срок без причины = раздувать шум (и уровень выхода) без роста цели.
+    return int(max(r["horizon_days_min"], min(r["horizon_days_max"], int(lag) + r["horizon_days_min"])))
 
 
 def code_bet(c, mf, cfg):
@@ -968,6 +975,21 @@ def no_bet_text(day, counts, closest, reason, journal=None):
     return s
 
 
+def narrow_search_line(journal=None, cfg=None, day=None):
+    """ТЗ: «если дней без ставки больше трёх за десять торговых — сообщить, что поиск слишком узкий, и предложить
+    расширить источники; смягчать требования запрещено». Считается по журналу (включая текущий день, если записан)."""
+    import autopilot_journal as J
+    cfg = cfg or load_cfg()
+    w = cfg.get("watch") or {}
+    _, days = J.state(journal)
+    last = [days[d] for d in sorted(days)[-int(w.get("narrow_search_window", 10)):]]
+    n = sum(1 for d in last if d.get("статус") == "без ставки")
+    if n <= int(w.get("narrow_search_days", 3)):
+        return None
+    return (f"Дней без ставки за последние {len(last)} торговых: {n}. Поиск слишком узкий: требования не смягчаю, "
+            "предлагаю расширить источники — больше событий в скан, длинные темы полки, бумаги «в зоне» режима распродажи.")
+
+
 def failure_text(day, reason):
     return (f"Идея дня, {_ru_date(day)}: сбой, идеи нет. Причина: {reason}. День записан как сбой, а не как «нет идей».\n"
             + FRAME)
@@ -1041,7 +1063,12 @@ def bet_record(day, k, st, bet, grade, word, *, shadow, budget, models, circle):
             "вердикт_прочности": st.get("вердикт_прочности"), "суд": st.get("суд"),
             "потрачено_usd": round(budget.by_idea.get(k, 0.0), 4), "модели": st.get("модели") or models,
             "уровни_ориентир": bet["уровни_ориентир"], "издержки_оценены": bet.get("издержки_оценены"),
-            "отчёт_§8": section8(st, bet, grade, word), "shadow": shadow}
+            "отчёт_§8": section8(st, bet, grade, word), "shadow": shadow, "ts": budget_ts(budget)}
+
+
+def budget_ts(budget):
+    """Время печати = момент решения дня (в боевом режиме — сейчас; в ретро-проверке — утро исторического дня)."""
+    return getattr(budget, "now_iso", None) or _now().isoformat(timespec="seconds")
 
 
 def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn=None, fetch=None, journal=None,
@@ -1049,6 +1076,7 @@ def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn
     """Один день автопилота. Всегда заканчивается записью: ставка / без ставки / сбой (сбой не маскируется)."""
     import autopilot_journal as J
     cfg = cfg or load_cfg()
+    explicit_now = now is not None                 # ретро-проверка/тест: печать датируется историческим утром
     now = now or _now()
     day = day or now.date().isoformat()
     out = pathlib.Path(out_dir or OUT) / day
@@ -1063,6 +1091,7 @@ def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn
         return result
     try:
         budget = budget or Budget(cfg, day)
+        budget.now_iso = now.isoformat(timespec="seconds") if explicit_now else None
         caller = Caller(budget, llm or live_llm, day)
         open_b = [b["ставка"] for b in J.open_bets(journal)]
         D = Day(day, cfg, budget, caller, fetch=fetch, scan_fn=scan_fn, court_fn=court_fn, journal=journal,
@@ -1073,7 +1102,7 @@ def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn
         result.update(статус="сбой", причина=reason, трасса=traceback.format_exc()[-2000:])
         text = failure_text(day, _human_failure(e))
         if seal:
-            J.seal_day(day, "сбой", path=journal, причина=reason)
+            J.seal_day(day, "сбой", path=journal, причина=reason, ts=budget_ts(budget))
             _write_card(out, {"дата": day, "статус": "сбой", "текст": text, "ставка": None})
         _write(out / "day.json", result)
         return result
@@ -1103,8 +1132,12 @@ def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn
         text = no_bet_text(day, D.counts, closest, reason, journal)
         result.update(статус="без ставки", ближе_всех=closest, почему=reason, бюджет=budget.summary())
         if seal:
-            J.seal_day(day, "без ставки", path=journal, счёт=D.counts, ближе_всех=closest, почему=reason,
+            J.seal_day(day, "без ставки", path=journal, ts=budget_ts(budget), счёт=D.counts, ближе_всех=closest, почему=reason,
                        потрачено_usd=round(budget.spent_day, 4), разбиты=broken, кругов=D.circles_done)
+            narrow = narrow_search_line(journal, cfg)
+            if narrow:
+                text = text.replace(FRAME, narrow + "\n" + FRAME)
+                result["узкий_поиск"] = narrow
             _write_card(out, {"дата": day, "статус": "без ставки", "текст": text, "ставка": None})
         result["карточка"] = text
         _write(out / "day.json", result)
@@ -1144,7 +1177,7 @@ def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn
             except ValueError as e:
                 D.note("тень не записана:", e)
         money = (money_seal_fn or live_money_seal)(D, st)
-        J.seal_day(day, "ставка", path=journal, ставка=rec["id"], hash=sealed[J.HASH], счёт=D.counts,
+        J.seal_day(day, "ставка", path=journal, ts=budget_ts(budget), ставка=rec["id"], hash=sealed[J.HASH], счёт=D.counts,
                    потрачено_usd=round(budget.spent_day, 4), разбиты=broken, кругов=D.circles_done,
                    денежный_трек=money)
         _write_card(out, {"дата": day, "статус": "ставка", "текст": text, "ставка": rec["id"], "линт": problems})

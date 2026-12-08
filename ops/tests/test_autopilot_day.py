@@ -203,3 +203,13 @@ def test_card_lint_catches_problems():
     assert AP.lint_card("x" * 2000, 1800)
     assert "нет строки-рамки" in AP.lint_card("текст", 1800)
     assert AP.lint_card("Покупай сейчас ap_1 " + AP.FRAME, 1800)
+
+
+def test_narrow_search_line_after_four_empty_days_of_ten(tmp_path):
+    j = tmp_path / "ap.jsonl"
+    for i, st in enumerate(["ставка", "без ставки", "без ставки", "без ставки"]):
+        J.seal_day(f"2026-12-0{i + 1}", st, path=j)
+    assert AP.narrow_search_line(j) is None                    # три из десяти — ещё норма
+    J.seal_day("2026-12-07", "без ставки", path=j)
+    line = AP.narrow_search_line(j)
+    assert line and "слишком узкий" in line and "не смягчаю" in line

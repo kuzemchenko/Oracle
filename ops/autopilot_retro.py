@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""ops/autopilot_retro.py — проверка автопилота на исторических днях (ТЗ 08.12, просьба Максима «на ретроданных»).
+
+ЧТО проверяется честно (П16 + §23.1): всё, что считает КОД, — ставка (цель, выход, срок, шанс), минимальные
+требования, отбор, вход без заглядывания вперёд, сверка исхода; и механика дня (журнал, тени, скамейка).
+ЧТО НЕ проверяется: суждения моделей (разведка, критик, судьи) — модель помнит, чем кончилась история (П16);
+здесь они заменены нейтральными заглушками, которые всё пропускают. Значит итог = качество слоя КОДА.
+
+Вход: настоящие боевые протоколы скана event_first (journal/funnel_logs/ef_*.json) — что система видела в тот день.
+Цены — только до даты дня (ohlc(before=день)); исход — по закрытиям после входа. Журнал — во временной папке.
+
+    python3 ops/autopilot_retro.py run [--out reports/autopilot/retro]
+"""
+import argparse
+import datetime as dt
+import json
+import pathlib
+import sqlite3
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "ops"))
+
+from mathlib import autopilot as A        # noqa: E402
+from orchestrator import autopilot as AP  # noqa: E402
+import autopilot_journal as J             # noqa: E402
+
+LOGS = ROOT / "journal" / "funnel_logs"
+DB = ROOT / "storage" / "oracle.db"
+ZERO_LIMITS = {"budget": {"tokens_usd_month": 500, "total_usd_month": 700}, "per_run_token_budget_usd": {"autopilot": 20.0}}
+
+
+def stub_llm(role, system, user, run_id, exclude):
+    body = {"autopilot_recon": {"тезис": "заглушка ретро-проверки", "кто_продаёт": "заглушка: модель не вызывалась (П16)",
+                                "макродрайвер": json.loads(user).get("событие", "")[:40], "что_опровергнет": "нет данных",
+                                "неизвестно": ["нет данных"]},
+            "autopilot_reviewer": {"звенья": [{"номер": 1, "ключевое": True, "подтверждение": "источник", "адрес": "ретро"}],
+                                   "вердикт": "OK"},
+            "autopilot_critic": {"главное_возражение": "заглушка", "уже_в_цене": "нет данных", "манип_балл": 0},
+            "autopilot_midjudge": {"вердикт": "устоял", "почему": "заглушка", "почему_возражение_не_разбило": "заглушка"},
+            "autopilot_card": {}}[role]
+    fam = {"autopilot_recon": "stub-a/x", "autopilot_reviewer": "stub-b/x", "autopilot_critic": "stub-c/x",
+           "autopilot_midjudge": "stub-d/x", "autopilot_card": "stub-a/y"}[role]
+    return {"text": json.dumps(body, ensure_ascii=False), "model": fam, "cost": 0.0}
+
+
+def no_court(day, st, key):
+    return {"исход": "ПРОПУСК", "примечание": "ретро: суд моделей не проводится (П16)"}
+
+
+class Prices:
+    """Все бары нужных бумаг из боевой базы — один раз в память (только чтение)."""
+
+    def __init__(self, db=DB):
+        self.con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=30)
+        self.cache = {}
+
+    def ohlc(self, sym):
+        if sym not in self.cache:
+            self.cache[sym] = [tuple(r) for r in self.con.execute(
+                "SELECT date, high, low, close, volume FROM quotes WHERE symbol=? AND close IS NOT NULL ORDER BY date",
+                (sym,))]
+        return self.cache[sym]
+
+    def closes(self, sym, since):
+        return [(r[0], float(r[3])) for r in self.ohlc(sym) if r[0] >= since]
+
+
+def protocols():
+    out = {}
+    for f in sorted(LOGS.glob("ef_*.json")):
+        if "swaps" in f.name or "__" in f.name:
+            continue
+        day = f.name[3:11]
+        day = f"{day[:4]}-{day[4:6]}-{day[6:]}"
+        try:
+            p = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (p.get("граф_отбор") or {}).get("провизорный_трек") or (p.get("граф_отбор") or {}).get("money_трек"):
+            out[day] = p
+    return out
+
+
+def run(out_dir):
+    out = pathlib.Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    journal = out / "ap_retro.jsonl"
+    for f in (journal, pathlib.Path(str(journal) + ".anchor.json")):
+        if f.exists():
+            f.unlink()                                       # временный журнал ретро-проверки, не боевой
+    state = out / "state"
+    for f in state.glob("*.json") if state.exists() else []:
+        f.unlink()
+    cfg = AP.load_cfg()
+    px = Prices()
+    days = protocols()
+    res = {"дней_с_протоколом": len(days), "дней": 0, "ставок": 0, "без_ставки": 0, "сбоев": 0}
+    AP._false_breakout.__doc__   # детектор ложного пробоя работает по-настоящему (это код)
+    for day, p in sorted(days.items()):
+        if not AP.is_trading_day(day, cfg):
+            continue
+        b = AP.Budget(cfg, day, limits=ZERO_LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+        now = dt.datetime.fromisoformat(day + "T07:30:00+00:00")
+        r = AP.run_day(day, cfg=cfg, llm=stub_llm, budget=b, scan_fn=lambda d, p=p: p, court_fn=no_court,
+                       fetch=px.ohlc, journal=journal, out_dir=out, money_seal_fn=lambda d, st: None,
+                       card_words_fn=lambda D, st, bet: None, now=now, log=lambda *a: None)
+        res["дней"] += 1
+        res[{"ставка": "ставок", "без ставки": "без_ставки"}.get(r.get("статус"), "сбоев")] += 1
+    J.resolve_all(path=journal, fetch=px.closes, log=lambda *a: None)
+    return res, journal
+
+
+def analyse(journal):
+    bets, days = J.state(journal)
+    closed = [b for b in bets.values() if b["исход"]]
+    main = [b for b in closed if not b["ставка"].get("shadow")]
+    sh = [b for b in closed if b["ставка"].get("shadow")]
+    res = lambda bs: [{"результат": b["исход"]["результат"]} for b in bs]   # noqa: E731
+    hit = lambda bs: [(b["ставка"]["p_кода"], 1 if b["исход"]["исход"] == "цель" else 0) for b in bs]   # noqa: E731
+    bins = {}
+    for p, y in hit(main + sh):
+        k = min(int(p * 10), 9) / 10
+        n, s = bins.get(k, (0, 0))
+        bins[k] = (n + 1, s + y)
+    kinds = {}
+    for b in main:
+        kinds[b["исход"]["исход"]] = kinds.get(b["исход"]["исход"], 0) + 1
+    reasons = {}
+    for d in days.values():
+        if d["статус"] == "без ставки":
+            why = (d.get("почему") or "нет кандидатов").split(";")[0].strip()
+            why = why.split(" ")[0:4]
+            reasons[" ".join(why)] = reasons.get(" ".join(why), 0) + 1
+    return {"закрыто_ставок": len(main), "открыто_ставок": sum(1 for b in bets.values() if not b["ставка"].get("shadow") and not b["исход"]),
+            "ставки": A.summarize(res(main)), "тени": A.summarize(res(sh)), "исходы_ставок": kinds,
+            "заявленный_шанс_средний": round(sum(p for p, _ in hit(main)) / len(main), 4) if main else None,
+            "brier_ставок": A.brier(hit(main)), "brier_теней": A.brier(hit(sh)),
+            "калибровка_по_корзинам": {f"{k:.1f}": {"n": n, "доля_целей": round(s / n, 3)} for k, (n, s) in sorted(bins.items())},
+            "причины_дней_без_ставки": dict(sorted(reasons.items(), key=lambda t: -t[1])[:8])}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run"])
+    ap.add_argument("--out", default=str(ROOT / "reports" / "autopilot" / "retro"))
+    a = ap.parse_args(argv)
+    r, journal = run(a.out)
+    an = analyse(journal)
+    rep = {"прогон": r, "итог": an, "проверено": "слой кода (ставка, требования, отбор, вход, исход); модели — заглушки (П16)"}
+    (pathlib.Path(a.out) / "retro_summary.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

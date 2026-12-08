@@ -43,7 +43,7 @@ ladder:
 requirements:                        # минимальные требования после разведки (ТЗ)
   horizon_days_min: 10               # 2 недели (торговые дни)
   horizon_days_max: 40               # 8 недель
-  horizon_days_default: 20
+  horizon_days_default: 20            # не используется: срок = лаг движения + 2 недели (orchestrator/autopilot.horizon_for)
   ratio_min: 2.0                     # выигрыш ≥ 2 × потери (гипотеза)
   score_drop_max: 0.15               # падение сводного балла на ступени 2 против разведки
   max_per_driver: 3                  # открытых ставок на один макродрайвер
