@@ -31,6 +31,8 @@ CORE = {
     "HYG.US": "фонд высокодоходных облигаций",
     "IEF.US": "фонд 7–10-летних казначейских бумаг",
 }
+# 9 отраслевых фондов S&P 500 (с 12.1998) — замена индикатора 4 без ошибки выжившего
+SECTORS = ["XLB.US", "XLE.US", "XLF.US", "XLI.US", "XLK.US", "XLP.US", "XLU.US", "XLV.US", "XLY.US"]
 # черновик списка покупок из ТЗ (НЕ утверждён владельцем)
 WATCH_DRAFT = ["SPY.US", "QQQ.US", "FCX.US", "BHP.US", "CCJ.US", "CAT.US", "PWR.US", "NVDA.US",
                "TSM.US", "ASML.US", "MSFT.US", "GOOGL.US", "TM.US", "RKLB.US"]
@@ -191,7 +193,7 @@ def main():
         return 0
     con = db_connect()
     if a.what == "core":
-        syms = list(dict.fromkeys(list(CORE) + WATCH_DRAFT))
+        syms = list(dict.fromkeys(list(CORE) + SECTORS + WATCH_DRAFT))
         for s, n in load_prices(con, syms).items():
             print(s, n, sep="\t")
         for s, t in load_fundamentals(con, WATCH_DRAFT).items():
