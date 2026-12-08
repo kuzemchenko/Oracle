@@ -43,7 +43,7 @@ def test_make_bet_and_shrink_by_reliability():
     assert abs(b1["W"] - 0.15) < 1e-9                      # неотыгранный остаток
     assert abs(b1["L"] - 0.5 * b1["σ_дневн"] * math.sqrt(20)) < 1e-5   # значения округлены до 6 знаков
     assert b1["p"] > b0["p"]                                # надёжная связь → больше шанс
-    assert abs(b1["E"] - A.expectation(b1["p"], b1["W"], b1["L"], 0.001)) < 1e-6
+    assert abs(b1["E"] - A.expectation(b1["p"], b1["W_сред"], b1["L_сред"], 0.001)) < 1e-4   # p округлён до 4 знаков
 
 
 def test_make_bet_honest_rejections():
@@ -71,20 +71,22 @@ def test_timing_and_requirements():
     assert not ok and len(fails) == 9
 
 
-def test_grade_caps_by_stage():
+def test_grade_caps_by_stage_never_lift():
     assert A.grade(0.95, stage=1) == (5, "слабая")
     assert A.grade(0.30, stage=1) == (3, "слабая")
     assert A.grade(0.95, stage=2, stress_verdict="устоял") == (7, "рабочая")
-    assert A.grade(0.40, stage=2, stress_verdict="устоял") == (6, "рабочая")
+    assert A.grade(0.40, stage=2, stress_verdict="устоял") == (4, "слабая")       # ступень не поднимает
     assert A.grade(0.95, stage=2, stress_verdict="ослаб") == (5, "слабая")
-    assert A.grade(0.50, stage=3, court_pass=True) == (8, "сильная")
-    assert A.grade(0.50, stage=3, court_pass=False, stress_verdict="устоял") == (6, "рабочая")
+    assert A.grade(0.40, stage=3, court_pass=True) == (4, "слабая")             # суд не превращает 4 в 8
+    assert A.grade(0.85, stage=3, court_pass=True) == (8, "сильная")
+    assert A.grade(0.95, stage=3, court_pass=False, stress_verdict="устоял") == (7, "рабочая")
 
 
 def test_entry_is_never_before_seal():
     bars = [("2026-12-08", 10.0), ("2026-12-09", 11.0), ("2026-12-10", 12.0)]
     assert A.entry_bar(bars, "2026-12-08T07:30:00+00:00") == ("2026-12-08", 10.0)
     assert A.entry_bar(bars, "2026-12-08T21:30:00+00:00") == ("2026-12-09", 11.0)
+    assert A.entry_bar(bars, "2026-12-08T20:30:00+00:00") == ("2026-12-08", 10.0)  # зимой закрытие в 21:00 UTC
     assert A.entry_bar(bars, "2026-12-10T22:00:00+00:00") is None          # закрытия ещё нет — ждём
     # перебор: при любой печати вход не раньше даты печати
     for h in range(24):
@@ -115,3 +117,55 @@ def test_scoreboard_helpers():
     px = {"SPY.US": {"2026-01-02": 100, "2026-01-30": 110}, "DBC.US": {"2026-01-02": 20, "2026-01-30": 19}}
     assert A.benchmark_return(px, {"SPY.US": 0.6, "DBC.US": 0.4}, "2026-01-02", "2026-01-30") == round(0.6 * 0.1 - 0.4 * 0.05, 6)
     assert A.correlation([1, 2, 3], [2, 4, 6]) == 1.0
+
+
+def test_short_uses_its_own_barriers():
+    # без сдвига: шорт с целью −10% и выходом +5% — шанс как у зеркального лонга, но барьеры свои
+    s = A.first_passage(0.10, 0.05, 0.0, 0.02, 20, direction=A.SHORT, seed=3)
+    l = A.first_passage(0.10, 0.05, 0.0, 0.02, 20, direction=A.LONG, seed=3)
+    assert s["p_win"] < s["p_loss"] and l["p_win"] < l["p_loss"]
+    down = A.first_passage(0.10, 0.05, math.log(0.9), 0.02, 20, direction=A.SHORT, seed=3)
+    assert down["p_win"] > s["p_win"] + 0.2                 # сдвиг вниз помогает шорту
+    assert A.first_passage(1.2, 0.05, 0.0, 0.02, 20, direction=A.SHORT) is None
+    b = A.make_bet(direction=A.SHORT, expected_move=-1.5, played_fraction=0, reliability=1, closes=_walk(),
+                   cost=0, horizon_days=20)
+    assert "брак" in b
+
+
+def test_expectation_uses_average_loss_not_full_stop():
+    fp = {"p_win": 0.3, "p_loss": 0.2, "p_expiry": 0.5, "expiry_mean": 0.02}
+    la = A.avg_loss(fp, 0.05)
+    assert abs(la - (0.2 * 0.05 - 0.5 * 0.02) / 0.7) < 1e-12
+    assert A.expectation(0.3, 0.10, la, 0.0) > A.expectation(0.3, 0.10, 0.05, 0.0)
+    b = A.make_bet(direction=A.LONG, expected_move=0.2, played_fraction=0.1, reliability=0.5, closes=_walk(),
+                   cost=0.001, horizon_days=20)
+    assert abs(b["E"] - A.expectation(b["p"], b["W_сред"], b["L_сред"], 0.001)) < 1e-4
+
+
+def test_unknown_played_fraction_stays_unknown():
+    b = A.make_bet(direction=A.LONG, expected_move=0.2, played_fraction=None, reliability=0.5, closes=_walk(),
+                   cost=0.001, horizon_days=20)
+    assert b["отыгранность"] is None and A.timing_verdict(b["отыгранность"]) is None
+    ok, fails, _ = A.requirements({"срок_дней": 20, "E": 0.01, "отношение": 3}, timing=None, who_sells="x")
+    assert not ok and "тайминг не измерен" in fails
+
+
+def test_half_day_close_and_entry_session():
+    assert A.session_close_utc("2026-11-27", half_days=["2026-11-27"]).hour == 18        # 13:00 ET зимой
+    assert A.session_close_utc("2026-07-01").hour == 20                                 # летом 16:00 ET = 20:00 UTC
+    td = lambda d: __import__("datetime").date.fromisoformat(d).isoweekday() <= 5      # noqa: E731
+    assert A.entry_session("2026-12-11T22:00:00+00:00", td) == "2026-12-14"             # пятница вечер → понедельник
+
+
+def test_benchmark_needs_prices_inside_period():
+    px = {"SPY.US": {"2026-12-01": 100, "2026-12-10": 110}, "DBC.US": {"2026-12-01": 20, "2026-12-10": 20}}
+    assert A.benchmark_return(px, {"SPY.US": 0.6, "DBC.US": 0.4}, "2026-12-03", "2026-12-08") is None
+
+
+def test_no_signal_means_no_expected_profit():
+    # без сдвига ожидание ставки ≈ −издержки для обеих сторон (никакой «бесплатной» выпуклости)
+    for d in (A.LONG, A.SHORT):
+        fp = A.first_passage(0.10, 0.05, 0.0, 0.02, 20, direction=d, paths=40000, seed=11)
+        e = A.expectation(fp["p_win"], fp["win_mean"], A.avg_loss(fp, 0.05), 0.0)
+        assert abs(e - fp["mean"]) < 1e-9                 # формула ТЗ = средний фактический результат путей
+        assert abs(e) < 0.0015, (d, e)

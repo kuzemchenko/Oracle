@@ -54,7 +54,7 @@ def test_card_sent_once_after_time(tmp_path):
     assert BA.tick(bot, early, pres={"autopilot_push": True}, out_dir=tmp_path) is None
     assert BA.tick(bot, late, pres={"autopilot_push": True}, out_dir=tmp_path) == 777
     assert BA.tick(bot, late, pres={"autopilot_push": True}, out_dir=tmp_path) is None   # второй раз не шлёт
-    assert bot.cards == ["Идея дня…"] and bot.state["autopilot_card"]["bet_id"] == "ap_x"
+    assert bot.cards == ["Идея дня…"] and bot.state["autopilot_cards"][-1]["bet_id"] == "ap_x"
     assert BA.tick(_Bot(), late, pres={"autopilot_push": False}, out_dir=tmp_path) is None
 
 
@@ -101,3 +101,20 @@ def test_board_compute_and_text(tmp_path):
     assert abs(board["бенчмарк_средний"] - 0.006) < 1e-9
     t = B.text(board, monthly=True)
     assert "Мало данных" in t and B.FRAME in t and "Рынок (60% SPY + 40% DBC)" in t
+
+
+
+def test_each_card_has_its_own_reply_window(tmp_path):
+    bot = _Bot()
+    mon = dt.datetime(2026, 12, 7, 9, 0, tzinfo=dt.timezone.utc)
+    tue = dt.datetime(2026, 12, 8, 7, 45, tzinfo=dt.timezone.utc)
+    bot.state["autopilot_cards"] = [{"bet_id": "mon", "mid": 1, "sent_at": mon.isoformat(), "replied": False},
+                                    {"bet_id": "tue", "mid": 2, "sent_at": tue.isoformat(), "replied": False}]
+    path = tmp_path / "d.jsonl"
+    now = tue + dt.timedelta(minutes=30)
+    # цитата понедельничной карточки — ответ уходит на понедельничную ставку, а не на вторничную
+    assert BA.capture_reply(bot, 42, "против", {"reply_to_message": {"message_id": 1}}, now=now, path=path)
+    assert json.loads(path.read_text(encoding="utf-8").splitlines()[-1])["bet_id"] == "mon"
+    # просто слово — последней открытой (вторничной)
+    assert BA.capture_reply(bot, 42, "согласен", {}, now=now, path=path)
+    assert json.loads(path.read_text(encoding="utf-8").splitlines()[-1])["bet_id"] == "tue"

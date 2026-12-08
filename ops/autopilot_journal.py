@@ -47,11 +47,22 @@ def read(path=None):
     return out
 
 
+class JournalBroken(RuntimeError):
+    """Журнал не сходится с цепочкой или якорем — запись остановлена (иначе якорь «узаконит» усечение)."""
+
+
 def append(rec, path=None):
-    """Единственный путь записи: цепочка + якорь под локом."""
+    """Единственный путь записи: ПОД ЛОКОМ сначала проверка цепочки и прежнего якоря, потом дозапись + новый якорь
+    (ревью Codex 08.12: без проверки потерянный хвост узаконивался следующей записью)."""
+    p = pathlib.Path(path or JOURNAL)
     rec = dict(rec)
     rec.setdefault("ts", SEAL.now_utc_iso())
-    return SEAL.append_chained(pathlib.Path(path or JOURNAL), rec, hash_field=HASH, prev_field=PREV)
+    with SEAL._locked(p):
+        ok_chain, bad = SEAL.verify_chain(p, hash_field=HASH, prev_field=PREV, require_hash=True)
+        ok_anchor, why = SEAL.verify_anchor(p, hash_field=HASH)
+        if not (ok_chain and ok_anchor):
+            raise JournalBroken(f"журнал автопилота повреждён: битые {bad}, якорь: {why} — запись остановлена")
+        return SEAL.append_chained(p, rec, hash_field=HASH, prev_field=PREV, lock=False)
 
 
 def verify(path=None):
@@ -151,6 +162,15 @@ def closes(symbol, since, fetch=None):
     return rows
 
 
+def _half_days():
+    try:
+        import yaml
+        cfg = yaml.safe_load((ROOT / "config" / "autopilot.yaml").read_text(encoding="utf-8")) or {}
+        return list((cfg.get("schedule") or {}).get("nyse_half_days") or [])
+    except (OSError, ValueError):
+        return []
+
+
 # ───────────────────────────────────────────────── сверка
 def resolve_all(path=None, fetch=None, log=print):
     """Входы и исходы для всех незакрытых ставок и теней. Идемпотентно (по одной записи каждого типа)."""
@@ -163,7 +183,7 @@ def resolve_all(path=None, fetch=None, log=print):
         bars = closes(st["бумага"], st["дата"], fetch=fetch)
         ent = b["вход"]
         if ent is None:
-            e = A.entry_bar(bars, st["ts"])
+            e = A.entry_bar(bars, st["ts"], half_days=_half_days())
             if e is None:
                 continue
             lv = A.levels(st, e[1])

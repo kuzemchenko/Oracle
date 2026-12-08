@@ -75,9 +75,11 @@ def tick(bot, now=None, pres=None, out_dir=None):
         if mid is None:
             return None                                       # не дошло — повтор в следующий тик
         mark_sent(day, mid, now, out_dir)
-        bot.state["autopilot_card"] = {"day": day, "bet_id": card.get("ставка"), "mid": mid,
-                                       "sent_at": now.isoformat(timespec="seconds"), "replied": False,
-                                       "status": card.get("статус")}
+        # окно ответа — СВОЁ у каждой карточки (ревью Codex 08.12: новая карточка затирала окно предыдущей)
+        wins = _windows(bot)
+        wins.append({"day": day, "bet_id": card.get("ставка"), "mid": mid, "sent_at": now.isoformat(timespec="seconds"),
+                     "replied": False, "status": card.get("статус")})
+        bot.state["autopilot_cards"] = wins[-10:]
         bot._log_delivery({"ставка": "идея дня (автопилот)", "без ставки": "идея дня (автопилот): без ставки",
                            "сбой": "идея дня (автопилот): сбой"}.get(card.get("статус"), "идея дня (автопилот)"),
                           ref=f"autopilot/{day}", text=card["текст"], mid=mid, buttons=False,
@@ -88,20 +90,35 @@ def tick(bot, now=None, pres=None, out_dir=None):
     return sent
 
 
+def _windows(bot):
+    wins = bot.state.get("autopilot_cards")
+    if wins is None:
+        old = bot.state.pop("autopilot_card", None)               # совместимость со старым форматом состояния
+        wins = [old] if old else []
+        bot.state["autopilot_cards"] = wins
+    return wins
+
+
+def _window_hours():
+    return float((_cfg().get("card") or {}).get("reply_window_hours", 24))
+
+
 def no_answer(bot, now, path=None):
-    """Через окно ответа (24 ч) без ответа — запись «нет ответа» (ТЗ: «Нет ответа — запись „нет ответа“»)."""
-    c = bot.state.get("autopilot_card") or {}
-    if not c or c.get("replied") or not c.get("bet_id"):
-        return False
-    win = float((_cfg().get("card") or {}).get("reply_window_hours", 24))
-    sent = S.parse_iso(c.get("sent_at"))
-    if sent is None or (now - sent).total_seconds() < win * 3600:
-        return False
-    S.append_autopilot_reply(bet_id=c["bet_id"], verdict="нет ответа", text=None, chat_id=bot.chat_id,
-                             card_sent_at=c.get("sent_at"), now=now, path=path)
-    c["replied"] = True
-    bot.save()
-    return True
+    """Каждое истёкшее окно (24 ч) без ответа — своя запись «нет ответа» со ссылкой на СВОЮ ставку."""
+    done = 0
+    for c in _windows(bot):
+        if not c or c.get("replied") or not c.get("bet_id"):
+            continue
+        sent = S.parse_iso(c.get("sent_at"))
+        if sent is None or (now - sent).total_seconds() < _window_hours() * 3600:
+            continue
+        S.append_autopilot_reply(bet_id=c["bet_id"], verdict="нет ответа", text=None, chat_id=bot.chat_id,
+                                 card_sent_at=c.get("sent_at"), now=now, path=path)
+        c["replied"] = True
+        done += 1
+    if done:
+        bot.save()
+    return bool(done)
 
 
 def parse_reply(text):
@@ -113,24 +130,33 @@ def parse_reply(text):
 
 
 def capture_reply(bot, chat, text, msg, now=None, path=None):
-    """Ответ на карточку автопилота → журнал решений. Ловим: ответ-цитату на саму карточку ИЛИ сообщение,
-    начинающееся со слова «согласен/против/пропускаю», в окне 24 ч. Иначе False (обычный разговор)."""
-    c = bot.state.get("autopilot_card") or {}
-    if not c or not c.get("bet_id") or c.get("replied"):
-        return False
+    """Ответ на карточку автопилота → журнал решений. Сначала — явная цитата конкретной карточки (по её message_id);
+    иначе сообщение со словом «согласен/против/пропускаю» относится к ПОСЛЕДНЕЙ открытой карточке в окне 24 ч.
+    Иначе False (обычный разговор)."""
     now = now or S.now_utc()
-    sent = S.parse_iso(c.get("sent_at"))
-    win = float((_cfg().get("card") or {}).get("reply_window_hours", 24))
-    if sent is None or (now - sent).total_seconds() > win * 3600:
+    wins = [c for c in _windows(bot) if c and c.get("bet_id")]
+    if not wins:
         return False
-    is_reply = ((msg or {}).get("reply_to_message") or {}).get("message_id") == c.get("mid")
+
+    def _open(c):
+        sent = S.parse_iso(c.get("sent_at"))
+        return sent is not None and (now - sent).total_seconds() <= _window_hours() * 3600 and not c.get("replied")
+    quoted = ((msg or {}).get("reply_to_message") or {}).get("message_id")
     verdict, rest = parse_reply(text)
-    if not is_reply and verdict is None:
+    target = None
+    if quoted is not None:
+        target = next((c for c in wins if c.get("mid") == quoted), None)
+        if target is not None and not _open(target):
+            target = None
+    if target is None and verdict is not None:
+        target = next((c for c in reversed(wins) if _open(c)), None)
+    if target is None:
         return False
-    S.append_autopilot_reply(bet_id=c["bet_id"], verdict=verdict or "комментарий", text=rest if verdict else text,
-                             chat_id=bot.chat_id, card_sent_at=c.get("sent_at"), now=now, path=path)
+    S.append_autopilot_reply(bet_id=target["bet_id"], verdict=verdict or "комментарий",
+                             text=rest if verdict else text, chat_id=bot.chat_id,
+                             card_sent_at=target.get("sent_at"), now=now, path=path)
     if verdict:
-        c["replied"] = True
+        target["replied"] = True
     bot.save()
     bot.tg.send_message(chat, f"Записал: {verdict or 'комментарий'}. Это пойдёт в сверку «система против тебя»; "
                               "на запись ставки ответ не влияет.")

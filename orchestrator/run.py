@@ -280,6 +280,11 @@ def main(argv=None):
 
     if args.mode == "autopilot":
         # автопилот «Идея дня» (ТЗ docs/TZ_autopilot_idea_dnya.md): --no-write = день без печати и карточки
+        if args.mock:
+            # ревью Codex 08.12: --mock раньше молча игнорировался (платные вызовы и печать). Режима-заглушки у боевого
+            # дня нет: механика без моделей — в тестах и ops/autopilot_retro.py.
+            print("ОТКАЗ: --mode autopilot не поддерживает --mock (без моделей — ops/autopilot_retro.py и тесты)")
+            return 2
         from orchestrator import autopilot as AP
         return AP.main(["run"] + (["--dry"] if args.no_write else []))
     if args.mode == "challenge":

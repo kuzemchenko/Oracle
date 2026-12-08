@@ -69,24 +69,46 @@ class Prices:
 
 
 def protocols():
+    """Самый РАННИЙ непустой протокол скана за день и момент его готовности (по времени в имени + 30 мин на прогон).
+    Ревью Codex 08.12: раньше брался последний протокол дня и датировался утром — вечерний скан становился «утренним»."""
     out = {}
     for f in sorted(LOGS.glob("ef_*.json")):
         if "swaps" in f.name or "__" in f.name:
             continue
-        day = f.name[3:11]
-        day = f"{day[:4]}-{day[4:6]}-{day[6:]}"
+        stamp = f.name[3:-5]                                  # YYYYMMDDTHHMMSSZ
+        try:
+            t = dt.datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            continue
+        day = t.date().isoformat()
+        if day in out:
+            continue                                          # уже есть более ранний
         try:
             p = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
         if (p.get("граф_отбор") or {}).get("провизорный_трек") or (p.get("граф_отбор") or {}).get("money_трек"):
-            out[day] = p
+            out[day] = (p, t + dt.timedelta(minutes=30))
     return out
 
 
 def run(out_dir):
-    out = pathlib.Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
+    """Рабочие папки дней — во временной папке (иначе вечерний чекпоинт унёс бы сотни файлов в git); в out_dir —
+    только журнал ретро-проверки и итог."""
+    import shutil
+    import tempfile
+    final = pathlib.Path(out_dir)
+    final.mkdir(parents=True, exist_ok=True)
+    out = pathlib.Path(tempfile.mkdtemp(prefix="ap_retro_"))
+    res, journal = _run_in(out)
+    for name in ("ap_retro.jsonl", "ap_retro.jsonl.anchor.json"):
+        if (out / name).exists():
+            shutil.copy2(out / name, final / name)
+    shutil.rmtree(out, ignore_errors=True)
+    return res, final / "ap_retro.jsonl"
+
+
+def _run_in(out):
     journal = out / "ap_retro.jsonl"
     for f in (journal, pathlib.Path(str(journal) + ".anchor.json")):
         if f.exists():
@@ -98,15 +120,16 @@ def run(out_dir):
     px = Prices()
     days = protocols()
     res = {"дней_с_протоколом": len(days), "дней": 0, "ставок": 0, "без_ставки": 0, "сбоев": 0}
-    AP._false_breakout.__doc__   # детектор ложного пробоя работает по-настоящему (это код)
-    for day, p in sorted(days.items()):
+    for day, (p, ready) in sorted(days.items()):
         if not AP.is_trading_day(day, cfg):
             continue
+        # перед решением дня — сверка по уже известным закрытиям (строго до этого дня): закрытая ставка не блокирует вход
+        J.resolve_all(path=journal, fetch=lambda s, since, day=day: [b for b in px.closes(s, since) if b[0] < day],
+                      log=lambda *a: None)
         b = AP.Budget(cfg, day, limits=ZERO_LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
-        now = dt.datetime.fromisoformat(day + "T07:30:00+00:00")
         r = AP.run_day(day, cfg=cfg, llm=stub_llm, budget=b, scan_fn=lambda d, p=p: p, court_fn=no_court,
-                       fetch=px.ohlc, journal=journal, out_dir=out, money_seal_fn=lambda d, st: None,
-                       card_words_fn=lambda D, st, bet: None, now=now, log=lambda *a: None)
+                       fetch=px.ohlc, journal=journal, out_dir=out, card_words_fn=lambda D, st, bet: None, now=ready,
+                       log=lambda *a: None, estimate=lambda *a: 0.0)
         res["дней"] += 1
         res[{"ставка": "ставок", "без ставки": "без_ставки"}.get(r.get("статус"), "сбоев")] += 1
     J.resolve_all(path=journal, fetch=px.closes, log=lambda *a: None)

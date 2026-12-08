@@ -133,26 +133,31 @@ roles:
     fallbacks: [deepseek/deepseek-chat-v3.1, openai/gpt-5-mini]
     family:    anthropic
     temperature: 0.3
+    max_tokens: 2000             # жёсткий лимит ответа = верхняя граница цены вызова (потолки автопилота)
   autopilot_reviewer:
     primary:   google/gemini-3.1-pro-preview
     fallbacks: [x-ai/grok-4.3, openai/gpt-5.5]
     family:    google
     temperature: 0.2
+    max_tokens: 8000             # жёсткий лимит ответа = верхняя граница цены вызова (потолки автопилота)
   autopilot_critic:
     primary:   x-ai/grok-4.3
     fallbacks: [google/gemini-3.1-pro-preview, openai/gpt-5.5]
     family:    x-ai
     temperature: 0.5
+    max_tokens: 4000             # жёсткий лимит ответа = верхняя граница цены вызова (потолки автопилота)
   autopilot_midjudge:
     primary:   openai/gpt-6.1-terra
     fallbacks: [openai/gpt-5.5, moonshotai/kimi-k2.5]
     family:    openai
     temperature: 0.2
+    max_tokens: 8000             # жёсткий лимит ответа = верхняя граница цены вызова (потолки автопилота)
   autopilot_card:
     primary:   anthropic/claude-sonnet-4.6
     fallbacks: [anthropic/claude-sonnet-5.5, google/gemini-3.5-flash]
     family:    anthropic
     temperature: 0.4
+    max_tokens: 2000             # жёсткий лимит ответа = верхняя граница цены вызова (потолки автопилота)
 
 school_roles:
   causal_school:             # Агент жизненных взаимосвязей — каскадное ядро (§26 «агент каскадов» = opus)

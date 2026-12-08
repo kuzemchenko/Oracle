@@ -72,3 +72,14 @@ def test_resolve_waits_when_no_close_yet(tmp_path):
     J.seal_bet(_bet(ts="2026-12-08T22:00:00+00:00"), path=p)
     r = J.resolve_all(path=p, fetch=lambda s, since: [("2026-12-08", 100.0)], log=lambda *a: None)
     assert r == {"входов": 0, "исходов": 0}
+
+
+def test_append_refuses_after_lost_tail(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(), path=p)
+    J.seal_day("2026-12-08", "ставка", path=p)
+    first = p.read_text(encoding="utf-8").splitlines()[0]
+    p.write_text(first + "\n", encoding="utf-8")                  # потерян хвост
+    with pytest.raises(J.JournalBroken):
+        J.seal_day("2026-12-09", "без ставки", path=p)            # запись не «узаконивает» усечение
+    assert not J.verify(p)["ok"]

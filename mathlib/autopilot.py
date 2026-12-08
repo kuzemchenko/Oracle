@@ -35,33 +35,59 @@ def exit_distance(sigma_d, horizon_days, k_sigma=0.5):
     return float(k_sigma) * float(sigma_d) * math.sqrt(max(int(horizon_days), 1))
 
 
-def first_passage(win, loss, drift_total, sigma_d, horizon_days, *, paths=4000, seed=20261208):
-    """Шанс дойти до +win раньше −loss за horizon_days (по дневным закрытиям, лог-цена, сдвиг drift_total за
-    весь срок). Детерминированно (фиксированное зерно). Возвращает доли исходов и средний результат по сроку."""
+def first_passage(win, loss, drift_total, sigma_d, horizon_days, *, direction=LONG, paths=4000, seed=20261208):
+    """Шанс дойти до цели раньше уровня выхода за horizon_days (по дневным закрытиям; моделируется ЛОГ-ЦЕНА со
+    сдвигом drift_total за весь срок — знак сдвига = сторона тезиса). Барьеры — в ценах ФАКТИЧЕСКОЙ стороны:
+    лонг: цель 1+W, выход 1−L; шорт: цель 1−W, выход 1+L (ревью Codex 08.12: шорт раньше считался как лонг).
+    Детерминированно (фиксированное зерно). expiry_mean — средний результат ставки (в её сторону) при выходе по сроку."""
     h = max(int(horizon_days), 1)
     if not (win > 0 and loss > 0 and sigma_d and sigma_d > 0):
         return None
+    if direction == SHORT and win >= 1:
+        return None                                         # цель шорта ниже нуля недостижима
+    if direction == LONG and loss >= 1:
+        return None
     rng = np.random.default_rng(int(seed))
-    mu = float(drift_total) / h
-    steps = rng.standard_normal((int(paths), h)) * float(sigma_d) + mu
-    path = np.cumsum(steps, axis=1)
-    up, dn = math.log(1 + win), math.log(1 - loss) if loss < 1 else -math.inf
-    hit_up = path >= up
-    hit_dn = path <= dn
+    # без сигнала цена — «честная игра» (нулевой средний доход): сдвиг лог-цены −σ²/2 в день. Иначе выпуклость
+    # логнормального пути сама давала лонгу +0.2% за две недели и штрафовала шорт (ретро 08.12: ложные «плюсы»).
+    mu = float(drift_total) / h - 0.5 * float(sigma_d) ** 2
+    path = np.cumsum(rng.standard_normal((int(paths), h)) * float(sigma_d) + mu, axis=1)
+    if direction == LONG:
+        hit_w, hit_l = path >= math.log(1 + win), path <= math.log(1 - loss)
+    else:
+        hit_w, hit_l = path <= math.log(1 - win), path >= math.log(1 + loss)
     big = h + 1
-    t_up = np.where(hit_up.any(axis=1), hit_up.argmax(axis=1), big)
-    t_dn = np.where(hit_dn.any(axis=1), hit_dn.argmax(axis=1), big)
-    win_m = (t_up < t_dn) & (t_up <= h)
-    loss_m = (t_dn < t_up) & (t_dn <= h)
+    t_w = np.where(hit_w.any(axis=1), hit_w.argmax(axis=1), big)
+    t_l = np.where(hit_l.any(axis=1), hit_l.argmax(axis=1), big)
+    win_m = (t_w < t_l) & (t_w <= h)
+    loss_m = (t_l < t_w) & (t_l <= h)
     exp_m = ~(win_m | loss_m)
-    end = np.exp(path[:, -1]) - 1
+    sgn = 1.0 if direction == LONG else -1.0
+    # фактический результат — по ЗАКРЫТИЮ дня выхода (как в сверке resolve): с проскоком за уровень, а не ровно W/L
+    exit_t = np.where(win_m, t_w, np.where(loss_m, t_l, h - 1))
+    realized = sgn * (np.exp(path[np.arange(path.shape[0]), exit_t]) - 1)
+    nonwin = ~win_m
     return {"p_win": float(win_m.mean()), "p_loss": float(loss_m.mean()), "p_expiry": float(exp_m.mean()),
-            "expiry_mean": float(end[exp_m].mean()) if exp_m.any() else 0.0}
+            "expiry_mean": float(realized[exp_m].mean()) if exp_m.any() else 0.0,
+            "win_mean": float(realized[win_m].mean()) if win_m.any() else float(win),
+            "nonwin_loss": float(-realized[nonwin].mean()) if nonwin.any() else 0.0,
+            "mean": float(realized.mean())}
 
 
 def expectation(p, win, loss, cost):
-    """E = p·W − (1−p)·L − c (ТЗ, минимальное требование 2)."""
+    """E = p·W − (1−p)·L − c (ТЗ, минимальное требование 2). L здесь — СРЕДНЯЯ потеря на невыигрыше
+    (выход по стопу или по сроку), а не всегда полный стоп: исход «срок» бывает и в плюс (ревью Codex 08.12)."""
     return float(p) * float(win) - (1 - float(p)) * float(loss) - float(cost)
+
+
+def avg_loss(fp, stop_loss):
+    """Средняя потеря на невыигрыше (выход по стопу — с проскоком — или по сроку) из той же симуляции."""
+    if "nonwin_loss" in fp:
+        return float(fp["nonwin_loss"])
+    rest = 1.0 - fp["p_win"]
+    if rest <= 0:
+        return float(stop_loss)
+    return (fp["p_loss"] * float(stop_loss) - fp["p_expiry"] * fp["expiry_mean"]) / rest
 
 
 def timing_verdict(played_fraction, *, late=0.8, early=0.0, trap=False):
@@ -80,28 +106,37 @@ def timing_verdict(played_fraction, *, late=0.8, early=0.0, trap=False):
 
 def make_bet(*, direction, expected_move, played_fraction, reliability, closes, cost, horizon_days,
              k_sigma=0.5, vol_window=60, paths=4000, seed=20261208, shrink=True):
-    """Ставка разведки кодом. expected_move — полный ожидаемый ход узла (доля, знак не важен: сторону задаёт
-    direction); цель W = неотыгранный остаток; выход L — правило выхода; p — first_passage со сдвигом,
-    сжатым по надёжности связи. Возвращает dict или {'брак': причина} (П8 — без выдумок)."""
+    """Ставка разведки кодом. expected_move — полный ожидаемый ход узла (доля; сторону задаёт direction); цель W —
+    неотыгранный остаток; выход L — правило выхода; шанс p — first_passage со сдвигом, сжатым по надёжности связи;
+    ожидание E — с СРЕДНЕЙ потерей на невыигрыше (L_сред). Неизвестная отыгранность остаётся None (тайминг не
+    измерен — требование не выполнится), а не превращается в ноль. Возвращает dict или {'брак': причина} (П8)."""
     if direction not in (LONG, SHORT):
         return {"брак": "нет направления"}
     if expected_move is None:
         return {"брак": "нет ожидаемого хода (измеритель амплитуды)"}
-    frac = 0.0 if played_fraction is None else max(float(played_fraction), 0.0)
-    win = abs(float(expected_move)) * max(0.0, 1.0 - min(frac, 1.0))
+    frac = None if played_fraction is None else float(played_fraction)
+    win = abs(float(expected_move)) * max(0.0, 1.0 - min(max(frac or 0.0, 0.0), 1.0))
     sd = daily_sigma(closes, vol_window)
     if sd is None:
         return {"брак": "мало истории цены для шума (σ)"}
     if win <= 0:
         return {"брак": "ход уже отыгран"}
+    if direction == SHORT and win >= 1:
+        return {"брак": "цель шорта недостижима (падение больше 100%)"}
     loss = exit_distance(sd, horizon_days, k_sigma)
+    if loss >= 1:
+        return {"брак": "уровень выхода за пределами цены"}
     r = max(0.0, min(1.0, float(reliability))) if (shrink and reliability is not None) else (1.0 if not shrink else 0.0)
-    drift = math.log(1 + win) * r
-    fp = first_passage(win, loss, drift, sd, horizon_days, paths=paths, seed=seed)
+    target_log = math.log(1 + win) if direction == LONG else math.log(1 - win)
+    fp = first_passage(win, loss, target_log * r, sd, horizon_days, direction=direction, paths=paths, seed=seed)
     p = fp["p_win"]
+    l_avg = avg_loss(fp, loss)
+    w_avg = fp.get("win_mean", win)
     return {"направление": direction, "срок_дней": int(horizon_days), "W": round(win, 6), "L": round(loss, 6),
-            "c": round(float(cost), 6), "p": round(p, 4), "p_выход": round(fp["p_loss"], 4),
-            "p_срок": round(fp["p_expiry"], 4), "E": round(expectation(p, win, loss, cost), 6),
+            "W_сред": round(w_avg, 6), "L_сред": round(l_avg, 6), "c": round(float(cost), 6), "p": round(p, 4),
+            "p_выход": round(fp["p_loss"], 4), "p_срок": round(fp["p_expiry"], 4),
+            "срок_средний_результат": round(fp["expiry_mean"], 6),
+            "E": round(expectation(p, w_avg, l_avg, cost), 6),
             "отношение": round(win / loss, 4) if loss > 0 else None, "σ_дневн": round(sd, 6),
             "надёжность_сдвига": r, "отыгранность": frac}
 
@@ -140,29 +175,50 @@ def requirements(bet, *, timing, ratio_min=2.0, horizon_min=10, horizon_max=40, 
 
 # ───────────────────────────────────────────────── оценка
 def grade(score_total, *, stage, court_pass=False, stress_verdict=None):
-    """Оценка 1–10 = сводный балл скоринга §7 × 10, с потолком по пройденной ступени (ТЗ):
-    сильная 8–10 — прошла суд (порог 3.0); рабочая 6–7 — устояла на ступени 2, суд не разбил;
-    слабая ≤5 — прошла только разведку или «ослаб» на ступени 2. Возвращает (оценка, слово)."""
-    raw = int(round(max(0.0, min(1.0, float(score_total))) * 10))
-    raw = max(1, raw)
+    """Оценка 1–10 = сводный балл скоринга §7 × 10 С ПОТОЛКОМ по пройденной ступени (ТЗ): без суда — не выше 7,
+    без «устоял» на ступени 2 — не выше 5. Ступень НЕ поднимает оценку (ревью Codex 08.12: раньше суд превращал
+    балл 4 в «8, сильная»). Слово — по полученной оценке: 8–10 сильная, 6–7 рабочая, 1–5 слабая."""
+    raw = max(1, int(round(max(0.0, min(1.0, float(score_total))) * 10)))
     if stage >= 3 and court_pass:
-        return max(8, min(10, raw)), "сильная"
-    if stage >= 2 and stress_verdict == "устоял":
-        return max(6, min(7, raw)), "рабочая"
-    return min(5, raw), "слабая"
+        cap = 10
+    elif stage >= 2 and stress_verdict == "устоял":
+        cap = 7
+    else:
+        cap = 5
+    g = min(raw, cap)
+    return g, ("сильная" if g >= 8 else "рабочая" if g >= 6 else "слабая")
 
 
 # ───────────────────────────────────────────────── вход и исход
-def entry_bar(bars, sealed_at_iso, close_utc_hour=20):
-    """Цена входа = закрытие ближайшей торговой сессии ПОСЛЕ печати. Бар дня D годится, только если печать была
-    раньше самого раннего закрытия этого дня (20:00 UTC летом); иначе — следующий бар. bars: [(дата, close)]."""
+def session_close_utc(day, half_days=()):
+    """Время закрытия торговой сессии США в UTC: 16:00 по Нью-Йорку (13:00 в сокращённые дни), с переходом времени."""
+    from zoneinfo import ZoneInfo
+    hour = 13 if day in set(half_days or ()) else 16
+    local = _dt.datetime.fromisoformat(day).replace(hour=hour, tzinfo=ZoneInfo("America/New_York"))
+    return local.astimezone(_dt.timezone.utc)
+
+
+def entry_bar(bars, sealed_at_iso, half_days=()):
+    """Цена входа = закрытие ближайшей торговой сессии ПОСЛЕ печати (бар дня D годится, только если печать была
+    раньше фактического закрытия D по Нью-Йорку). bars: [(дата, close)]. None — подходящего закрытия ещё нет."""
     ts = _dt.datetime.fromisoformat(str(sealed_at_iso).replace("Z", "+00:00"))
     if ts.tzinfo is None:
         ts = ts.replace(tzinfo=_dt.timezone.utc)
     for d, c in sorted(bars):
-        close_t = _dt.datetime.fromisoformat(d).replace(hour=close_utc_hour, tzinfo=_dt.timezone.utc)
-        if close_t > ts and c is not None:
+        if session_close_utc(d, half_days) > ts and c is not None:
             return d, float(c)
+    return None
+
+
+def entry_session(sealed_at_iso, trading_day_fn, half_days=(), max_days=10):
+    """Дата сессии, чьё закрытие станет ценой входа (для карточки: «по цене закрытия …»)."""
+    ts = _dt.datetime.fromisoformat(str(sealed_at_iso).replace("Z", "+00:00"))
+    d = ts.date()
+    for _ in range(max_days):
+        iso = d.isoformat()
+        if trading_day_fn(iso) and session_close_utc(iso, half_days) > ts:
+            return iso
+        d += _dt.timedelta(days=1)
     return None
 
 
@@ -213,17 +269,22 @@ def summarize(results, size_usd=500.0):
             "средний_результат": round(sum(r) / len(r), 6), "сумма_usd": round(sum(r) * size_usd, 2)}
 
 
-def benchmark_return(prices_by_symbol, weights, start, end):
-    """Доход бенчмарка (60% SPY + 40% DBC) за период владения [start, end] по закрытиям. None — нет цены."""
+def benchmark_return(prices_by_symbol, weights, start, end, slack_days=5):
+    """Доход бенчмарка (60% SPY + 40% DBC) за период владения [start, end]: цена начала — первая в [start, start+5д],
+    цена конца — последняя в [end−5д, end], и начало не позже конца. Иначе None — «нет данных» (ревью Codex 08.12)."""
+    s0 = _dt.date.fromisoformat(start)
+    e0 = _dt.date.fromisoformat(end)
+    s_hi = (s0 + _dt.timedelta(days=slack_days)).isoformat()
+    e_lo = (e0 - _dt.timedelta(days=slack_days)).isoformat()
     tot = 0.0
     for sym, w in weights.items():
         px = prices_by_symbol.get(sym) or {}
         ds = sorted(px)
-        s = next((px[d] for d in ds if d >= start), None)
-        e = next((px[d] for d in reversed(ds) if d <= end), None)
-        if not s or not e:
+        sd = next((d for d in ds if start <= d <= s_hi), None)
+        ed = next((d for d in reversed(ds) if e_lo <= d <= end), None)
+        if not sd or not ed or sd > ed or not px[sd] or not px[ed]:
             return None
-        tot += float(w) * (e / s - 1)
+        tot += float(w) * (px[ed] / px[sd] - 1)
     return round(tot, 6)
 
 

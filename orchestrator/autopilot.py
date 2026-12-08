@@ -65,6 +65,11 @@ class BudgetStop(Exception):
 
 
 class Budget:
+    """Три потолка (идея / день / месяц) + резерв под суд. Проверка — ДО вызова по ВЕРХНЕЙ оценке его цены (вход ×
+    тариф + жёсткий лимит ответа × тариф, см. call_bound). Месяц — и свой потолок автопилота, и общий потолок моделей
+    проекта (limits.yaml tokens_usd_month), не общий бюджет с данными (ревью Codex 08.12). После перезапуска траты дня
+    и траты по идеям восстанавливаются из journal/costs.jsonl по run_id ap_<день>_<ступень>_<идея>."""
+
     def __init__(self, cfg, day, *, costs_log=None, limits=None, month_total=None, spent_day=None, spent_month_ap=None):
         m = cfg["money"]
         self.day = day
@@ -73,19 +78,18 @@ class Budget:
             from mathlib import limits as L
             lim = L.load_limits()
         self.tokens_month_cap = float(lim["budget"]["tokens_usd_month"])
-        self.total_month_cap = float(lim["budget"]["total_usd_month"])
         mode_cap = float((lim.get("per_run_token_budget_usd") or {}).get("autopilot", m["day_cap_usd"]))
-        month = day[:7]
+        by_idea = {}
         if month_total is None or spent_day is None or spent_month_ap is None:
-            md, dd, ma = self._from_costs(costs_log or COSTS, day, month)
+            md, dd, ma, by_idea = self._from_costs(costs_log or COSTS, day, day[:7])
             month_total = md if month_total is None else month_total
             spent_day = dd if spent_day is None else spent_day
             spent_month_ap = ma if spent_month_ap is None else spent_month_ap
-        self.month_total0 = float(month_total)
-        self.spent_day = float(spent_day)              # переживает перезапуск: считано из costs.jsonl по run_id ap_<день>
+        self.spent_day = float(spent_day)
+        self.month_other = float(month_total) - float(spent_day)      # всё, кроме сегодняшнего автопилота (без двойного счёта)
         self.month_ap0 = float(spent_month_ap) - float(spent_day)
         econ = m["economy"]
-        self.economy = self.month_total0 >= econ["trigger_fraction"] * self.tokens_month_cap
+        self.economy = float(month_total) >= econ["trigger_fraction"] * self.tokens_month_cap
         self.day_cap = min(mode_cap, econ["day_cap_usd"] if self.economy else m["day_cap_usd"])
         self.court_cap = econ["court_cap_usd"] if self.economy else m["idea_caps_usd"]["court"]
         self.reserve = min(float(m["court_reserve_usd"]), self.court_cap, self.day_cap)
@@ -93,12 +97,13 @@ class Budget:
         self.idea_caps = dict(m["idea_caps_usd"], court=self.court_cap)
         self.scan_cap = float(m["scan_cap_usd"])
         self.margin = float(m["per_call_margin_usd"])
-        self.by_idea = {}
+        self.by_idea = dict(by_idea)
         self.log = []
 
     @staticmethod
     def _from_costs(path, day, month):
         tot = dd = ma = 0.0
+        by = {}
         p = pathlib.Path(path)
         if p.exists():
             for ln in p.read_text(encoding="utf-8").splitlines():
@@ -115,28 +120,46 @@ class Budget:
                     ma += c
                     if rid.startswith(f"ap_{day}"):
                         dd += c
-        return tot, dd, ma
+                        parts = rid.split("_", 3)            # ap, день, ступень, идея
+                        if len(parts) == 4 and parts[3] and parts[3] != "day":
+                            by[parts[3]] = by.get(parts[3], 0.0) + c
+        return tot, dd, ma, by
+
+    def _day_room(self, stage):
+        return self.day_cap - (0.0 if stage in ("court", "card") else self.reserve) - self.spent_day
+
+    def available(self, stage, idea=None):
+        """Сколько ещё можно потратить на этой ступени (минимум из всех потолков)."""
+        room = [self._day_room(stage), self.month_cap - self.month_ap0 - self.spent_day,
+                self.tokens_month_cap - self.month_other - self.spent_day]
+        cap = self.idea_caps.get(stage)
+        if idea and cap is not None:
+            room.append(cap - self.by_idea.get(idea, 0.0))
+        if stage == "scan":
+            room.append(self.scan_cap)
+        return round(min(room), 6)
 
     def free(self, stage):
-        """Сколько ещё можно потратить на этой ступени за день (резерв под суд не трогают скан/разведка/прочность)."""
-        cap = self.day_cap - (0.0 if stage in ("court", "card") else self.reserve)
-        return round(cap - self.spent_day, 6)
+        return round(self._day_room(stage), 6)
 
     def check(self, stage, idea, est):
         est = float(est)
-        if self.spent_day + est > self.day_cap - (0.0 if stage in ("court", "card") else self.reserve):
-            raise BudgetStop(f"дневной потолок ${self.day_cap:.2f} (потрачено ${self.spent_day:.2f}, "
-                             f"резерв под суд ${self.reserve:.2f}) — ступень {stage}")
+        if est > self._day_room(stage):
+            raise BudgetStop(f"дневной потолок ${self.day_cap:.2f} (потрачено ${self.spent_day:.2f}, резерв под суд "
+                             f"${self.reserve:.2f}, верхняя оценка вызова ${est:.2f}) — ступень {stage}")
         cap = self.idea_caps.get(stage)
         if idea and cap is not None and self.by_idea.get(idea, 0.0) + est > cap:
             raise BudgetStop(f"потолок на идею ${cap} (ступень {stage}, идея {idea})")
         if self.month_ap0 + self.spent_day + est > self.month_cap:
             raise BudgetStop(f"месячный потолок автопилота ${self.month_cap}")
-        if self.month_total0 + self.spent_day + est >= self.total_month_cap:
-            raise BudgetStop(f"месячный потолок проекта ${self.total_month_cap} (§30 п.2)")
+        if self.month_other + self.spent_day + est > self.tokens_month_cap:
+            raise BudgetStop(f"месячный потолок моделей проекта ${self.tokens_month_cap} (limits.yaml)")
 
-    def charge(self, stage, idea, cost):
-        c = float(cost if isinstance(cost, (int, float)) else self.margin)   # без цены — честная оценка, не ноль
+    def charge(self, stage, idea, cost, est=None):
+        if isinstance(cost, (int, float)):
+            c = float(cost)
+        else:
+            c = float(est if est is not None else self.margin)   # без цены — верхняя оценка, не ноль (M7)
         self.spent_day += c
         if idea:
             self.by_idea[idea] = self.by_idea.get(idea, 0.0) + c
@@ -150,6 +173,51 @@ class Budget:
         return {"потрачено_за_день": round(self.spent_day, 4), "потолок_дня": self.day_cap, "резерв_суда": self.reserve,
                 "экономный_режим": self.economy, "по_ступеням": by,
                 "по_идеям": {k: round(v, 4) for k, v in self.by_idea.items()}}
+
+
+# ═════════════════════════════════════════════════ верхняя оценка цены вызова (по каталогу OpenRouter)
+FALLBACK_PRICE = (15e-6, 75e-6)          # $/токен вход/выход, если модели нет в каталоге — заведомо дороже реальных
+COURT_MAX_TOKENS = 16000                 # жёсткий лимит ответа ролей суда в автопилоте (типичный ответ — 1–3 тыс.)
+DEFAULT_MAX_TOKENS = 16000
+
+
+def model_prices(out_dir=None, refresh=True):
+    """Цены моделей ($/токен) из каталога OpenRouter, кэш на день в reports/autopilot/state/prices.json."""
+    path = _state_path("prices", out_dir)
+    today = _now().date().isoformat()
+    try:
+        cache = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cache = {}
+    if cache.get("дата") == today or not refresh:
+        return cache.get("цены") or {}
+    try:
+        import urllib.request
+        with urllib.request.urlopen(urllib.request.Request("https://openrouter.ai/api/v1/models",
+                                                           headers={"User-Agent": "oracle/1.0"}), timeout=30) as r:
+            data = json.loads(r.read().decode("utf-8", "ignore"))["data"]
+        prices = {m["id"]: [float(m["pricing"].get("prompt") or 0), float(m["pricing"].get("completion") or 0)]
+                  for m in data if m.get("pricing")}
+        _save_state("prices", {"дата": today, "цены": prices}, out_dir)
+        return prices
+    except Exception:                                        # noqa: BLE001 — каталог недоступен: старый кэш или запасная цена
+        return cache.get("цены") or {}
+
+
+def call_bound(role, system, user, exclude=None, *, models=None, prices=None, max_tokens=None):
+    """Верхняя граница цены ОДНОГО вызова роли: максимум по цепочке моделей роли (после П10-исключений) от
+    (символы ввода / 2 × цена входа + лимит ответа × цена выхода) × 1.15. Лимит ответа реально передаётся в API."""
+    from orchestrator import openrouter as O
+    cfg = O.resolve_role(role, models)
+    chain = O.filtered_chain(cfg, exclude, models)
+    out_tok = int(max_tokens or cfg.get("max_tokens") or DEFAULT_MAX_TOKENS)
+    in_tok = (len(system) + len(user)) / 2.0                  # кириллица ≈ 2–3 символа на токен — берём дороже
+    prices = prices or {}
+    worst = 0.0
+    for m in chain:
+        pin, pout = prices.get(m) or FALLBACK_PRICE
+        worst = max(worst, in_tok * pin + out_tok * pout)
+    return round(worst * 1.15, 6)
 
 
 # ═════════════════════════════════════════════════ вызовы моделей (через один шлюз)
@@ -166,19 +234,30 @@ def _parse_json(text):
 
 
 class Caller:
-    """Шлюз: проверка потолков ДО вызова → вызов → учёт стоимости. llm(role, system, user, run_id, exclude) → dict
-    {text, model, cost}; в боевом режиме — LiveClient(mode='autopilot'), в тестах — заглушка."""
+    """Шлюз: верхняя оценка цены → проверка потолков ДО вызова → вызов → учёт стоимости. llm(role, system, user, run_id,
+    exclude) → {text, model, cost}; боевой — LiveClient(mode='autopilot'), в тестах — заглушка. estimate(role, system,
+    user, exclude) → $ (по умолчанию call_bound по каталогу; в тестах — константа)."""
 
-    def __init__(self, budget, llm, day):
+    def __init__(self, budget, llm, day, estimate=None):
         self.budget, self.llm, self.day = budget, llm, day
+        self.estimate = estimate
         self.models_used = {}
+        self._prices = None
+
+    def _est(self, role, system, user, exclude):
+        if self.estimate is not None:
+            return float(self.estimate(role, system, user, exclude))
+        if self._prices is None:
+            self._prices = model_prices()
+        return call_bound(role, system, user, exclude, prices=self._prices)
 
     def ask(self, role, prompt_name, payload, *, stage, idea, exclude=None):
-        self.budget.check(stage, idea, self.budget.margin)
         system = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8")
         user = json.dumps(payload, ensure_ascii=False, default=str)
+        est = self._est(role, system, user, exclude)
+        self.budget.check(stage, idea, est)
         r = self.llm(role, system, user, f"ap_{self.day}_{stage}_{idea or 'day'}", exclude)
-        self.budget.charge(stage, idea, r.get("cost"))
+        self.budget.charge(stage, idea, r.get("cost"), est=est)
         self.models_used[f"{stage}:{role}"] = r.get("model")
         return _parse_json(r.get("text")), r.get("model")
 
@@ -190,20 +269,37 @@ def live_llm(role, system, user, run_id, exclude):
     return {"text": r["text"], "model": r["model"], "cost": r.get("cost")}
 
 
-class GuardedClient:
-    """Клиент суда: тот же LiveClient, но КАЖДЫЙ вызов сначала проходит потолки автопилота."""
+def court_models():
+    """Копия назначений моделей для суда автопилота: тем же ролям — жёсткий лимит ответа (иначе цена вызова не
+    ограничена сверху). Назначения моделей и рубрика суда не меняются."""
+    import copy
+    from orchestrator import openrouter as O
+    m = copy.deepcopy(O.load_models())
+    for sec in ("roles", "school_roles"):
+        for cfg in (m.get(sec) or {}).values():
+            if isinstance(cfg, dict):
+                cfg.setdefault("max_tokens", COURT_MAX_TOKENS)
+    return m
 
-    def __init__(self, inner, budget, idea):
+
+class GuardedClient:
+    """Клиент суда: тот же LiveClient, но КАЖДЫЙ вызов сначала проходит потолки автопилота по верхней оценке цены."""
+
+    def __init__(self, inner, budget, idea, prices=None, estimate=None):
         self.inner, self.budget, self.idea = inner, budget, idea
         self.models = getattr(inner, "models", None)
         self.run_id = getattr(inner, "run_id", None)
         self.cost_guard = None
         self.mode = getattr(inner, "mode", "autopilot")
+        self.prices = prices
+        self.estimate = estimate
 
     def complete(self, role, system, user, **kw):
-        self.budget.check("court", self.idea, self.budget.margin)
+        est = (self.estimate(role, system, user, kw.get("exclude_family")) if self.estimate else
+               call_bound(role, system, user, kw.get("exclude_family"), models=self.models, prices=self.prices))
+        self.budget.check("court", self.idea, est)
         r = self.inner.complete(role, system, user, **kw)
-        self.budget.charge("court", self.idea, r.get("cost"))
+        self.budget.charge("court", self.idea, r.get("cost"), est=est)
         return r
 
 
@@ -384,7 +480,8 @@ def idea_key(c):
 # ═════════════════════════════════════════════════ ступень 2: пакет фактов для ревьюера
 def facts_pack(c, mf, db=None, day=None):
     """Факты собирает КОД: новости по событию (заголовок, адрес, дата), цены, сведения о компании. П8: что нашли."""
-    facts = {"цена": {"последнее_закрытие": mf["last_close"], "дата": mf["last_date"]}, "новости": [], "компания": None}
+    facts = {"цена": {"последнее_закрытие": mf["last_close"], "дата": mf["last_date"], "адрес": f"база:quotes:{c['бумага']}"},
+             "новости": [], "компания": None}
     p = pathlib.Path(db or DB)
     if not p.exists():
         return facts
@@ -410,7 +507,8 @@ def facts_pack(c, mf, db=None, day=None):
         f = con.execute("SELECT name, sector, industry, market_cap_mln FROM fundamentals WHERE symbol=?",
                         (c["бумага"],)).fetchone()
         if f:
-            facts["компания"] = {"имя": f[0], "сектор": f[1], "отрасль": f[2], "капитализация_млн": f[3]}
+            facts["компания"] = {"имя": f[0], "сектор": f[1], "отрасль": f[2], "капитализация_млн": f[3],
+                                 "адрес": f"база:fundamentals:{c['бумага']}"}
     except sqlite3.Error:
         pass
     finally:
@@ -418,9 +516,48 @@ def facts_pack(c, mf, db=None, day=None):
     return facts
 
 
+def chain_links(c):
+    """Весь путь от события к бумаге: звено 1 — само событие, дальше звенья каскада; ключевые — первое и последнее."""
+    rest = [z for z in (c.get("звенья") or []) if z]
+    links = [{"номер": 1, "текст": c.get("событие") or "нет данных", "ключевое": True}]
+    for i, z in enumerate(rest):
+        links.append({"номер": i + 2, "текст": z, "ключевое": i == len(rest) - 1})
+    if not rest:
+        links.append({"номер": 2, "текст": f"{c['бумага']} зависит от события (связь каскада)", "ключевое": True})
+    return links
+
+
+def allowed_addresses(facts):
+    out = {n.get("адрес") for n in facts.get("новости") or [] if n.get("адрес")}
+    for k in ("цена", "компания"):
+        if (facts.get(k) or {}).get("адрес"):
+            out.add(facts[k]["адрес"])
+    return out
+
+
+def link_gaps(links, review, facts):
+    """Ключевые звенья без подтверждения адресом ИЗ ПЕРЕДАННЫХ фактов. Пустой или неполный ответ ревьюера = пробел
+    (ревью Codex 08.12: раньше {"звенья": []} давал «пробелов нет»)."""
+    allowed = allowed_addresses(facts)
+    got = {}
+    for z in (review or {}).get("звенья") or []:
+        try:
+            got[int(z.get("номер"))] = z
+        except (TypeError, ValueError):
+            continue
+    gaps = []
+    for ln in links:
+        if not ln["ключевое"]:
+            continue
+        z = got.get(ln["номер"]) or {}
+        if str(z.get("подтверждение") or "").lower() != "источник" or z.get("адрес") not in allowed:
+            gaps.append(ln["номер"])
+    return gaps
+
+
 def dossier(c, bet):
     return {"бумага": c["бумага"], "направление": c["направление"], "событие": c["событие"],
-            "звенья": c["звенья"] or [c.get("цепочка") or "нет данных"], "порядок": c["порядок"],
+            "звенья": chain_links(c), "порядок": c["порядок"],
             "ставка_кодом": {"цель_%": round(bet["W"] * 100, 2), "выход_%": round(bet["L"] * 100, 2),
                              "срок_торговых_дней": bet["срок_дней"], "шанс_кода": bet["p"],
                              "ожидание_%": round(bet["E"] * 100, 2), "отыгранность": bet["отыгранность"]}}
@@ -469,16 +606,35 @@ class Day:
             self.protocol = live_scan(self)
         return candidates_from_protocol(self.protocol or {})
 
-    # ── ступень 1
-    def recon(self, pool, circle):
-        req = self.cfg["requirements"]
-        thr = _manip_threshold()
+    # ── общие проверки (разведка, скамейка, выбор): открытые позиции и макродрайверы
+    def _open_state(self):
         drivers = {}
         for b in self.open_bets:
             d = (b.get("макродрайвер") or "").strip().lower()
             if d:
                 drivers[d] = drivers.get(d, 0) + 1
-        open_keys = {(b.get("бумага"), b.get("направление")) for b in self.open_bets}
+        return drivers, {(b.get("бумага"), b.get("направление")) for b in self.open_bets}
+
+    def _full_requirements(self, st, *, manip=None):
+        """Все минимальные требования ТЗ на текущих данных (повторяются на прочности, скамейке и при выборе)."""
+        req = self.cfg["requirements"]
+        drivers, open_keys = self._open_state()
+        r = st.get("разведка") or {}
+        who = r.get("кто_продаёт")
+        if who and str(who).strip().lower() in ("нет данных", "—", "-"):
+            who = None
+        drv = str(r.get("макродрайвер") or "").strip().lower()
+        liquid = (st["mf"].get("median_volume") or 0) >= _min_volume()
+        return A.requirements(st["bet"], timing=st["timing"], ratio_min=req["ratio_min"],
+                              horizon_min=req["horizon_days_min"], horizon_max=req["horizon_days_max"],
+                              manip_score=manip, manip_threshold=_manip_threshold(), liquid=liquid, who_sells=who,
+                              duplicate=(st["c"]["бумага"], st["c"]["направление"]) in open_keys,
+                              driver_open=drivers.get(drv, 0) if drv else 0, max_per_driver=req["max_per_driver"])
+
+    # ── ступень 1
+    def recon(self, pool, circle):
+        req = self.cfg["requirements"]
+        _drivers, open_keys = self._open_state()
         scored = []
         for c in pool:
             k = idea_key(c)
@@ -493,8 +649,8 @@ class Day:
             if "брак" in bet:
                 self.ideas[k] = {"c": c, "ступень": 0, "отказ": [bet["брак"]], "круг": circle}
                 continue
-            timing = A.timing_verdict(bet["отыгранность"] if c["отыгранность"] is None or c["отыгранность"] >= 0
-                                      else c["отыгранность"], late=req["late_fraction"], early=req["early_fraction"],
+            # тайминг — по ИСХОДНОЙ отыгранности (None — не измерено, < 0 — цена ушла против → РАНО)
+            timing = A.timing_verdict(c["отыгранность"], late=req["late_fraction"], early=req["early_fraction"],
                                       trap=_false_breakout(mf))
             liquid = (mf.get("median_volume") or 0) >= _min_volume()
             pre_ok, pre_fail, wl = A.requirements(bet, timing=timing, ratio_min=req["ratio_min"],
@@ -524,15 +680,7 @@ class Day:
             st["ступень"] = 1
             st["разведка"] = r or {}
             st["модели"] = {"разведка": model}
-            who = (r or {}).get("кто_продаёт")
-            if who and str(who).strip().lower() in ("нет данных", "—", "-"):
-                who = None
-            drv = str((r or {}).get("макродрайвер") or "").strip().lower()
-            ok, fails, _wl = A.requirements(st["bet"], timing=st["timing"], ratio_min=req["ratio_min"],
-                                            horizon_min=req["horizon_days_min"], horizon_max=req["horizon_days_max"],
-                                            manip_threshold=thr, who_sells=who,
-                                            duplicate=(st["c"]["бумага"], st["c"]["направление"]) in open_keys,
-                                            driver_open=drivers.get(drv, 0), max_per_driver=req["max_per_driver"])
+            ok, fails, _wl = self._full_requirements(st)
             if not ok:
                 st["отказ"] = fails
                 continue
@@ -543,7 +691,6 @@ class Day:
     # ── ступень 2
     def stress(self, keys):
         req = self.cfg["requirements"]
-        thr = _manip_threshold()
         ranked = sorted(keys, key=lambda k: -self.ideas[k]["балл_разведки"])
         limit = self.n["stress"]
         stood = []
@@ -553,7 +700,8 @@ class Day:
             st = self.ideas[k]
             d = dossier(st["c"], st["bet"])
             d["тезис"] = (st.get("разведка") or {}).get("тезис")
-            d["факты"] = facts_pack(st["c"], st["mf"], db=self.db, day=self.day)
+            facts = facts_pack(st["c"], st["mf"], db=self.db, day=self.day)
+            d["факты"] = facts
             rm = str((st.get("модели") or {}).get("разведка") or "")
             gen = family(rm) if "/" in rm else "anthropic"          # П10: семейство автора тезиса (разведки)
             try:
@@ -579,31 +727,32 @@ class Day:
             verdict = str((mj or {}).get("вердикт") or "ослаб").strip().lower()
             if verdict not in ("устоял", "ослаб", "разбит"):
                 verdict = "ослаб"
-            key_gaps = [z for z in ((rev or {}).get("звенья") or [])
-                        if z.get("ключевое") and str(z.get("подтверждение")).lower() != "источник"]
+            gaps = link_gaps(d["звенья"], rev, facts)
             manip = (crit or {}).get("манип_балл")
             manip = float(manip) if isinstance(manip, (int, float)) else None
+            st["манип"] = manip
             comp = composite(st["c"], st["bet"], st["mf"], timing=st["timing"], manip=manip,
-                             reviewer_ok=(str((rev or {}).get("вердикт")).upper() == "OK" and not key_gaps))
+                             reviewer_ok=(str((rev or {}).get("вердикт")).upper() == "OK" and not gaps))
             st["балл_прочности"] = comp["total"]
             drop = (st["балл_разведки"] - comp["total"]) / st["балл_разведки"] if st["балл_разведки"] else 0
-            ok, fails, _ = A.requirements(st["bet"], timing=st["timing"], ratio_min=req["ratio_min"],
-                                          horizon_min=req["horizon_days_min"], horizon_max=req["horizon_days_max"],
-                                          manip_score=manip, manip_threshold=thr,
-                                          who_sells=(st.get("разведка") or {}).get("кто_продаёт"))
-            reasons = []
-            if key_gaps:
-                reasons.append("ключевое звено без подтверждения («нет данных»)")
+            ok, fails, _ = self._full_requirements(st, manip=manip)
             if not ok:
-                reasons += fails
+                st["запрет"] = fails              # обязательное требование не выполнено — идеей дня быть не может
+            reasons = []
+            if gaps:
+                reasons.append(f"ключевые звенья без подтверждения из фактов: {gaps}")
+            reasons += fails
             if drop > req["score_drop_max"]:
                 reasons.append(f"сводный балл упал на {drop:.0%} против разведки")
             st["вердикт_прочности"] = verdict
-            st["к_суду"] = verdict == "устоял" and not reasons
+            # «устоял» для оценки и суда — только при полном подтверждении и без провалов (иначе по сути «ослаб»)
+            st["вердикт_для_оценки"] = "устоял" if (verdict == "устоял" and not reasons) else (
+                "разбит" if verdict == "разбит" else "ослаб")
+            st["к_суду"] = st["вердикт_для_оценки"] == "устоял"
             st["почему_не_к_суду"] = reasons if verdict == "устоял" else [f"вердикт «{verdict}»"] + reasons
             if st["к_суду"]:
                 stood.append(k)
-            # третий кандидат — только если первые два не дали «к суду» и бюджет позволяет (ТЗ: 2, до 3)
+            # третий кандидат — только если первые два не дали «к суду» (ТЗ: 2, до 3)
             if i + 1 == limit and not stood and limit < self.n["stress_max"]:
                 limit += 1
         return stood
@@ -613,14 +762,14 @@ class Day:
         ranked = sorted(keys, key=lambda k: -self.ideas[k]["балл_прочности"])
         done = 0
         for k in ranked:
-            if done >= self.n["court_max"] or (done >= self.n["court"] and any(
-                    self.ideas[x].get("суд", {}).get("исход") == "УСТОЯЛА" for x in ranked)):
+            if "суд" in self.ideas[k]:
+                continue
+            if done >= self.n["court_max"] or (done >= self.n["court"] and self.accepted()):
                 break
             st = self.ideas[k]
-            if self.budget.free("court") < 1.0:
-                self.note("на суд не хватает денег дня")
+            if self.budget.available("court", k) < 1.0:
+                self.note("на суд не хватает денег")
                 break
-            self.court_reached = True
             try:
                 res = (self.court_fn or live_court)(self, st, k)
             except BudgetStop as e:
@@ -634,48 +783,62 @@ class Day:
             self.counts["суд"] += 1
             st["ступень"] = 3
             st["суд"] = res
+            if res.get("исход") == "ВЕТО":
+                st["запрет"] = (st.get("запрет") or []) + ["процедурное вето суда (не отвечены обязательные вопросы)"]
             done += 1
+
+    def accepted(self):
+        """Поиск заканчивается, когда идея ДОШЛА до суда и он её не разбил (УСТОЯЛА); разбитая — ищем дальше."""
+        return any((st.get("суд") or {}).get("исход") == "УСТОЯЛА" for st in self.ideas.values())
+
+    # ── итог по идее: ставка с финальным шансом, оценка
+    def final(self, k):
+        st = self.ideas[k]
+        court = st.get("суд") or {}
+        bet = dict(st["bet"])
+        jp = court.get("вероятность_судьи") if court.get("исход") == "УСТОЯЛА" else None
+        if isinstance(jp, (int, float)) and 0 < jp < 1:
+            bet["p_суда"] = jp
+            bet["p"] = round(float(jp), 4)
+            bet["E"] = round(A.expectation(bet["p"], bet.get("W_сред", bet["W"]), bet["L_сред"], bet["c"]), 6)
+        court_pass = court.get("исход") == "УСТОЯЛА"
+        total = st.get("балл_прочности", st.get("балл_разведки", 0.0))
+        if court_pass:
+            total = composite(st["c"], bet, st["mf"], timing=st["timing"], manip=st.get("манип"),
+                              reviewer_ok=True, judge_prob=bet.get("p_суда"))["total"]
+        grade, word = A.grade(total, stage=st["ступень"], court_pass=court_pass,
+                              stress_verdict=st.get("вердикт_для_оценки"))
+        return bet, grade, word, total
 
     # ── выбор идеи дня
     def decide(self):
         cands = []
         for k, st in self.ideas.items():
-            if not st.get("прошла_разведку"):
+            if not st.get("прошла_разведку") or st.get("запрет"):
                 continue
             court = st.get("суд") or {}
-            if st.get("вердикт_прочности") == "разбит" or court.get("исход") == "РАЗБИТА":
+            if st.get("вердикт_прочности") == "разбит" or court.get("исход") in ("РАЗБИТА", "ВЕТО"):
                 continue
-            bet = dict(st["bet"])
-            jp = court.get("вероятность_судьи") if court.get("исход") == "УСТОЯЛА" else None
-            if isinstance(jp, (int, float)) and 0 < jp < 1:
-                bet["p_суда"] = jp
-                bet["p"] = round(float(jp), 4)
-                bet["E"] = round(A.expectation(bet["p"], bet["W"], bet["L"], bet["c"]), 6)
+            bet, grade, word, total = self.final(k)
             if bet["E"] <= 0:
                 st.setdefault("отказ", []).append("ожидание после шанса суда не положительное")
                 continue
-            court_pass = court.get("исход") == "УСТОЯЛА"
-            stage = st["ступень"]
-            total = st.get("балл_прочности", st["балл_разведки"])
-            if court_pass:
-                total = composite(st["c"], bet, st["mf"], timing=st["timing"], manip=(st.get("критик") or {}).get("манип_балл")
-                                  if isinstance((st.get("критик") or {}).get("манип_балл"), (int, float)) else None,
-                                  reviewer_ok=True, judge_prob=bet.get("p_суда"))["total"]
-            grade, word = A.grade(total, stage=stage, court_pass=court_pass, stress_verdict=st.get("вердикт_прочности"))
-            tier = 0 if court_pass else (1 if st.get("вердикт_прочности") == "устоял" else 2)
-            cands.append((tier, -total, k, bet, grade, word, total))
+            # ТЗ: сначала устоявшие на ступени 2, затем прошедшие разведку; внутри — по оценке и баллу
+            tier = 0 if st.get("вердикт_для_оценки") == "устоял" else 1
+            cands.append((tier, -grade, -total, k, bet, grade, word, total))
         cands.sort()
-        return cands
+        return [(t, nt, k, bet, g, w, tot) for (t, _ng, nt, k, bet, g, w, tot) in cands]
 
     # ── главный цикл
     def run(self):
         cands = self.scan()
         c1, c2 = split_circles(cands, self.cfg)
-        circles = [(1, c1), (2, c2 + waitlist_candidates(self)), (3, bench_candidates(self))]
-        for num, pool in circles[: self.cfg["ladder"]["max_circles"]]:
-            if self.court_reached:
+        circles = [(1, lambda: c1), (2, lambda: c2 + waitlist_candidates(self)), (3, lambda: bench_candidates(self))]
+        for num, pool_fn in circles[: self.cfg["ladder"]["max_circles"]]:
+            if self.accepted():
                 break
             self.circles_done = num
+            pool = pool_fn()
             passed = self.recon(pool, num) if num < 3 else self.recon_bench(pool)
             if not passed:
                 continue
@@ -685,11 +848,13 @@ class Day:
         return self.decide()
 
     def recon_bench(self, pool):
-        """Круг 3: скамейка — повторно разведку не оплачивает; дешёвая проверка кодом (цена не убежала)."""
+        """Круг 3: скамейка — повторно разведку не оплачивает; заново код: цена не убежала, все требования (позиции,
+        драйвер, ликвидность, тайминг с детектором ловушки) — на сегодняшних данных; семейство автора — сохранённое."""
+        req = self.cfg["requirements"]
         passed = []
         for e in pool:
             k = e["key"]
-            if k in self.ideas:
+            if k in self.ideas or _frozen(k, self.journal):
                 continue
             c = e["c"]
             mf = self.mf(c["бумага"])
@@ -702,36 +867,44 @@ class Day:
             ran = sgn * (mf["last_close"] / e["цена"] - 1)
             if ran >= self.cfg["ladder"]["bench_price_runaway"] * e["W"]:
                 continue
-            req = self.cfg["requirements"]
-            ok, _f, _ = A.requirements(bet, timing=e["timing"], ratio_min=req["ratio_min"],
-                                       horizon_min=req["horizon_days_min"], horizon_max=req["horizon_days_max"],
-                                       who_sells=(e.get("разведка") or {}).get("кто_продаёт"))
-            if not ok:
-                continue
+            timing = A.timing_verdict(c.get("отыгранность"), late=req["late_fraction"], early=req["early_fraction"],
+                                      trap=_false_breakout(mf))
+            st = {"c": c, "bet": bet, "mf": mf, "timing": timing, "ступень": 1, "круг": 3, "разведка": e.get("разведка"),
+                  "модели": {"разведка": e.get("модель_разведки") or "нет данных"}, "со_скамейки": e["дата"]}
             self.counts["просмотрено"] += 1
-            st = {"c": c, "bet": bet, "mf": mf, "timing": e["timing"], "ступень": 1, "круг": 3, "разведка": e.get("разведка"),
-                  "модели": {"разведка": "скамейка (без повторной оплаты)"}, "прошла_разведку": True, "со_скамейки": e["дата"]}
-            st["балл_разведки"] = composite(c, bet, mf, timing=e["timing"])["total"]
+            ok, fails, _ = self._full_requirements(st)
+            if not ok:
+                st["отказ"] = fails
+                self.ideas[k] = st
+                continue
+            st["прошла_разведку"] = True
+            st["балл_разведки"] = composite(c, bet, mf, timing=timing)["total"]
             self.ideas[k] = st
             passed.append(k)
         return passed
 
 
 # ═════════════════════════════════════════════════ боевые реализации скана и суда
+class ScanIncomplete(RuntimeError):
+    """Скан не завершён (потолок/отказ/нет графа) — это сбой дня, а не «день без ставки» (ревью Codex 08.12)."""
+
+
 def live_scan(day):
     from orchestrator import event_first as EF
     from orchestrator import run_budget as RB
-    free = min(day.budget.scan_cap, day.budget.free("scan"))
+    free = day.budget.available("scan")
     if free <= 0.1:
-        raise BudgetStop("нет денег на скан")
-    guard = RB.RunBudgetGuard("autopilot", max(0.05, free - 0.05))
+        raise BudgetStop(f"нет денег на скан (доступно ${free:.2f} с учётом дня, месяца и резерва суда)")
+    guard = RB.RunBudgetGuard("autopilot", max(0.05, free - 0.1))   # запас на один вызов картографа (~$0.02)
     try:
         p = EF.run_event_first(mode="live", k=0, write=True, run_id=f"ap_{day.day}_scan", skip_contour=True,
                                cost_guard=guard, keep_tracks=True)
     finally:
         day.budget.charge("scan", None, guard.spent_usd)
-    if p.get("ОСТАНОВ_бюджет"):
-        day.note("скан остановлен потолком скана — берём то, что успели (протокол без графа)")
+    if p.get("ОСТАНОВ_бюджет") or p.get("ОТКАЗ_бюджет"):
+        raise ScanIncomplete("скан событий остановлен потолком денег — картина дня неполная")
+    if "граф_отбор" not in p:
+        raise ScanIncomplete("скан событий не построил граф кандидатов")
     return p
 
 
@@ -754,7 +927,8 @@ def live_court(day, st, key):
             con.close()
     if not (ctx.get("quotes", {}).get(c["бумага"]) or {}).get("last"):
         return {"исход": "ПРОПУСК", "примечание": "нет котировки в базе — суд не проводится (P2#8)"}
-    client = GuardedClient(LiveClient(run_id=f"ap_{day.day}_court_{key}", mode="autopilot"), day.budget, key)
+    client = GuardedClient(LiveClient(models=court_models(), run_id=f"ap_{day.day}_court_{key}", mode="autopilot"),
+                           day.budget, key, prices=model_prices(day.out_dir), estimate=day.caller.estimate)
     bet = st["bet"]
     дело = {"событие_исток_заголовок": c["событие"], "механизм_по_звеньям": c["звенья"], "порядок_узла": c["порядок"],
             "ожидаемый_полный_ход": c["полный_ход"], "неотыгранный_edge": bet["W"] * (1 if c["направление"] == A.LONG else -1),
@@ -774,24 +948,9 @@ def live_court(day, st, key):
             "почему_возможность": judge.get("почему_возможность_ещё_существует"), "примечание": v.get("примечание")}
 
 
-def live_money_seal(day, st):
-    """ТЗ: идея прошла денежный суд по действующей процедуре без изменений → дополнительно запечатывается в денежном
-    треке, как сейчас. Только для узла денежного трека (ярус A) — тем же путём, что event_first (seal_spec)."""
-    if st["c"].get("трек") != "money" or (st.get("суд") or {}).get("исход") != "УСТОЯЛА":
-        return None
-    from orchestrator import cascade_resolve as CR
-    from orchestrator import forecast as FC
-    tracks = (day.protocol or {}).get("_треки") or {}
-    node = next((s["node"] for s in tracks.get("money", []) if s.get("symbol") == st["c"]["бумага"]), None)
-    if node is None:
-        return {"запечатано": False, "почему": "узел денежного трека не найден в скане"}
-    con = sqlite3.connect(str(DB), timeout=30)
-    try:
-        spec = CR.seal_spec(node, kind="cascade_money", run_id=f"ap_{day.day}_money", horizon_days=5, con=con,
-                            now_dt=day.now)
-    finally:
-        con.close()
-    return {"запечатано": bool(spec and FC.seal_prediction(spec))}
+MONEY_TRACK_NOTE = ("не печатается: суд автопилота судил ставку автопилота (цель раньше выхода за её срок), а не "
+                    "§9-спецификацию денежного трека; дополнительная печать допустима только по штатному денежному суду "
+                    "над той же спецификацией (ревью Codex 08.12)")
 
 
 # ═════════════════════════════════════════════════ состояние между днями: скамейка, лист ожидания, заморозка
@@ -876,18 +1035,53 @@ def _min_volume():
 
 
 def _false_breakout(mf):
-    """Ценовой детектор манипуляции (ложный пробой 20-дневного максимума/минимума с возвратом за последние 3 дня)."""
+    """Ценовой детектор манипуляции: ложный пробой 20-дневного максимума/минимума с возвратом за последние 3 дня.
+    Экстремум — по окну ДО бара пробоя (ревью Codex 08.12: окно раньше включало сам бар пробоя)."""
     c = mf["closes"]
     if len(c) < 25:
         return False
     for i in range(len(c) - 3, len(c)):
-        hi, lo = max(c[i - 20:i]), min(c[i - 20:i])
-        if (c[i - 1] > hi and c[i] < hi) or (c[i - 1] < lo and c[i] > lo):
+        brk = i - 1                                         # бар пробоя
+        hi, lo = max(c[brk - 20:brk]), min(c[brk - 20:brk])
+        if (c[brk] > hi and c[i] < hi) or (c[brk] < lo and c[i] > lo):
             return True
     return False
 
 
 # ═════════════════════════════════════════════════ карточка
+def _plural(n, one, few, many):
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        return one
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return few
+    return many
+
+
+def _sent(x):
+    """Фраза с точкой в конце (между полями карточки не должно быть слипшихся предложений)."""
+    t = str(x or "").strip()
+    return t if not t or t[-1] in ".!?…" else t + "."
+
+
+def human_reason(r):
+    """Причина отказа простыми словами (для карточки «без ставки»)."""
+    t = str(r or "")
+    m = re.match(r"выигрыш/потеря ([\d.]+) < ([\d.]+)", t)
+    if m:
+        return (f"выигрыш всего в {float(m.group(1)):.1f} раза больше потери, а нужно не меньше чем в "
+                f"{float(m.group(2)):.0f}").replace(".", ",", 1)
+    rep = {"ожидание после издержек не положительное": "с учётом издержек ставка в среднем теряет деньги",
+           "тайминг ПОЗДНО": "движение уже прошло", "тайминг ЛОВУШКА": "похоже на ложный пробой цены",
+           "тайминг РАНО — в лист ожидания": "цена пока идёт против идеи — отложена в лист ожидания",
+           "ход уже отыгран": "движение уже прошло", "мало истории цены для шума (σ)": "мало истории цен",
+           "нет цен для расчёта (П8)": "нет цен в базе"}
+    for k, v in rep.items():
+        if t.startswith(k):
+            return v
+    return t
+
+
 def _pct(x):
     return f"{x * 100:+.0f}%".replace("+-", "−").replace("-", "−")
 
@@ -924,7 +1118,7 @@ def open_line(journal=None, day=None):
     return s
 
 
-def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, journal=None):
+def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, journal=None, entry_day=None):
     """Карточка дня (ТЗ «Что получает Максим»). Числа — код; фразы — редактор (words) или запасной текст кода."""
     k, bet, grade, word = pick
     st = ideas[k]
@@ -932,7 +1126,8 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
     w = words or {}
     sym = c["бумага"].split(".")[0]
     side = "рост" if c["направление"] == A.LONG else "падение"
-    end = _ru_date(add_trading_days(day, bet["срок_дней"]))
+    entry_day = entry_day or day
+    end = _ru_date(add_trading_days(entry_day, bet["срок_дней"]))
     lv = bet["уровни_ориентир"]
     court = st.get("суд") or {}
     judge_line = w.get("судья") or (court.get("почему_возможность") if court.get("исход") == "УСТОЯЛА"
@@ -948,16 +1143,19 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
         f"Идея дня, {_ru_date(day)}. Оценка: {grade} из 10, {word}.",
         "",
         f"Что: ставка на {side} {sym} ({what}). Срок до {end}.",
-        f"Почему: {why}",
+        f"Почему: {_sent(why)}",
         f"Ставка: шанс около {bet['p'] * 100:.0f}%. Выигрыш {_pct(bet['W'])}, потеря {_pct(-bet['L'])}. "
         f"Выигрыш больше потери в {str(round(bet['отношение'], 1)).replace('.', ',')} раза.",
-        f"Выход: цена {'ниже' if c['направление'] == A.LONG else 'выше'} ${lv['выход']:.2f} или тезис не сработал до {end}.",
-        f"Главное возражение: {objection} Судья: {judge_line}",
+        f"Выход: цена {'упадёт' if c['направление'] == A.LONG else 'вырастет'} на {bet['L'] * 100:.0f}% от цены входа "
+        f"(по последнему закрытию это около ${lv['выход']:.2f}) или тезис не сработал до {end}.",
+        f"Главное возражение: {_sent(objection)} Судья: {_sent(judge_line)}",
         "Чего не знаем: " + "; ".join(str(x) for x in unknown[:2]) + ".",
-        f"Как искал: просмотрено {counts['просмотрено']} кандидатов, {counts['разведка']} изучено, "
-        f"{counts['прочность']} проверены на прочность, {counts['суд']} дошли до суда. Потрачено ${spent:.0f}.",
+        f"Как искал: просмотрено {counts['просмотрено']} {_plural(counts['просмотрено'], 'кандидат', 'кандидата', 'кандидатов')}, "
+        f"{counts['разведка']} {_plural(counts['разведка'], 'изучен', 'изучены', 'изучено')}, "
+        f"{counts['прочность']} {_plural(counts['прочность'], 'проверен', 'проверены', 'проверено')} на прочность, "
+        f"{counts['суд']} {_plural(counts['суд'], 'дошёл', 'дошли', 'дошло')} до суда. Потрачено ${spent:.0f}.",
         "",
-        f"Записано на бумагу по цене закрытия {_ru_date(day)}. Делать ничего не нужно.",
+        f"Записано на бумагу по цене закрытия {_ru_date(entry_day)}. Делать ничего не нужно.",
         "Не согласен — ответь «против» и одной фразой почему. Ответ пойдёт в сверку.",
     ]
     if economy:
@@ -967,22 +1165,28 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
 
 
 def no_bet_text(day, counts, closest, reason, journal=None):
-    s = (f"Идея дня, {_ru_date(day)}: ставки нет. Просмотрено {counts['просмотрено']} кандидатов, "
+    n = counts["просмотрено"]
+    s = (f"Идея дня, {_ru_date(day)}: ставки нет. Просмотрено {n} {_plural(n, 'кандидат', 'кандидата', 'кандидатов')}, "
          f"изучено {counts['разведка']}.\n")
-    s += (f"Ближе всех была {closest.split('_')[0].split('.')[0]}: {reason}.\n" if closest else
+    s += (f"Ближе всех была {closest.split('_')[0].split('.')[0]}: {human_reason(reason)}.\n" if closest else
           "Ни один кандидат не дошёл до расчёта ставки.\n")
     s += "Ставка с отрицательным ожиданием не записывается даже на бумагу.\n" + open_line(journal, day) + "\n" + FRAME
     return s
 
 
-def narrow_search_line(journal=None, cfg=None, day=None):
+def narrow_search_line(journal=None, cfg=None, day=None, pending_no_bet=False):
     """ТЗ: «если дней без ставки больше трёх за десять торговых — сообщить, что поиск слишком узкий, и предложить
     расширить источники; смягчать требования запрещено». Считается по журналу (включая текущий день, если записан)."""
     import autopilot_journal as J
     cfg = cfg or load_cfg()
     w = cfg.get("watch") or {}
     _, days = J.state(journal)
-    last = [days[d] for d in sorted(days)[-int(w.get("narrow_search_window", 10)):]]
+    win = int(w.get("narrow_search_window", 10))
+    last = [days[d] for d in sorted(days) if not day or d < day]
+    if pending_no_bet:
+        last = last[-(win - 1):] + [{"статус": "без ставки"}]       # сегодняшний день ещё не записан
+    else:
+        last = last[-win:]
     n = sum(1 for d in last if d.get("статус") == "без ставки")
     if n <= int(w.get("narrow_search_days", 3)):
         return None
@@ -1071,79 +1275,189 @@ def budget_ts(budget):
     return getattr(budget, "now_iso", None) or _now().isoformat(timespec="seconds")
 
 
+class DayBusy(RuntimeError):
+    """Этот день уже обрабатывает другой процесс (бот или ручной запуск)."""
+
+
+def _day_lock(out):
+    """Межпроцессный лок на дату — берётся ДО любых трат (ревью Codex 08.12: бот и ручной запуск тратили дважды)."""
+    import fcntl
+    out.mkdir(parents=True, exist_ok=True)
+    fh = open(out / ".lock", "a", encoding="utf-8")
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        fh.close()
+        raise DayBusy("день уже обрабатывается другим процессом")
+    return fh
+
+
+def finalize(decision, *, day, journal, out, cfg):
+    """Довести сохранённое решение до конца: печать основной ставки → тени → запись дня → карточка. Каждый шаг
+    идемпотентен, поэтому после обрыва процесса перезапуск завершает день ТЕМ ЖЕ решением, без нового отбора."""
+    import autopilot_journal as J
+    have = {r.get("id"): r for r in J.read(journal) if r.get("тип") == "ставка"}
+    main = decision.get("ставка")
+    if not decision.get("ts_историческое"):
+        # время печати = момент фактической записи (после обрыва — время дозаписи, не время решения): без «задним числом»
+        real = _now().isoformat(timespec="seconds")
+        decision = dict(decision, ts=real)
+        if main:
+            main = dict(main, ts=real)
+        decision["тени"] = [dict(sh, ts=real) for sh in decision.get("тени") or []]
+    sealed = None
+    if main:
+        sealed = have.get(main["id"]) or J.seal_bet(main, path=journal)       # СНАЧАЛА печать, ПОТОМ карточка
+    for sh in decision.get("тени") or []:
+        if sh["id"] not in have:
+            try:
+                J.seal_bet(sh, path=journal)
+            except ValueError:
+                pass
+    _, days = J.state(journal)
+    if day not in days:
+        extra = dict(decision.get("день") or {})
+        if sealed is not None:
+            extra["hash"] = sealed[J.HASH]
+        J.seal_day(day, decision["статус"], path=journal, ts=decision.get("ts"), **extra)
+    if not (out / "card.json").exists():
+        text = decision["текст"]
+        if main and sealed is not None:
+            ed = A.entry_session(sealed["ts"], lambda d: is_trading_day(d, cfg),
+                                 (cfg.get("schedule") or {}).get("nyse_half_days") or [])
+            planned = decision.get("дата_входа_в_тексте")
+            if ed and planned and ed != planned:                 # печать ушла за закрытие — дата входа сдвинулась
+                text = text.replace(_ru_date(planned), _ru_date(ed))
+        _write_card(out, {"дата": day, "статус": decision["статус"], "текст": text,
+                          "ставка": main["id"] if main else None, "линт": decision.get("линт")})
+
+
 def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn=None, fetch=None, journal=None,
-            out_dir=None, seal=True, card_words_fn=None, money_seal_fn=None, now=None, log=print):
-    """Один день автопилота. Всегда заканчивается записью: ставка / без ставки / сбой (сбой не маскируется)."""
+            out_dir=None, seal=True, card_words_fn=None, money_seal_fn=None, now=None, log=print, estimate=None):
+    """Один день автопилота. Всегда заканчивается записью: ставка / без ставки / сбой (сбой не маскируется).
+    seal=False — сухой прогон: ни журнала, ни карточки, ни скамейки, ни листа ожидания."""
     import autopilot_journal as J
     cfg = cfg or load_cfg()
     explicit_now = now is not None                 # ретро-проверка/тест: печать датируется историческим утром
     now = now or _now()
     day = day or now.date().isoformat()
-    out = pathlib.Path(out_dir or OUT) / day
+    base = pathlib.Path(out_dir or OUT)
+    out = base / day
     result = {"дата": day, "начато": now.isoformat(timespec="seconds")}
     if not is_trading_day(day, cfg):
         result["статус"] = "не торговый день"
         return result
-    _, days = J.state(journal)
-    if day in days:
-        result["статус"] = "день уже записан"
-        result["запись"] = days[day]
+    if llm is None and scan_fn is None and day != _now().date().isoformat():
+        # боевой источник событий и суд видят только сегодняшний мир — исторический боевой день смешал бы эпохи
+        result["статус"] = "отказ: боевой запуск возможен только за сегодня (для истории — ops/autopilot_retro.py)"
         return result
+    lock = None
+    try:
+        if seal:
+            lock = _day_lock(out)
+    except DayBusy as e:
+        result["статус"] = f"пропуск: {e}"
+        return result
+    try:
+        _, days = J.state(journal)
+        pending = out / "decision.json"
+        complete = day in days and (out / "card.json").exists()
+        if seal and pending.exists() and not complete:
+            dec = json.loads(pending.read_text(encoding="utf-8"))
+            finalize(dec, day=day, journal=journal, out=out, cfg=cfg)
+            result.update(статус=dec["статус"], возобновлено=True, карточка=dec.get("текст"))
+            return result
+        if day in days:
+            result["статус"] = "день уже записан"
+            result["запись"] = days[day]
+            return result
+        return _run_day_body(day, cfg=cfg, llm=llm, budget=budget, scan_fn=scan_fn, court_fn=court_fn, fetch=fetch,
+                             journal=journal, base=base, out=out, seal=seal, card_words_fn=card_words_fn, now=now,
+                             explicit_now=explicit_now, result=result, estimate=estimate)
+    finally:
+        if lock is not None:
+            lock.close()
+
+
+def _decision_save(out, dec):
+    _write(out / "decision.json", dec)
+
+
+def _run_day_body(day, *, cfg, llm, budget, scan_fn, court_fn, fetch, journal, base, out, seal, card_words_fn, now,
+                  explicit_now, result, estimate):
+    import autopilot_journal as J
+    half = (cfg.get("schedule") or {}).get("nyse_half_days") or []
     try:
         budget = budget or Budget(cfg, day)
         budget.now_iso = now.isoformat(timespec="seconds") if explicit_now else None
-        caller = Caller(budget, llm or live_llm, day)
+        caller = Caller(budget, llm or live_llm, day, estimate=estimate)
         open_b = [b["ставка"] for b in J.open_bets(journal)]
         D = Day(day, cfg, budget, caller, fetch=fetch, scan_fn=scan_fn, court_fn=court_fn, journal=journal,
-                out_dir=out_dir, open_bets=open_b, now=now, seal=seal, money_seal_fn=money_seal_fn)
+                out_dir=base, open_bets=open_b, now=now, seal=seal)
         ranked = D.run()
     except Exception as e:                                       # noqa: BLE001 — сбой не маскируем
         reason = f"{type(e).__name__}: {e}"
         result.update(статус="сбой", причина=reason, трасса=traceback.format_exc()[-2000:])
         text = failure_text(day, _human_failure(e))
+        result["карточка"] = text
         if seal:
-            J.seal_day(day, "сбой", path=journal, причина=reason, ts=budget_ts(budget))
-            _write_card(out, {"дата": day, "статус": "сбой", "текст": text, "ставка": None})
-        _write(out / "day.json", result)
+            dec = {"статус": "сбой", "текст": text, "ts": budget_ts(budget), "ts_историческое": explicit_now,
+                   "день": {"причина": reason}}
+            _decision_save(out, dec)
+            finalize(dec, day=day, journal=journal, out=out, cfg=cfg)
+        _write(out / ("day.json" if seal else "dry.json"), result)
         return result
 
     result["счёт"] = D.counts
     result["кругов"] = D.circles_done
-    result["журнал_хода"] = D.log
     result["идеи"] = {k: _brief(st) for k, st in D.ideas.items()}
     broken = [k for k, st in D.ideas.items()
-              if st.get("вердикт_прочности") == "разбит" or (st.get("суд") or {}).get("исход") == "РАЗБИТА"]
-    # бенч и лист ожидания — на следующие дни
-    bench = [e for e in _load_state("bench", out_dir) if _trading_days_between(e["дата"], day) <= cfg["ladder"]["bench_days"]]
-    wait = [e for e in _load_state("waitlist", out_dir) if _trading_days_between(e["дата"], day) <= 20]
+              if st.get("вердикт_прочности") == "разбит" or (st.get("суд") or {}).get("исход") in ("РАЗБИТА", "ВЕТО")]
     picked = ranked[0] if ranked else None
-    for k, st in D.ideas.items():
-        if st.get("лист_ожидания") and st.get("mf") and not any(w["key"] == k for w in wait):
-            wait.append({"key": k, "дата": day, "c": st["c"], "цена": st["mf"]["last_close"]})
-        if st.get("прошла_разведку") and (not picked or picked[2] != k) and not st.get("со_скамейки") \
-                and k not in broken and not any(b["key"] == k for b in bench):
-            bench.append({"key": k, "дата": day, "c": st["c"], "цена": st["mf"]["last_close"], "W": st["bet"]["W"],
-                          "timing": st["timing"], "разведка": st.get("разведка")})
-    _save_state("bench", bench, out_dir)
-    _save_state("waitlist", wait, out_dir)
+    pk = picked[2] if picked else None
+    # тени — ВСЕ прошедшие разведку и не выбранные (и в день без ставки), с тем же финальным шансом, что у выбранной
+    shadows = []
+    for k2, st2 in D.ideas.items():
+        if k2 == pk or not st2.get("прошла_разведку"):
+            continue
+        b2, g2, w2, _t2 = D.final(k2)
+        shadows.append(bet_record(day, k2, st2, b2, g2, w2, shadow=True, budget=budget, models=caller.models_used,
+                                  circle=st2["круг"]))
+    day_fields = {"счёт": D.counts, "потрачено_usd": round(budget.spent_day, 4), "разбиты": broken,
+                  "кругов": D.circles_done, "денежный_трек": MONEY_TRACK_NOTE}
+
+    if seal:                                                     # скамейка и лист ожидания — только в боевом дне
+        bench = [e for e in _load_state("bench", base) if _trading_days_between(e["дата"], day) <= cfg["ladder"]["bench_days"]]
+        wait = [e for e in _load_state("waitlist", base) if _trading_days_between(e["дата"], day) <= 20]
+        for k, st in D.ideas.items():
+            if st.get("лист_ожидания") and st.get("mf") and not any(w["key"] == k for w in wait):
+                wait.append({"key": k, "дата": day, "c": st["c"], "цена": st["mf"]["last_close"]})
+            if st.get("прошла_разведку") and k != pk and not st.get("со_скамейки") and k not in broken \
+                    and not st.get("запрет") and not any(b["key"] == k for b in bench):
+                bench.append({"key": k, "дата": day, "c": st["c"], "цена": st["mf"]["last_close"], "W": st["bet"]["W"],
+                              "разведка": st.get("разведка"), "модель_разведки": (st.get("модели") or {}).get("разведка")})
+        _save_state("bench", bench, base)
+        _save_state("waitlist", wait, base)
 
     if not picked:
         closest, reason = _closest(D.ideas)
         text = no_bet_text(day, D.counts, closest, reason, journal)
-        result.update(статус="без ставки", ближе_всех=closest, почему=reason, бюджет=budget.summary())
+        result.update(статус="без ставки", ближе_всех=closest, почему=reason, бюджет=budget.summary(), журнал_хода=D.log)
         if seal:
-            J.seal_day(day, "без ставки", path=journal, ts=budget_ts(budget), счёт=D.counts, ближе_всех=closest, почему=reason,
-                       потрачено_usd=round(budget.spent_day, 4), разбиты=broken, кругов=D.circles_done)
-            narrow = narrow_search_line(journal, cfg)
+            narrow = narrow_search_line(journal, cfg, day=day, pending_no_bet=True)
             if narrow:
                 text = text.replace(FRAME, narrow + "\n" + FRAME)
                 result["узкий_поиск"] = narrow
-            _write_card(out, {"дата": day, "статус": "без ставки", "текст": text, "ставка": None})
+            dec = {"статус": "без ставки", "текст": text, "ts": budget_ts(budget), "ts_историческое": explicit_now,
+                   "тени": shadows,
+                   "день": dict(day_fields, ближе_всех=closest, почему=reason)}
+            _decision_save(out, dec)
+            finalize(dec, day=day, journal=journal, out=out, cfg=cfg)
         result["карточка"] = text
-        _write(out / "day.json", result)
+        _write(out / ("day.json" if seal else "dry.json"), result)
         return result
 
-    tier, _neg, k, bet, grade, word, total = picked
+    _t, _n, k, bet, grade, word, total = picked
     st = D.ideas[k]
     words = None
     try:
@@ -1154,36 +1468,26 @@ def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn
         D.note("карточка без редактора:", type(e).__name__, e)
     rec = bet_record(day, k, st, bet, grade, word, shadow=False, budget=budget, models=caller.models_used,
                      circle=st["круг"])
-    text = _trim(card_text(day, (k, bet, grade, word), D.ideas, D.counts, budget.spent_day, words=words,
-                           economy=budget.economy, journal=journal), cfg["card"]["max_len"])
+    ts = budget_ts(budget)
+    entry_day = A.entry_session(ts, lambda d: is_trading_day(d, cfg), half) or day
+    build = lambda w: _trim(card_text(day, (k, bet, grade, word), D.ideas, D.counts, budget.spent_day, words=w,   # noqa: E731
+                                      economy=budget.economy, journal=journal, entry_day=entry_day), cfg["card"]["max_len"])
+    text = build(words)
     problems = lint_card(text, cfg["card"]["max_len"])
     if problems and words:
-        text = _trim(card_text(day, (k, bet, grade, word), D.ideas, D.counts, budget.spent_day, words=None,
-                               economy=budget.economy, journal=journal), cfg["card"]["max_len"])
+        text = build(None)
         problems = lint_card(text, cfg["card"]["max_len"])
-    result.update(статус="ставка", ставка=rec["id"], оценка=grade, слово=word, линт=problems, бюджет=budget.summary())
+    result.update(статус="ставка", ставка=rec["id"], оценка=grade, слово=word, линт=problems, бюджет=budget.summary(),
+                  журнал_хода=D.log)
     if seal:
-        sealed = J.seal_bet(rec, path=journal)                   # СНАЧАЛА печать, ПОТОМ карточка (ТЗ)
-        for k2, st2 in D.ideas.items():                          # тени: прошли разведку, не выбраны
-            if k2 == k or not st2.get("прошла_разведку"):
-                continue
-            b2 = dict(st2["bet"])
-            g2, w2 = A.grade(st2.get("балл_прочности", st2["балл_разведки"]), stage=st2["ступень"],
-                             court_pass=(st2.get("суд") or {}).get("исход") == "УСТОЯЛА",
-                             stress_verdict=st2.get("вердикт_прочности"))
-            try:
-                J.seal_bet(bet_record(day, k2, st2, b2, g2, w2, shadow=True, budget=budget, models=caller.models_used,
-                                      circle=st2["круг"]), path=journal)
-            except ValueError as e:
-                D.note("тень не записана:", e)
-        money = (money_seal_fn or live_money_seal)(D, st)
-        J.seal_day(day, "ставка", path=journal, ts=budget_ts(budget), ставка=rec["id"], hash=sealed[J.HASH], счёт=D.counts,
-                   потрачено_usd=round(budget.spent_day, 4), разбиты=broken, кругов=D.circles_done,
-                   денежный_трек=money)
-        _write_card(out, {"дата": day, "статус": "ставка", "текст": text, "ставка": rec["id"], "линт": problems})
+        rec["ts"] = ts
+        dec = {"статус": "ставка", "текст": text, "ts": ts, "ts_историческое": explicit_now, "ставка": rec,
+               "тени": shadows, "линт": problems,
+               "дата_входа_в_тексте": entry_day, "день": dict(day_fields, ставка=rec["id"])}
+        _decision_save(out, dec)
+        finalize(dec, day=day, journal=journal, out=out, cfg=cfg)
     result["карточка"] = text
-    result["журнал_хода"] = D.log
-    _write(out / "day.json", result)
+    _write(out / ("day.json" if seal else "dry.json"), result)
     return result
 
 

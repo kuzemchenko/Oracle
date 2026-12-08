@@ -173,6 +173,10 @@ class LiveClient(BaseClient):
             "temperature": role_cfg.get("temperature", 0.7),
             "usage": {"include": True},  # просим OpenRouter вернуть стоимость генерации
         }
+        if role_cfg.get("max_tokens"):
+            # автопилот (08.12): жёсткий лимит ответа — верхняя граница цены вызова для проверки потолков ДО вызова.
+            # Роли без этого ключа ведут себя как раньше.
+            body["max_tokens"] = int(role_cfg["max_tokens"])
         resp = self._requests.post(OPENROUTER_URL, headers=headers,
                                    json=body, timeout=self.timeout)
         if resp.status_code == 429:
