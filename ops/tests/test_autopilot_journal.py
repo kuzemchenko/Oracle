@@ -230,7 +230,8 @@ def test_split_is_converted_to_entry_units(tmp_path):
     J.seal_bet(_bet(W=0.10, L=0.30), path=p)
     # сплит 2:1 после входа: сырое 100 → 56 (это 112 в единицах входа) — цель достигнута, а не «−44%»
     bars = [("2026-12-08", 100.0, 50.0), ("2026-12-09", 52.0, 52.0), ("2026-12-10", 56.0, 56.0)]
-    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None,
+                  splits_fetch=lambda s, since: [("2026-12-09", 2.0)])          # датированный сплит EODHD
     b = list(J.state(p)[0].values())[0]
     assert b["исход"]["исход"] == "цель" and abs(b["исход"]["цена_выхода"] - 112.0) < 1e-6
 
@@ -239,5 +240,51 @@ def test_missing_adjusted_price_waits(tmp_path):
     p = tmp_path / "ap.jsonl"
     J.seal_bet(_bet(W=0.10, L=0.30), path=p)
     bars = [("2026-12-08", 100.0, None), ("2026-12-09", 52.0, 52.0), ("2026-12-10", 55.0, 55.0)]
-    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None,
+                  splits_fetch=lambda s, since: None)                         # сплиты неизвестны и шкалы нет — ждём
     assert list(J.state(p)[0].values())[0]["исход"] is None
+
+
+
+def test_exact_touch_of_recorded_target_is_a_win(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.05), path=p)
+    bars = [("2026-12-08", 100.0, 100.0), ("2026-12-09", 110.0, 110.0), ("2026-12-10", 94.0, 94.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None)
+    assert list(J.state(p)[0].values())[0]["исход"]["исход"] == "цель"
+
+
+def test_five_for_four_split_is_not_a_loss(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.05), path=p)
+    bars = [("2026-12-08", 100.0, 80.0), ("2026-12-09", 80.0, 80.0), ("2026-12-10", 81.0, 81.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None,
+                  splits_fetch=lambda s, since: [("2026-12-09", 1.25)])
+    b = list(J.state(p)[0].values())[0]
+    assert b["исход"] is None or b["исход"]["исход"] != "выход"
+
+
+def test_split_plus_dividend_is_not_a_false_win(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.30), path=p)
+    # 2:1 и дивиденд $1 на старую акцию: 54.75 сырых = 109.5 в единицах входа < цели 110
+    bars = [("2026-12-08", 100.0, 49.5), ("2026-12-09", 54.0, 54.0), ("2026-12-10", 54.75, 54.75)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None,
+                  splits_fetch=lambda s, since: [("2026-12-09", 2.0)])
+    assert list(J.state(p)[0].values())[0]["исход"] is None
+
+
+def test_unexplained_jump_waits(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.05), path=p)
+    bars = [("2026-12-08", 100.0, 80.0), ("2026-12-09", 80.0, 80.0), ("2026-12-10", 81.0, 81.0)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None, splits_fetch=lambda s, since: [])
+    assert list(J.state(p)[0].values())[0]["исход"] is None        # сплит не подтверждён — не «−20%»
+
+
+def test_early_outcome_not_hidden_by_later_gap(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(W=0.10, L=0.05), path=p)
+    bars = [("2026-12-08", 100.0, 100.0), ("2026-12-09", 111.0, 111.0), ("2026-12-10", 112.0, None)]
+    J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None, splits_fetch=lambda s, since: None)
+    assert list(J.state(p)[0].values())[0]["исход"]["исход"] == "цель"

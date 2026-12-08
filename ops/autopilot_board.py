@@ -64,7 +64,8 @@ def compute(journal=None, decisions=None, prices=None, cfg=None):
         prices = {}
         for sym in cfg["scoreboard"]["benchmark"]:
             # бенчмарк — полный доход (с дивидендами): скорректированная цена, если есть
-            prices[sym] = {r[0]: (r[2] if len(r) > 2 and r[2] is not None else r[1]) for r in J.closes(sym, "2026-01-01")}
+            # только скорректированная шкала: сырую цену в неё не подставляем (нет — «нет данных» для периода)
+            prices[sym] = {r[0]: r[2] for r in J.closes(sym, "2026-01-01") if len(r) > 2 and r[2]}
     bm = [A.benchmark_return(prices, cfg["scoreboard"]["benchmark"], b["вход"]["дата_входа"], b["исход"]["дата_выхода"])
           for b in main if b["вход"]]
     bm = [x for x in bm if x is not None]

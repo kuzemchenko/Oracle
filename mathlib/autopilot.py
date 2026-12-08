@@ -222,19 +222,23 @@ def entry_session(sealed_at_iso, trading_day_fn, half_days=(), max_days=10):
     return None
 
 
-def resolve(bet, entry_price, bars_after, *, horizon_days):
+def resolve(bet, entry_price, bars_after, *, horizon_days, levels=None):
     """Исход по закрытиям после входа: первое касание цели — «цель», уровня выхода — «выход», иначе по закрытию
     последнего дня срока — «срок». bars_after — [(дата, close)] строго после даты входа, по порядку.
     Возвращает None, пока срок не истёк и ни один уровень не задет."""
     sgn = 1 if bet["направление"] == LONG else -1
-    tgt = entry_price * (1 + sgn * bet["W"])
-    stp = entry_price * (1 - sgn * bet["L"])
+    if levels:                                   # уровни, ЗАПИСАННЫЕ при входе (ревью Codex р.9: пересчёт давал 110.00000000000001)
+        tgt, stp = float(levels["цель"]), float(levels["выход"])
+    else:
+        tgt = entry_price * (1 + sgn * bet["W"])
+        stp = entry_price * (1 - sgn * bet["L"])
+    eps = 1e-9 * max(abs(tgt), abs(stp), 1.0)   # касание уровня с точностью до округления записи
     for i, (d, c) in enumerate(bars_after[:horizon_days]):
         if c is None:
             continue
-        if (c >= tgt) if sgn > 0 else (c <= tgt):
+        if (c >= tgt - eps) if sgn > 0 else (c <= tgt + eps):
             return _outcome(WIN, d, c, entry_price, sgn, bet["c"], i + 1)
-        if (c <= stp) if sgn > 0 else (c >= stp):
+        if (c <= stp + eps) if sgn > 0 else (c >= stp - eps):
             return _outcome(LOSS, d, c, entry_price, sgn, bet["c"], i + 1)
     if len(bars_after) >= horizon_days:
         d, c = bars_after[horizon_days - 1]

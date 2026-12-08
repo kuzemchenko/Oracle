@@ -193,3 +193,17 @@ def test_no_delivery_outside_morning_window(tmp_path):
     bot = _Bot()
     assert BA.tick(bot, dt.datetime(2026, 12, 9, 23, 59, tzinfo=dt.timezone.utc), pres={"autopilot_push": True},
                    out_dir=tmp_path) is None and bot.cards == []
+
+
+
+def test_board_does_not_mix_raw_into_adjusted(monkeypatch, tmp_path):
+    rows = [("2026-12-01", 100.0, None), ("2026-12-05", 55.0, 50.0)]
+    monkeypatch.setattr(B.J, "closes", lambda sym, since, fetch=None: rows)
+    j = tmp_path / "ap.jsonl"
+    J.seal_bet({"id": "b", "дата": "2026-12-01", "бумага": "X.US", "направление": "лонг", "W": 0.1, "L": 0.05,
+                "c": 0.0, "p": 0.5, "E": 0.01, "отношение": 2.0, "срок_дней": 3, "оценка": 5, "слово": "слабая",
+                "ступень": 1, "круг": 1}, path=j)
+    J.append({"тип": "вход", "ref": "b", "дата_входа": "2026-12-01", "цена_входа": 100}, path=j)
+    J.append({"тип": "исход", "ref": "b", "исход": "срок", "дата_выхода": "2026-12-05", "результат": 0.0}, path=j)
+    board = B.compute(journal=j, decisions=tmp_path / "n.jsonl")
+    assert board["бенчмарк_средний"] is None and board["бенчмарк_сопоставимых"] == 0

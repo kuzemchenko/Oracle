@@ -523,6 +523,14 @@ class Caller:
             self._prices = {} if self.estimate is not None else model_prices()
         return self._prices
 
+    def bound(self, role, prompt_name, payload, exclude=None):
+        """Верхняя граница цены ближайшей попытки (для квот ступени — по резерву конкретной попытки)."""
+        system = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8")
+        user = json.dumps(payload, ensure_ascii=False, default=str)
+        if self.estimate is not None:
+            return float(self.estimate(role, system, user, exclude))
+        return call_bound(role, system, user, exclude, prices=self.prices())
+
     def ask(self, role, prompt_name, payload, *, stage, idea, exclude=None):
         system = (PROMPTS / f"{prompt_name}.md").read_text(encoding="utf-8")
         user = json.dumps(payload, ensure_ascii=False, default=str)
@@ -953,7 +961,9 @@ class Day:
         for _s, k in scored:
             try:
                 self.budget.refresh()
-                self.budget._apply_mode(upcoming=self.budget.margin)   # квота — с учётом резерва этой попытки
+                st0 = self.ideas[k]
+                self.budget._apply_mode(upcoming=self.caller.bound(       # квота — по границе ИМЕННО этой попытки
+                    "autopilot_recon", "autopilot_recon", dossier(st0["c"], st0["bet"])))
             except BudgetStop as e:
                 self.note("стоп бюджета перед разведкой:", e)
                 break
@@ -988,7 +998,9 @@ class Day:
         for i, k in enumerate(ranked):
             try:
                 self.budget.refresh()
-                self.budget._apply_mode(upcoming=self.budget.margin)
+                st0 = self.ideas[k]
+                self.budget._apply_mode(upcoming=self.caller.bound(
+                    "autopilot_reviewer", "autopilot_reviewer", dossier(st0["c"], st0["bet"])))
             except BudgetStop as e:
                 self.note("стоп бюджета перед прочностью:", e)
                 break

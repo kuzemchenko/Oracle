@@ -302,31 +302,60 @@ def _sessions_after(day, n, trading):
     return out
 
 
-SPLIT_MIN = 1.4     # скачок отношения сырой/скорректированной цены больше чем в 1.4 раза — сплит (дивиденд ≈ 1–5%)
+ADJ_DRIFT = 0.10    # отношение сырой/скорректированной цены сдвинулось больше 10% без датированного сплита — неясно, ждём
 
 
-def comparable(full, entry_day, days):
-    """Сырые закрытия дней в единицах входа: поправка ТОЛЬКО на сплит. full: {дата: (сырое, скорр)}. None — нет
-    данных для сопоставления (нет скорректированной цены там, где сырые цены расходятся со шкалой входа)."""
-    e = full.get(entry_day)
-    if not e:
+def _pos(x):
+    return x is not None and x == x and x > 0
+
+
+def eodhd_splits(symbol, since):
+    """Датированные сплиты EODHD: [(дата, коэффициент)] (4:1 → 4.0). None — не удалось узнать (сеть/ключ)."""
+    key = os.environ.get("EODHD_API_KEY")
+    if not key:
         return None
+    url = (f"https://eodhd.com/api/splits/{urllib.parse.quote(symbol)}?"
+           + urllib.parse.urlencode({"api_token": key, "fmt": "json", "from": since}))
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "oracle/1.0"}), timeout=60) as r:
+            rows = json.loads(r.read().decode("utf-8", "ignore"))
+        out = []
+        for x in rows:
+            a, b = str(x["split"]).split("/")
+            out.append((x["date"], float(a) / float(b)))
+        return out
+    except Exception:                                   # noqa: BLE001 — сплиты неизвестны: решит проверка по ценам
+        return None
+
+
+def comparable(full, entry_day, days, splits):
+    """Сырые закрытия дней ПО ПОРЯДКУ в единицах входа: умножение на коэффициенты ДАТИРОВАННЫХ сплитов после входа
+    (ревью Codex р.9: порог отношения цен путал сплит 5:4 с убытком). Проверка: отношение сырой/скорректированной цены
+    не должно сдвинуться больше чем на 10% сверх объяснённого сплитом — иначе событие не подтверждено, дальше ждём.
+    Возвращает список до первого дня, который сопоставить нельзя (ранний исход этим не скрывается)."""
+    e = full.get(entry_day)
+    if not e or not _pos(e[0]):
+        return []
     out = []
     for d in days:
         c, a = full[d]
-        k = None
-        if e[1] and a and c:
-            k = (c / a) / (e[0] / e[1])
-        elif e[1] is None or a is None:
-            return None                                  # шкалу не сверить — ждём
-        if k and (k > SPLIT_MIN or k < 1 / SPLIT_MIN):
-            out.append((d, c / k))                        # сплит: цена дня в единицах входа
-        else:
-            out.append((d, c))                            # дивиденды не трогаем: барьеры — по фактическим закрытиям
+        if not _pos(c):
+            break
+        f = 1.0
+        for sd, ratio in (splits or []):
+            if entry_day < sd <= d:
+                f *= ratio
+        if _pos(a) and _pos(e[1]):
+            k = (c / a) / (e[0] / e[1])                   # ≈ 1/f при объяснённом сплите (± дивиденды)
+            if abs(k * f - 1.0) > ADJ_DRIFT:
+                break                                     # необъяснённое корпоративное событие — ждём
+        elif splits is None:
+            break                                         # ни сплитов, ни скорректированных цен — шкалу не сверить
+        out.append((d, c * f))
     return out
 
 
-def resolve_all(path=None, fetch=None, log=print):
+def resolve_all(path=None, fetch=None, log=print, splits_fetch=None):
     """Входы и исходы для всех незакрытых ставок и теней. Вход — закрытие ИМЕННО обещанной сессии (первая сессия
     после печати по календарю NYSE): нет её бара — ждём, а не берём следующий (ревью Codex р.6). Исход — только по
     непрерывной последовательности сессий: пробел в данных — ждём. Одна запись вход/исход на ставку (под локом)."""
@@ -360,12 +389,12 @@ def resolve_all(path=None, fetch=None, log=print):
             if d not in bars:
                 break                                    # пробел в данных: дальше не судим, ждём
             seq.append((d, bars[d]))
-        # барьеры — по СЫРЫМ закрытиям против запечатанных уровней (дивиденд не двигает цель: ревью Codex р.8);
-        # при сплите цена дня переводится в единицы входа; нет скорректированной цены там, где она нужна, — ждём
-        comp = comparable(full, ent["дата_входа"], [d for d, _c in seq])
-        if comp is None:
-            continue
-        out = A.resolve(st, float(ent["цена_входа"]), comp, horizon_days=int(st["срок_дней"]))
+        # барьеры — по СЫРЫМ закрытиям против ЗАПИСАННЫХ уровней (дивиденд не двигает цель); сплит — по датированным
+        # событиям EODHD; дни — по порядку, до первого несопоставимого
+        sp = (splits_fetch or (eodhd_splits if fetch is None else (lambda s_, since: [])))(st["бумага"], ent["дата_входа"])
+        comp = comparable(full, ent["дата_входа"], [d for d, _c in seq], sp)
+        out = A.resolve(st, float(ent["цена_входа"]), comp, horizon_days=int(st["срок_дней"]),
+                        levels={"цель": ent.get("цель"), "выход": ent.get("выход")} if ent.get("цель") is not None else None)
         if out:
             if append({"тип": "исход", "ref": bid, **out}, path, unique=("тип", "ref")) is not None:
                 n_out += 1
