@@ -47,6 +47,8 @@ def call_agent(agent_id, ctx, client, *, user_prompt=None, exclude_family=None):
                                agent_id=agent_id, output_kind=m["output_kind"],
                                exclude_family=exclude_family)
     except Exception as e:
+        if getattr(e, "budget_stop", False):
+            raise                     # автопилот: потолок трат — штатная остановка, а не ошибка роли (не вето суда)
         rec.update({"ok": False, "stage": "call", "error": f"{type(e).__name__}: {e}"})
         return rec
 

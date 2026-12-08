@@ -108,11 +108,12 @@ class Budget:
         self.log = []
         self._apply_mode()
 
-    def _apply_mode(self):
-        """Экономный режим — сам, при 80% месячного потолка моделей; пересчитывается перед КАЖДОЙ попыткой."""
+    def _apply_mode(self, upcoming=0.0):
+        """Экономный режим — сам, при 80% месячного потолка моделей; пересчитывается перед КАЖДОЙ попыткой с учётом
+        её резерва (ревью Codex р.6: $399.90 + $0.40 должно уже считаться экономным днём)."""
         m = self.cfg["money"]
         econ = m["economy"]
-        total = self.month_other + self.month_ap0 + self.spent_day
+        total = self.month_other + self.month_ap0 + self.spent_day + float(upcoming)
         self.economy = total >= econ["trigger_fraction"] * self.tokens_month_cap
         self.day_cap = min(self.mode_cap, econ["day_cap_usd"] if self.economy else m["day_cap_usd"])
         self.court_cap = econ["court_cap_usd"] if self.economy else m["idea_caps_usd"]["court"]
@@ -143,18 +144,24 @@ class Budget:
 
     @staticmethod
     def _read_attempts(path):
-        """{id: {usd, цена, ступень, идея}} из файла попыток; неполная последняя строка игнорируется."""
+        """{id: {usd, цена, ступень, идея}} из файла попыток; неполная последняя строка игнорируется. Существующий,
+        но нечитаемый файл или битая ПОЛНАЯ строка — стоп платных вызовов (ревью Codex р.6: иначе бюджет обнулялся)."""
         att = {}
-        try:
-            data = pathlib.Path(path).read_bytes()
-        except OSError:
+        p = pathlib.Path(path)
+        if not p.exists():
             return att
+        try:
+            data = p.read_bytes()
+        except OSError as e:
+            raise BudgetStop(f"файл попыток {p.name} не читается ({type(e).__name__}) — траты дня неизвестны") from e
         end = data.rfind(b"\n") + 1
-        for ln in data[:end].decode("utf-8", "ignore").splitlines():
+        for ln in data[:end].decode("utf-8").split("\n"):
+            if not ln.strip():
+                continue
             try:
                 r = json.loads(ln)
-            except ValueError:
-                continue
+            except ValueError as e:
+                raise BudgetStop(f"файл попыток {p.name} повреждён — траты дня неизвестны") from e
             a = att.setdefault(r["id"], {})
             if r.get("снят"):
                 a["цена"] = float(r["цена"])
@@ -270,8 +277,8 @@ class Budget:
 
     def check(self, stage, idea, est):
         self.refresh()
-        self._apply_mode()                       # и после собственного резерва, без новых чужих строк (ревью Codex р.5)
         est = float(est)
+        self._apply_mode(upcoming=est)           # режим — с учётом предстоящего резерва этой попытки
         if est > self._day_room(stage):
             raise BudgetStop(f"дневной потолок ${self.day_cap:.2f} (потрачено ${self.spent_day:.2f}, резерв под суд "
                              f"${self.reserve:.2f}, верхняя граница вызова ${est:.2f}) — ступень {stage}")
@@ -298,9 +305,7 @@ class Budget:
         return c
 
     def summary(self):
-        by = {}
-        for r in self.log:
-            by[r["ступень"]] = round(by.get(r["ступень"], 0.0) + r["usd"], 4)
+        by = {k: round(v, 4) for k, v in self.by_stage.items()}   # включая восстановленные после рестарта
         return {"потрачено_за_день": round(self.spent_day, 4), "потолок_дня": self.day_cap, "резерв_суда": self.reserve,
                 "экономный_режим": self.economy, "по_ступеням": by,
                 "по_идеям": {k: round(v, 4) for k, v in self.by_idea.items()}}

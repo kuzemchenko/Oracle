@@ -168,3 +168,12 @@ def test_card_failing_lint_is_not_sent_as_is(tmp_path):
     assert bot.cards and "не прошёл проверку" in bot.cards[0] and "без рамки" not in bot.cards[0]
     from orchestrator import autopilot as _AP
     assert not _AP.lint_card(bot.cards[0], 1800)            # само уведомление проходит линтер
+
+
+def test_two_bot_instances_send_once(tmp_path):
+    _card(tmp_path)
+    a, b = _Bot(), _Bot()                                 # два экземпляра с РАЗНЫМ состоянием в памяти
+    t = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
+    BA.tick(a, t, pres={"autopilot_push": True}, out_dir=tmp_path)
+    BA.tick(b, t, pres={"autopilot_push": True}, out_dir=tmp_path)
+    assert len(a.cards) + len(b.cards) == 1

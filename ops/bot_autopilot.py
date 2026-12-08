@@ -67,6 +67,20 @@ def card_due(day, now, out_dir=None, days_back=7, grace_hours=3):
     return unsent[-1][0], unsent[-1][1], [d for d, _c in unsent[:-1]]
 
 
+def claim_slot(day, out_dir=None):
+    """Захват слота доставки на UTC-дату: True — слот наш; False — уже занят другим процессом/раньше."""
+    import os
+    d = pathlib.Path(out_dir or OUT) / "state"
+    d.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(str(d / f"delivery_{day}.claim"), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w") as f:
+        f.write(str(os.getpid()))
+    return True
+
+
 def archive_card(day, reason, out_dir=None):
     p = pathlib.Path(out_dir or OUT) / day / "card.json"
     card = json.loads(p.read_text(encoding="utf-8"))
@@ -119,7 +133,10 @@ def tick(bot, now=None, pres=None, out_dir=None):
             # постоянный проверенный текст, без диагностики (она сама может нарушать линтер — ревью Codex р.5)
             text = (f"Идея дня за {card_day}: карточку не отправляю — текст не прошёл проверку. Запись в журнале сделана.\n"
                     "Исследовательский инструмент, не инвестиционная рекомендация.")
-        # слот дня и «отправка начата» — на диск ДО отправки: при обрыве карточка не уйдёт второй раз сама
+        # слот дня — АТОМАРНО по UTC-дате доставки (создание файла с O_EXCL): из двух экземпляров бота шлёт один
+        # (ревью Codex р.6); плюс «отправка начата» на карточке — при обрыве карточка сама не уйдёт второй раз
+        if not claim_slot(day, out_dir):
+            return None
         bot.state["autopilot_sent_on"] = day
         bot.save()
         _update_card(card_day, out_dir, отправка_начата=now.isoformat(timespec="seconds"))

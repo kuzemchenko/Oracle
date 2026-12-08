@@ -45,7 +45,7 @@ def read(path=None):
     with SEAL._locked(p):
         _recover_intent(p)
         text = p.read_text(encoding="utf-8")
-    return [json.loads(ln) for ln in text.splitlines() if ln.strip()]
+    return [json.loads(ln) for ln in text.split("\n") if ln.strip()]      # только \n — не U+2028 и т.п.
 
 
 class JournalBroken(RuntimeError):
@@ -110,7 +110,20 @@ def recover(path=None):
         _recover_intent(p)
 
 
-def append(rec, path=None):
+_LINE_BREAKS = {"\u2028": "\\u2028", "\u2029": "\\u2029", "\x85": "\\u0085", "\x0b": "\\u000b",
+                "\x0c": "\\u000c", "\x1c": "\\u001c", "\x1d": "\\u001d", "\x1e": "\\u001e"}
+
+
+def _safe_line(rec):
+    """JSON-строка без символов, которые splitlines() принимает за конец строки (U+2028 в заголовке новости делил
+    запись надвое — ревью Codex р.6). Экранирование — та же JSON-строка: содержимое и hash записи не меняются."""
+    line = json.dumps(rec, ensure_ascii=False)
+    for ch, esc in _LINE_BREAKS.items():
+        line = line.replace(ch, esc)
+    return line + "\n"
+
+
+def append(rec, path=None, unique=None):
     """Единственный путь записи. ПОД ЛОКОМ: (1) дозавершить оборванное намерение, (2) проверить цепочку и прежний
     якорь (ревью Codex: без этого потерянный хвост узаконивался), (3) объявить намерение (ожидаемые число строк и
     hash), (4) дописать строку, (5) обновить якорь, (6) снять намерение."""
@@ -125,11 +138,13 @@ def append(rec, path=None):
         if not (ok_chain and ok_anchor):
             raise JournalBroken(f"журнал автопилота повреждён: битые {bad}, якорь: {why} — запись остановлена")
         recs = SEAL.read_predictions(p)
+        if unique and any(all(r.get(k) == rec.get(k) for k in unique) for r in recs):
+            return None                           # такая запись уже есть (параллельная сверка) — второй не будет
         rec[PREV] = (recs[-1].get(HASH) if recs else None) or SEAL.GENESIS_PREV_HASH
         rec[HASH] = SEAL._content_hash(rec, HASH)
         ip = _intent_path(p)
         tmp = ip.with_suffix(".tmp")
-        line = json.dumps(rec, ensure_ascii=False) + "\n"
+        line = _safe_line(rec)
         p.parent.mkdir(parents=True, exist_ok=True)
         size0 = p.stat().st_size if p.exists() else 0
         tmp.write_text(json.dumps({"count": len(recs) + 1, "last_hash": rec[HASH], "size": size0, "line": line},
@@ -253,28 +268,63 @@ def _half_days():
 
 
 # ───────────────────────────────────────────────── сверка
+def _calendar():
+    try:
+        import yaml
+        cfg = yaml.safe_load((ROOT / "config" / "autopilot.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError):
+        cfg = {}
+    sch = cfg.get("schedule") or {}
+    hol = set(sch.get("nyse_holidays") or [])
+    wd = set(sch.get("weekdays") or [1, 2, 3, 4, 5])
+
+    def trading(d):
+        return _dt.date.fromisoformat(d).isoweekday() in wd and d not in hol
+    return trading, list(sch.get("nyse_half_days") or [])
+
+
+def _sessions_after(day, n, trading):
+    out, d = [], _dt.date.fromisoformat(day)
+    while len(out) < n:
+        d += _dt.timedelta(days=1)
+        if trading(d.isoformat()):
+            out.append(d.isoformat())
+    return out
+
+
 def resolve_all(path=None, fetch=None, log=print):
-    """Входы и исходы для всех незакрытых ставок и теней. Идемпотентно (по одной записи каждого типа)."""
+    """Входы и исходы для всех незакрытых ставок и теней. Вход — закрытие ИМЕННО обещанной сессии (первая сессия
+    после печати по календарю NYSE): нет её бара — ждём, а не берём следующий (ревью Codex р.6). Исход — только по
+    непрерывной последовательности сессий: пробел в данных — ждём. Одна запись вход/исход на ставку (под локом)."""
+    trading, half = _calendar()
     bets, _ = state(path)
     n_in = n_out = 0
     for bid, b in bets.items():
         st = b["ставка"]
         if b["исход"] is not None:
             continue
-        bars = closes(st["бумага"], st["дата"], fetch=fetch)
+        bars = dict(closes(st["бумага"], st["дата"], fetch=fetch))
         ent = b["вход"]
         if ent is None:
-            e = A.entry_bar(bars, st["ts"], half_days=_half_days())
-            if e is None:
+            sess = A.entry_session(st["ts"], trading, half)
+            if not sess or sess not in bars:
                 continue
-            lv = A.levels(st, e[1])
-            ent = append({"тип": "вход", "ref": bid, "дата_входа": e[0], "цена_входа": e[1], **lv}, path)
+            lv = A.levels(st, bars[sess])
+            ent = append({"тип": "вход", "ref": bid, "дата_входа": sess, "цена_входа": bars[sess], **lv}, path,
+                         unique=("тип", "ref"))
+            if ent is None:
+                continue
             n_in += 1
-        after = [(d, c) for d, c in bars if d > ent["дата_входа"]]
-        out = A.resolve(st, ent["цена_входа"], after, horizon_days=int(st["срок_дней"]))
+        need = _sessions_after(ent["дата_входа"], int(st["срок_дней"]), trading)
+        seq = []
+        for d in need:
+            if d not in bars:
+                break                                    # пробел в данных: дальше не судим, ждём
+            seq.append((d, bars[d]))
+        out = A.resolve(st, ent["цена_входа"], seq, horizon_days=int(st["срок_дней"]))
         if out:
-            append({"тип": "исход", "ref": bid, **out}, path)
-            n_out += 1
+            if append({"тип": "исход", "ref": bid, **out}, path, unique=("тип", "ref")) is not None:
+                n_out += 1
     log(f"автопилот: входов {n_in}, исходов {n_out}")
     return {"входов": n_in, "исходов": n_out}
 

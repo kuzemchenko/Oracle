@@ -401,3 +401,18 @@ def test_scan_cap_checked_before_call():
     b.charge("scan", None, 1.4)
     with pytest.raises(AP.BudgetStop):
         b.check("scan", None, 0.2)                   # 1.4 + 0.2 > потолка скана 1.5
+
+
+def test_unreadable_attempt_file_stops_paid_calls(tmp_path):
+    res = tmp_path / "state" / f"reserve_{DAY}.jsonl"
+    res.parent.mkdir()
+    res.write_text('{"id": "a", "usd": 19.9}\n{битая строка}\n', encoding="utf-8")
+    with pytest.raises(AP.BudgetStop):
+        AP.Budget(AP.load_cfg(), DAY, costs_log=tmp_path / "c.jsonl", limits=LIMITS, reserve_path=res)
+
+
+def test_economy_counts_upcoming_reservation():
+    cfg = AP.load_cfg()
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=399.9, spent_day=11.9, spent_month_ap=11.9)
+    with pytest.raises(AP.BudgetStop):
+        b.check("court", "X", 0.4)                       # 399.9 + 0.4 ≥ 400 → экономный день $12; 11.9 + 0.4 > 12

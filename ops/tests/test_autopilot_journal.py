@@ -167,3 +167,31 @@ def test_half_line_is_repaired_before_first_read(tmp_path, monkeypatch):
     monkeypatch.setattr(builtins, "open", real_open)
     bets, days = J.state(p)                                  # чтение не падает: строка снята до чтения
     assert list(days) == ["2026-12-08"] and J.verify(p)["ok"]
+
+
+def test_entry_waits_for_promised_session_and_gaps(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(), path=p)                               # печать 08.12 07:30 → обещанный вход — закрытие 08.12
+    bars = [("2026-12-09", 104.0), ("2026-12-10", 111.0)]    # бара 08.12 нет
+    assert J.resolve_all(path=p, fetch=lambda s, since: bars, log=lambda *a: None) == {"входов": 0, "исходов": 0}
+    bars2 = [("2026-12-08", 100.0), ("2026-12-10", 111.0)]   # пробел 09.12 внутри срока — исход не судим
+    assert J.resolve_all(path=p, fetch=lambda s, since: bars2, log=lambda *a: None) == {"входов": 1, "исходов": 0}
+
+
+def test_parallel_resolution_writes_once(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_bet(_bet(), path=p)
+    bars = [("2026-12-08", 100.0), ("2026-12-09", 104.0), ("2026-12-10", 111.0)]
+    f = lambda s, since: bars                                  # noqa: E731
+    J.resolve_all(path=p, fetch=f, log=lambda *a: None)
+    # вторая «параллельная» сверка, видевшая старое состояние: записи вход/исход не задвоятся
+    rec_in = {"тип": "вход", "ref": "ap_2026-12-08_XYZ.US_L", "дата_входа": "2026-12-08", "цена_входа": 100.0}
+    assert J.append(rec_in, p, unique=("тип", "ref")) is None
+    kinds = [r["тип"] for r in J.read(p)]
+    assert kinds.count("вход") == 1 and kinds.count("исход") == 1
+
+
+def test_unicode_line_separator_in_text_does_not_split_record(tmp_path):
+    p = tmp_path / "ap.jsonl"
+    J.seal_day("2026-12-08", "без ставки", path=p, почему="заголовок с разделителем")
+    assert J.read(p)[0]["почему"] == "заголовок с разделителем" and J.verify(p)["ok"]
