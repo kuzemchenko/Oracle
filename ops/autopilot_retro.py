@@ -105,7 +105,7 @@ def protocols():
             # готовность = момент записи файла протокола (конец прогона), но не раньше старта
             ready = max(t, dt.datetime.fromtimestamp(f.stat().st_mtime, tz=dt.timezone.utc))
             if ready.date() != t.date():
-                ready = t + dt.timedelta(minutes=30)          # файл трогали позже (чекпоинт) — берём оценку
+                ready = t + dt.timedelta(hours=2)             # файл трогали позже — берём заведомо позднюю оценку
             out[day] = (p, ready)
     return out
 
@@ -137,12 +137,14 @@ def _run_in(out):
     cfg = AP.load_cfg()
     px = Prices()
     days = protocols()
-    res = {"дней_с_протоколом": len(days), "дней": 0, "ставок": 0, "без_ставки": 0, "сбоев": 0, "ступени": {}}
+    res = {"дней_с_протоколом": len(days), "дней": 0, "ставок": 0, "без_ставки": 0, "сбоев": 0, "ступени": {}, "допущены_к_суду": 0}
     for day, (p, ready) in sorted(days.items()):
         if not AP.is_trading_day(day, cfg):
             continue
         # перед решением дня — сверка по уже известным закрытиям (строго до этого дня): закрытая ставка не блокирует вход
-        known_until = day if ready > A.session_close_utc(day) else (dt.date.fromisoformat(day) - dt.timedelta(days=1)).isoformat()
+        half = (cfg.get("schedule") or {}).get("nyse_half_days") or []
+        known_until = (day if ready > A.session_close_utc(day, half)
+                       else (dt.date.fromisoformat(day) - dt.timedelta(days=1)).isoformat())
         J.resolve_all(path=journal, fetch=lambda s, since, k=known_until: [b for b in px.closes(s, since) if b[0] <= k],
                       log=lambda *a: None)
         b = AP.Budget(cfg, day, limits=ZERO_LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
@@ -151,6 +153,7 @@ def _run_in(out):
                        log=lambda *a: None, estimate=lambda *a: 0.0, facts_db=DB)
         for st in (r.get("идеи") or {}).values():
             res["ступени"][st.get("ступень") or 0] = res["ступени"].get(st.get("ступень") or 0, 0) + 1
+            res["допущены_к_суду"] += 1 if st.get("к_суду") else 0
         res["дней"] += 1
         res[{"ставка": "ставок", "без ставки": "без_ставки"}.get(r.get("статус"), "сбоев")] += 1
     J.resolve_all(path=journal, fetch=px.closes, log=lambda *a: None)

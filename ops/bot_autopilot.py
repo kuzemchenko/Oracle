@@ -37,24 +37,43 @@ def _hhmm(s, default=(7, 30)):
         return default
 
 
-def card_due(day, now, out_dir=None, days_back=5):
-    """Самая ранняя готовая и ещё не отправленная карточка за последние дни (дозавершённый после обрыва день
-    тоже доходит — ревью Codex р.2). Сегодняшняя — не раньше card_after_utc. Возвращает (день, карточка) или None."""
+def card_due(day, now, out_dir=None, days_back=7, grace_hours=3):
+    """Какую карточку слать сейчас — НЕ БОЛЬШЕ ОДНОЙ за день (ревью Codex р.3). Приоритет у сегодняшней (после
+    card_after_utc); более старые неотправленные при этом уходят в архив, а не вторым сообщением. Старая карточка
+    (дозавершённый после обрыва день) шлётся, только если сегодняшней нет и через grace_hours после обычного времени.
+    Возвращает (день, карточка, [дни_в_архив]) или None."""
     import datetime as _d
     base = pathlib.Path(out_dir or OUT)
     hh, mm = _hhmm((_cfg().get("schedule") or {}).get("card_after_utc"))
+    unsent = []
     for back in range(days_back, -1, -1):
         d = (_d.date.fromisoformat(day) - _d.timedelta(days=back)).isoformat()
         try:
             card = json.loads((base / d / "card.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if card.get("отправлено"):
+        if card.get("отправлено") or card.get("архив"):
             continue
-        if d == day and (now.hour, now.minute) < (hh, mm):
-            continue
-        return d, card
-    return None
+        unsent.append((d, card))
+    if not unsent:
+        return None
+    due_t = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if unsent[-1][0] == day:
+        if now < due_t:
+            return None
+        return day, unsent[-1][1], [d for d, _c in unsent[:-1]]
+    if now < due_t + _d.timedelta(hours=grace_hours):
+        return None                                   # ждём сегодняшнюю карточку
+    return unsent[-1][0], unsent[-1][1], [d for d, _c in unsent[:-1]]
+
+
+def archive_card(day, reason, out_dir=None):
+    p = pathlib.Path(out_dir or OUT) / day / "card.json"
+    card = json.loads(p.read_text(encoding="utf-8"))
+    card["архив"] = reason
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(card, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(p)
 
 
 def mark_sent(day, mid, now, out_dir=None):
@@ -74,9 +93,14 @@ def tick(bot, now=None, pres=None, out_dir=None):
         return None
     day = now.date().isoformat()
     sent = None
+    if bot.state.get("autopilot_sent_on") == day:     # одна карточка в день
+        no_answer(bot, now)
+        return None
     due = card_due(day, now, out_dir)
     card = due[1] if due else None
     if card and card.get("текст"):
+        for old in due[2]:
+            archive_card(old, f"не отправлена: в тот же день доставки ушла карточка за {due[0]}", out_dir)
         day = due[0]
         mid = bot._send_card(card["текст"], None)
         if mid is None:
@@ -87,6 +111,7 @@ def tick(bot, now=None, pres=None, out_dir=None):
         wins.append({"day": day, "bet_id": card.get("ставка"), "mid": mid, "sent_at": now.isoformat(timespec="seconds"),
                      "replied": False, "status": card.get("статус")})
         bot.state["autopilot_cards"] = wins[-10:]
+        bot.state["autopilot_sent_on"] = now.date().isoformat()
         bot._log_delivery({"ставка": "идея дня (автопилот)", "без ставки": "идея дня (автопилот): без ставки",
                            "сбой": "идея дня (автопилот): сбой"}.get(card.get("статус"), "идея дня (автопилот)"),
                           ref=f"autopilot/{day}", text=card["текст"], mid=mid, buttons=False,

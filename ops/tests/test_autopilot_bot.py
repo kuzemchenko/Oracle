@@ -134,9 +134,24 @@ def test_expired_quote_is_not_moved_to_new_card(tmp_path):
     assert "закрыто" in bot.tg.sent[-1]
 
 
-def test_missed_card_of_previous_day_is_delivered(tmp_path):
+def test_missed_card_of_previous_day_is_delivered_after_grace(tmp_path):
     _card(tmp_path, day="2026-12-08")
     bot = _Bot()
-    now = dt.datetime(2026, 12, 9, 6, 0, tzinfo=dt.timezone.utc)         # до времени сегодняшней карточки
+    now = dt.datetime(2026, 12, 9, 11, 0, tzinfo=dt.timezone.utc)        # сегодняшней нет и после ожидания
     assert BA.tick(bot, now, pres={"autopilot_push": True}, out_dir=tmp_path) == 777
     assert bot.state["autopilot_cards"][-1]["day"] == "2026-12-08"
+
+
+def test_one_card_per_day_older_archived(tmp_path):
+    _card(tmp_path, day="2026-12-07")
+    (tmp_path / "2026-12-08").mkdir()
+    (tmp_path / "2026-12-08" / "card.json").write_text(json.dumps({"дата": "2026-12-08", "статус": "ставка",
+                                                                   "текст": "сегодня", "ставка": "ap_t"},
+                                                                  ensure_ascii=False), encoding="utf-8")
+    bot = _Bot()
+    t = dt.datetime(2026, 12, 8, 7, 45, tzinfo=dt.timezone.utc)
+    assert BA.tick(bot, t, pres={"autopilot_push": True}, out_dir=tmp_path) == 777
+    assert BA.tick(bot, t + dt.timedelta(minutes=5), pres={"autopilot_push": True}, out_dir=tmp_path) is None
+    assert bot.cards == ["сегодня"]                                   # одна карточка в день, сегодняшняя
+    old = json.loads((tmp_path / "2026-12-07" / "card.json").read_text(encoding="utf-8"))
+    assert old.get("архив") and not old.get("отправлено")

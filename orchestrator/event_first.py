@@ -320,14 +320,14 @@ def _cartographer_pass(scan, universe, mode, run_id, max_map=10, guard=None):
     return EM.proposal_chains(clusters, universe, client, checker, type_lookup=tl, max_map=max_map)
 
 
-def _stage_cartographer(pcs, now):
+def _stage_cartographer(pcs, now, write=True):
     """Стейджинг карт картографа в proposed_themes (§30) + форма для _proposal_ideas (поток research).
     Берёт ТЕ ЖЕ карты, что и воронка (дедуп) — повторного LLM-вызова нет."""
     out = []
     ts = now.isoformat(timespec="seconds")
     for pc in pcs:
         m = pc["mapped"]
-        rec = EM.stage_proposal(m, ts)
+        rec = EM.stage_proposal(m, ts) if write else EM.stage_proposal(m, ts, path=None)
         tec = m.get("tectonic") or {}
         out.append({"событие": rec["событие"], "ключи": pc.get("ключи"), "узлы": rec["узлы"],
                     "staged": True, "тектонический_потенциал": tec.get("tectonic_potential"),
@@ -868,7 +868,7 @@ def run_replay(cutoff, *, top_k=8, horizon_days=5, write=True):
 
 def run_event_first(mode="mock", k=3, horizon_days=5, write=True, run_id=None, skip_contour=False,
                     seal_predictions=False, vet_money_k=0, deep_money_report=False, research_vet_k=0,
-                    cost_guard=None, keep_tracks=False):
+                    cost_guard=None, keep_tracks=False, stage_proposals=True):
     """Полный event-first прогон. Возвращает сводный протокол.
 
     skip_contour=True — research-only: без дорогого 21-агентного качественного контура по источникам
@@ -922,7 +922,8 @@ def run_event_first(mode="mock", k=3, horizon_days=5, write=True, run_id=None, s
         # ШИРОКИЙ ВХОД (РЕШЕНИЕ «A» + B2.5): новостные кластеры вне реестра тем → картограф ОДИН раз.
         # Карты идут И в воронку отбора (узлы графа, ниже), И в стейджинг/поток research-идей (дедуп).
         pcs = _cartographer_pass(scan, universe, mode, run_id, max_map=carto_max, guard=guard)
-        proposals = _stage_cartographer(pcs, now)
+        proposals = (_stage_cartographer(pcs, now) if stage_proposals
+                     else _stage_cartographer(pcs, now, write=False))
         картограф_идеи = _proposal_ideas(proposals)
         # FГ B2: дорогой контур — только по первым k источникам (бюджет). Остальные найденные
         # источники идут в протокол ТОЛЬКО ДЛЯ ВИДИМОСТИ фронта событий — они НЕ ставятся в очередь

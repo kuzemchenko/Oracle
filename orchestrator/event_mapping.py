@@ -245,6 +245,8 @@ def stage_proposal(mapped, ts, path=PROPOSED):
            "обоснование": mapped["draft"].get("обоснование"),
            "кластер_ключи": mapped["cluster"].get("keywords"),
            "статус": "предложено (на регистрацию, НЕ торгуется до утверждения §30/П16)"}
+    if path is None:                                     # сухой прогон (автопилот --no-write): ничего не пишем
+        return rec
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")

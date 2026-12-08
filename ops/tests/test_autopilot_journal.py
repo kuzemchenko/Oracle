@@ -114,3 +114,31 @@ def test_undeclared_tail_is_not_accepted(tmp_path):
         f.write(_json.dumps(rec, ensure_ascii=False) + "\n")
     with pytest.raises(J.JournalBroken):
         J.seal_day("2026-12-09", "без ставки", path=p)
+
+
+def test_half_written_line_is_rolled_back(tmp_path, monkeypatch):
+    import builtins, io
+    p = tmp_path / "ap.jsonl"
+    J.seal_day("2026-12-08", "без ставки", path=p)
+    real_open = builtins.open
+
+    class Half(io.TextIOWrapper):
+        pass
+
+    def broken_open(file, mode="r", *a, **k):
+        f = real_open(file, mode, *a, **k)
+        if str(file) == str(p) and "a" in mode:
+            w = f.write
+
+            def half(s):
+                w(s[: len(s) // 2])
+                f.flush()
+                raise RuntimeError("обрыв посреди строки")
+            f.write = half
+        return f
+    monkeypatch.setattr(builtins, "open", broken_open)
+    with pytest.raises(RuntimeError):
+        J.seal_day("2026-12-09", "без ставки", path=p)
+    monkeypatch.setattr(builtins, "open", real_open)
+    J.seal_day("2026-12-10", "без ставки", path=p)          # оборванная строка снята, запись идёт
+    assert J.verify(p)["ok"] and [r["дата"] for r in J.read(p)] == ["2026-12-08", "2026-12-10"]

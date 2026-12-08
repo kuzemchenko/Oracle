@@ -56,23 +56,32 @@ def _intent_path(p):
 
 
 def _recover_intent(p):
-    """Обрыв между дозаписью строки и обновлением якоря (ревью Codex р.2): если журнал ровно совпадает с заранее
-    объявленным намерением (число строк и hash новой записи), якорь дописывается. Иной хвост не принимается."""
+    """Обрыв посреди записи (ревью Codex р.2–3). Намерение хранит прежнюю границу файла и ПОЛНУЮ новую строку:
+    - после границы ровно эта строка — дописываем якорь (запись состоялась);
+    - после границы начало этой строки (оборванная запись) — возвращаем файл к прежней границе (запись не состоялась);
+    - после границы ничего — снимаем намерение; что-то иное — не трогаем (проверка цепочки/якоря откажет)."""
     ip = _intent_path(p)
     if not ip.exists():
         return
     try:
         intent = json.loads(ip.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        size0, line = int(intent["size"]), intent["line"].encode("utf-8")
+    except (OSError, ValueError, KeyError, TypeError):
         return
-    recs = SEAL.read_predictions(p)
-    if len(recs) == intent.get("count") and recs and recs[-1].get(HASH) == intent.get("last_hash"):
-        ok_chain, _bad = SEAL.verify_chain(p, hash_field=HASH, prev_field=PREV, require_hash=True)
-        if ok_chain:
-            SEAL._write_anchor(p, intent["count"], intent["last_hash"])
-            ip.unlink()
-    elif len(recs) == intent.get("count", 0) - 1:
-        ip.unlink()                                       # строка не успела записаться — намерение снимается
+    size = p.stat().st_size if p.exists() else 0
+    if size == size0:
+        ip.unlink()
+        return
+    with open(p, "rb") as f:
+        f.seek(size0)
+        tail = f.read()
+    if tail == line:
+        SEAL._write_anchor(p, intent["count"], intent["last_hash"])
+        ip.unlink()
+    elif line.startswith(tail):
+        with open(p, "r+b") as f:
+            f.truncate(size0)
+        ip.unlink()
 
 
 def append(rec, path=None):
@@ -94,11 +103,14 @@ def append(rec, path=None):
         rec[HASH] = SEAL._content_hash(rec, HASH)
         ip = _intent_path(p)
         tmp = ip.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"count": len(recs) + 1, "last_hash": rec[HASH]}), encoding="utf-8")
-        os.replace(tmp, ip)
+        line = json.dumps(rec, ensure_ascii=False) + "\n"
         p.parent.mkdir(parents=True, exist_ok=True)
+        size0 = p.stat().st_size if p.exists() else 0
+        tmp.write_text(json.dumps({"count": len(recs) + 1, "last_hash": rec[HASH], "size": size0, "line": line},
+                                  ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, ip)
         with open(p, "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            f.write(line)
             f.flush()
             os.fsync(f.fileno())
         SEAL._write_anchor(p, len(recs) + 1, rec[HASH])

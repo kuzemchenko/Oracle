@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""Сквозной тест БОЕВОГО пути автопилота с заглушкой только транспорта (ревью Codex р.3): настоящий
+orchestrator.event_first.run_event_first + настоящий StageGuard + настоящий LiveClient; подменён лишь HTTP-ответ
+модели (и тяжёлые внешние источники скана). Проверяет: протокол скана собирается со стражем автопилота (раньше —
+AttributeError на guard.calls), повтор после 503 укладывается в одну проверку, траты учтены, потолок скана держится."""
+import datetime as dt
+import json
+import pathlib
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "ops"))
+
+from orchestrator import autopilot as AP          # noqa: E402
+from orchestrator import event_first as EF        # noqa: E402
+from orchestrator import openrouter as OR         # noqa: E402
+
+DAY = "2026-12-09"
+LIMITS = {"budget": {"tokens_usd_month": 500, "total_usd_month": 700}, "per_run_token_budget_usd": {"autopilot": 20.0}}
+
+
+@pytest.fixture
+def transport(monkeypatch):
+    """Ответы «сервера» OpenRouter: очередь (код, стоимость). Считает реальные HTTP-попытки."""
+    state = {"queue": [], "attempts": 0}
+
+    def one_call(self, model, role_cfg, system, user):
+        state["attempts"] += 1
+        state.setdefault("max_tokens", []).append(role_cfg.get("max_tokens"))
+        kind, cost = state["queue"].pop(0) if state["queue"] else ("ok", 0.01)
+        if kind == "503":
+            raise OR._Retryable("unavailable", "503 stub")
+        return json.dumps({"ok": True}), {"prompt_tokens": 10, "completion_tokens": 5}, cost
+    monkeypatch.setattr(OR.LiveClient, "_one_call", one_call)
+    monkeypatch.setattr(OR.LiveClient, "RETRY_BACKOFF_S", (0.0, 0.0))
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(OR, "COSTS_LOG", pathlib.Path("/tmp") / f"ap_live_costs_{id(state)}.jsonl")
+    return state
+
+
+def _day(cfg, budget):
+    caller = AP.Caller(budget, None, DAY, estimate=lambda *a: 0.05)
+    return AP.Day(DAY, cfg, budget, caller, fetch=lambda s: [], seal=False)
+
+
+def test_live_scan_builds_protocol_with_stage_guard(transport, monkeypatch, tmp_path):
+    cfg = AP.load_cfg()
+    budget = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    day = _day(cfg, budget)
+    # тяжёлые внешние источники скана — заглушки; сам контур event_first — настоящий
+    monkeypatch.setattr(EF.ES, "scan_events_live", lambda **k: {
+        "источники": {}, "сырых_сигналов": 0, "статистических_после_FDR": 0, "топ_события": [],
+        "новостные_события": [], "сигналы": [], "кандидат_события": []})
+    calls = []
+
+    def carto(scan, universe, mode, run_id, max_map=10, guard=None):
+        c = OR.make_client(mode=mode, run_id=run_id)
+        c.cost_guard = guard
+        transport["queue"] = [("503", None), ("ok", 0.02)]
+        c.complete("generator", "sys", "user", agent_id="event_mapper", output_kind="json")
+        calls.append(1)
+        return []
+    monkeypatch.setattr(EF, "_cartographer_pass", carto)
+    monkeypatch.setattr(EF, "_daily_debate_alert", lambda *a, **k: None)
+    monkeypatch.setattr(EF.AF, "annotate_ideas", lambda *a, **k: {})
+    for fn in ("begin", "note", "outer", "set_outer_total", "finish"):
+        monkeypatch.setattr(EF.PROG, fn, lambda *a, **k: None)
+    p = AP.live_scan(day)
+    assert calls and "граф_отбор" in p
+    assert p["бюджет_прогона"]["вызовов"] == 1 and p["бюджет_прогона"]["без_стоимости"] == 0
+    assert transport["attempts"] == 2                     # 503 и повтор — две HTTP-попытки
+    assert transport["max_tokens"][-1] == AP.COURT_MAX_TOKENS   # страж задал жёсткий лимит ответа роли скана
+    assert abs(budget.by_stage["scan"] - 0.02) < 1e-9 and abs(budget.spent_day - 0.02) < 1e-9
+
+
+def test_live_scan_stops_at_scan_cap(transport, monkeypatch):
+    cfg = AP.load_cfg()
+    budget = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    day = _day(cfg, budget)
+    day.caller.estimate = lambda *a: 0.6          # верхняя оценка вызова: 3 попытки × 0.6 > потолка скана 1.5
+    monkeypatch.setattr(EF.ES, "scan_events_live", lambda **k: {
+        "источники": {}, "сырых_сигналов": 0, "статистических_после_FDR": 0, "топ_события": [],
+        "новостные_события": [], "сигналы": [], "кандидат_события": []})
+
+    def carto(scan, universe, mode, run_id, max_map=10, guard=None):
+        c = OR.make_client(mode=mode, run_id=run_id)
+        c.cost_guard = guard
+        c.complete("generator", "sys", "user", agent_id="event_mapper", output_kind="json")
+        return []
+    monkeypatch.setattr(EF, "_cartographer_pass", carto)
+    monkeypatch.setattr(EF, "_daily_debate_alert", lambda *a, **k: None)
+    for fn in ("begin", "note", "outer", "set_outer_total", "finish"):
+        monkeypatch.setattr(EF.PROG, fn, lambda *a, **k: None)
+    with pytest.raises(AP.ScanIncomplete):
+        AP.live_scan(day)
+    assert transport["attempts"] == 0 and budget.spent_day == 0      # вызова не было — потолок проверен ДО
+
+
+def test_live_caller_path_checks_before_and_books_failed_paid_attempt(transport, monkeypatch):
+    cfg = AP.load_cfg()
+    budget = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    caller = AP.Caller(budget, None, DAY, estimate=lambda *a: 0.1)
+
+    def one_call(self, model, role_cfg, system, user):
+        transport["attempts"] += 1
+        if transport["attempts"] == 1:
+            e = OR._Retryable("empty", "пустой ответ")
+            e.cost = 0.03                                 # платная пустая попытка
+            raise e
+        return json.dumps({"тезис": "т"}), {}, 0.02
+    monkeypatch.setattr(OR.LiveClient, "_one_call", one_call)
+    r, model = caller.ask("autopilot_recon", "autopilot_recon", {"x": 1}, stage="recon", idea="X.US_L")
+    assert r == {"тезис": "т"}
+    assert abs(budget.by_idea["X.US_L"] - 0.05) < 1e-9          # 0.03 пустой + 0.02 успешный

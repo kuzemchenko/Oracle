@@ -80,8 +80,14 @@ class Budget:
         self.tokens_month_cap = float(lim["budget"]["tokens_usd_month"])
         mode_cap = float((lim.get("per_run_token_budget_usd") or {}).get("autopilot", m["day_cap_usd"]))
         by_idea = {}
+        self.costs_path = pathlib.Path(costs_log or COSTS)
+        self._offset = None                                  # с какого места журнала трат читать чужие новые строки
         if month_total is None or spent_day is None or spent_month_ap is None:
-            md, dd, ma, by_idea = self._from_costs(costs_log or COSTS, day, day[:7])
+            md, dd, ma, by_idea = self._from_costs(self.costs_path, day, day[:7])
+            try:
+                self._offset = self.costs_path.stat().st_size
+            except OSError:
+                self._offset = 0
             month_total = md if month_total is None else month_total
             spent_day = dd if spent_day is None else spent_day
             spent_month_ap = ma if spent_month_ap is None else spent_month_ap
@@ -115,8 +121,8 @@ class Budget:
                 if r.get("mode") == "mock" or not str(r.get("ts", "")).startswith(month):
                     continue
                 rid = str(r.get("run_id") or "")
-                if r.get("cost_usd") is None and rid.startswith("ap_") and r.get("ok") is False:
-                    c = DEFAULT_FAILED_ATTEMPT_USD          # платность неудачной попытки неизвестна — не ноль
+                if r.get("cost_usd") is None and rid.startswith("ap_"):
+                    c = DEFAULT_FAILED_ATTEMPT_USD          # цена вызова автопилота неизвестна — не ноль
                 else:
                     c = float(r.get("cost_usd") or 0)
                 tot += c
@@ -146,12 +152,35 @@ class Budget:
     def free(self, stage):
         return round(self._day_room(stage), 6)
 
+    def refresh(self):
+        """Чужие траты месяца, появившиеся после старта (бот, другие режимы): дочитываем журнал трат с прошлого места.
+        Свои вызовы (run_id ap_<день>) уже учтены в spent_day. Сужает окно гонки до одного вызова (ревью Codex р.3)."""
+        if self._offset is None:
+            return
+        try:
+            with open(self.costs_path, "rb") as f:
+                f.seek(self._offset)
+                chunk = f.read()
+                self._offset = f.tell()
+        except OSError:
+            return
+        for ln in chunk.decode("utf-8", "ignore").splitlines():
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            rid = str(r.get("run_id") or "")
+            if r.get("mode") == "mock" or rid.startswith(f"ap_{self.day}") or not str(r.get("ts", "")).startswith(self.day[:7]):
+                continue
+            self.month_other += float(r.get("cost_usd") or 0)
+
     def check(self, stage, idea, est):
+        self.refresh()
         est = float(est)
         if est > self._day_room(stage):
             raise BudgetStop(f"дневной потолок ${self.day_cap:.2f} (потрачено ${self.spent_day:.2f}, резерв под суд "
                              f"${self.reserve:.2f}, верхняя оценка вызова ${est:.2f}) — ступень {stage}")
-        cap = self.idea_caps.get(stage)
+        cap = self.idea_caps.get(stage) if stage != "card" else self.idea_caps.get("court")
         if idea and cap is not None and self.by_idea.get(idea, 0.0) + est > cap:
             raise BudgetStop(f"потолок на идею ${cap} (ступень {stage}, идея {idea})")
         if self.month_ap0 + self.spent_day + est > self.month_cap:
@@ -239,6 +268,11 @@ class StageGuard:
         self.prices, self.estimate, self.scan = prices, estimate, scan
         self.last_est = budget.margin
         self.spent_usd = 0.0
+        self.calls = 0                       # поля, которые читает протокол event_first (ревью Codex р.3: их не было)
+        self.unaccounted_calls = 0
+        self.estimated_usd = 0.0
+        self.mode = "autopilot"
+        self.cap_usd = budget.scan_cap if scan else budget.day_cap
         self._capped = set()
 
     def before(self, client, role, system, user, exclude, model):
@@ -253,6 +287,8 @@ class StageGuard:
             self._capped.add(id(client))
         est = (self.estimate(role, system, user, exclude) if self.estimate else
                call_bound(role, system, user, exclude, models=client.models, prices=self.prices, model=model))
+        # одна проверка покрывает и повторы той же модели при 429/5xx (до RETRIES_PER_MODEL+1 запросов)
+        est = est * (1 + int(getattr(client, "RETRIES_PER_MODEL", 0)))
         self.last_est = est
         try:
             self.budget.check(self.stage, self.idea, est)
@@ -262,11 +298,18 @@ class StageGuard:
                 raise RB.RunBudgetExceeded("autopilot", self.budget.spent_day, self.budget.day_cap) from e
             raise
 
-    def add(self, cost):
+    def _book(self, cost):
+        self.calls += 1
+        if not isinstance(cost, (int, float)):
+            self.unaccounted_calls += 1
+            self.estimated_usd += self.last_est
         self.spent_usd += self.budget.charge(self.stage, self.idea, cost, est=self.last_est)
 
+    def add(self, cost):
+        self._book(cost)
+
     def failed(self, cost):
-        self.spent_usd += self.budget.charge(self.stage, self.idea, cost, est=self.last_est)
+        self._book(cost)
 
     def __call__(self, cost):
         self.add(cost)
@@ -427,6 +470,18 @@ def candidates_from_protocol(protocol):
                         "звенья": [u.get("узел") for u in (n.get("узлы_каскада") or []) if u.get("узел")],
                         "ярусы": n.get("ярусы"), "лаг_дней": n.get("лаг_дней"), "трек": track,
                         "балл_графа": n.get("score") or 0.0, "ранг_графа": i, "ход_восстановлен": restored})
+    # полная цепочка звеньев: граф отдаёт только конечный узел, а идеи картографа — весь путь (ревью Codex р.3)
+    full = {}
+    for ki in protocol.get("картограф_идеи") or []:
+        nodes = sorted(ki.get("узлы_каскада") or [], key=lambda u: u.get("порядок") or 0)
+        texts = [u.get("узел") for u in nodes if u.get("узел")]
+        for sym in ki.get("все_инструменты") or [ki.get("актив")]:
+            if sym and texts:
+                full.setdefault((sym, ki.get("событие")), texts)
+    for c in out:
+        path = full.get((c["бумага"], c["событие"]))
+        if path and len(path) > len(c["звенья"]):
+            c["звенья"] = path
     # события по силе: лучший балл кандидата
     ev = {}
     for c in out:
@@ -793,6 +848,7 @@ class Day:
             if self.budget.available("court", k) < 1.0:
                 self.note("на суд не хватает денег")
                 break
+            self.courts_today += 1                       # попытка суда засчитывается ДО вызова (ревью Codex р.3)
             try:
                 res = (self.court_fn or live_court)(self, st, k)
             except BudgetStop as e:
@@ -801,14 +857,12 @@ class Day:
                 break
             except Exception as e:                               # noqa: BLE001 — сбой суда не промотирует идею
                 st["суд"] = {"исход": "ОШИБКА_СУДА", "примечание": f"{type(e).__name__}: {e}"}
-                self.courts_today += 1
                 continue
             self.counts["суд"] += 1
             st["ступень"] = 3
             st["суд"] = res
             if res.get("исход") == "ВЕТО":
                 st["запрет"] = (st.get("запрет") or []) + ["процедурное вето суда (не отвечены обязательные вопросы)"]
-            self.courts_today += 1
 
     def accepted(self):
         """Поиск заканчивается, когда есть идея, прошедшая суд и пригодная для ставки (без запрета, ожидание после
@@ -895,6 +949,10 @@ class Day:
             ran = sgn * (mf["last_close"] / e["цена"] - 1)
             if ran >= self.cfg["ladder"]["bench_price_runaway"] * e["W"]:
                 continue
+            c = dict(c, отыгранность=progressed(c, ran))        # ставка и тайминг — от обновлённой отыгранности
+            bet = code_bet(c, mf, self.cfg)
+            if "брак" in bet:
+                continue
             model = str(e.get("модель_разведки") or "")
             if "/" not in model:
                 continue                                   # автор неизвестен — П10 не проверить, не угадываем
@@ -926,7 +984,7 @@ def live_scan(day):
         raise BudgetStop(f"нет денег на скан (доступно ${free:.2f} с учётом дня, месяца и резерва суда)")
     guard = StageGuard(day.budget, "scan", None, prices=day.caller.prices(), estimate=day.caller.estimate, scan=True)
     p = EF.run_event_first(mode="live", k=0, write=day.seal, run_id=f"ap_{day.day}_scan", skip_contour=True,
-                           cost_guard=guard, keep_tracks=True)
+                           cost_guard=guard, keep_tracks=True, stage_proposals=day.seal)
     if p.get("ОСТАНОВ_бюджет") or p.get("ОТКАЗ_бюджет"):
         raise ScanIncomplete("скан событий остановлен потолком денег — картина дня неполная")
     if "граф_отбор" not in p:
@@ -1010,6 +1068,16 @@ def _trading_days_between(a, b):
     return n
 
 
+def progressed(c, moved):
+    """Отыгранность после хода цены `moved` (в сторону тезиса) от точки постановки: исходная + ход/полный ход.
+    Не сбрасывается в ноль (ревью Codex р.3: остаток цели раздувался без нового основания)."""
+    base = c.get("отыгранность")
+    if base is None:
+        return None
+    full = abs(float(c.get("полный_ход") or 0))
+    return float(base) + (moved / full if full else 0.0)
+
+
 def bench_candidates(day):
     keep = []
     for e in _load_state("bench", day.out_dir):
@@ -1028,9 +1096,9 @@ def waitlist_candidates(day):
         if not mf:
             continue
         sgn = 1 if e["c"]["направление"] == A.LONG else -1
-        if sgn * (mf["last_close"] / e["цена"] - 1) >= 0:
-            c = dict(e["c"], отыгранность=0.0)
-            out.append(c)
+        moved = sgn * (mf["last_close"] / e["цена"] - 1)
+        if moved >= 0:
+            out.append(dict(e["c"], отыгранность=progressed(e["c"], moved)))
     return out
 
 
@@ -1386,8 +1454,10 @@ def finalize(decision, *, day, journal, out, cfg):
             ed = A.entry_session(sealed["ts"], lambda d: is_trading_day(d, cfg),
                                  (cfg.get("schedule") or {}).get("nyse_half_days") or []) or day
             text = fill_card(text, ed, main["срок_дней"], cfg)
+        max_len = int((cfg.get("card") or {}).get("max_len", 1800))
+        text = _trim(text, max_len)
         _write_card(out, {"дата": day, "статус": decision["статус"], "текст": text,
-                          "ставка": main["id"] if main else None, "линт": decision.get("линт")})
+                          "ставка": main["id"] if main else None, "линт": lint_card(text, max_len)})
 
 
 def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn=None, fetch=None, journal=None,
@@ -1397,6 +1467,9 @@ def run_day(day=None, *, cfg=None, llm=None, budget=None, scan_fn=None, court_fn
     seal=False — сухой прогон: ни журнала, ни карточки, ни скамейки, ни листа ожидания."""
     import autopilot_journal as J
     cfg = cfg or load_cfg()
+    fully_stubbed = llm is not None and scan_fn is not None and court_fn is not None
+    if now is not None and not fully_stubbed:
+        now = None                                 # боевой путь всегда живёт в реальном времени (ревью Codex р.3)
     explicit_now = now is not None                 # ретро-проверка/тест: печать датируется историческим утром
     now = now or _now()
     day = day or now.date().isoformat()
@@ -1593,7 +1666,7 @@ def _card_words(D, st, bet):
               "суд": {k: v for k, v in (st.get("суд") or {}).items() if k in ("исход", "почему_возможность", "кто_против")},
               "неизвестно": (st.get("разведка") or {}).get("неизвестно"),
               "компания": facts_pack(st["c"], st["mf"], db=D.db, day=D.day).get("компания")})
-    words, _m = D.caller.ask("autopilot_card", "autopilot_card", d, stage="card", idea=None)
+    words, _m = D.caller.ask("autopilot_card", "autopilot_card", d, stage="card", idea=idea_key(st["c"]))
     if not isinstance(words, dict):
         return None
     for key in list(words):                                       # П8: числа в фразах редактора не допускаются
@@ -1622,6 +1695,7 @@ def _brief(st):
             "ставка": {k: b.get(k) for k in ("W", "L", "p", "E", "отношение", "срок_дней")} if b else None,
             "тайминг": st.get("timing"), "балл_разведки": st.get("балл_разведки"),
             "балл_прочности": st.get("балл_прочности"), "вердикт_прочности": st.get("вердикт_прочности"),
+            "к_суду": st.get("к_суду"), "запрет": st.get("запрет"),
             "суд": (st.get("суд") or {}).get("исход"), "событие": st["c"].get("событие"), "порядок": st["c"].get("порядок")}
 
 
