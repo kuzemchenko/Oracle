@@ -14,6 +14,16 @@ import autopilot_journal as J    # noqa: E402
 import autopilot_board as B      # noqa: E402
 
 
+import pytest                    # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _fixed_real_clock(monkeypatch):
+    """tick сверяет «настоящие» часы с днём карточки (смена суток за время тика). Тесты задают время явно — настоящие
+    часы фиксируются на начало декабря 2026, иначе тест с датой 08.12 падал, как только календарь уходил на 09.12."""
+    monkeypatch.setattr(BA.S, "now_utc", lambda: dt.datetime(2026, 12, 1, 0, 0, tzinfo=dt.timezone.utc))
+
+
 class _TG:
     def __init__(self):
         self.sent = []
