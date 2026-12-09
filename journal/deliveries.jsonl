@@ -207,3 +207,6 @@
 {"ts": "2026-12-08T00:00:24+00:00", "kind": "бот жив", "ref": "2026-12-08", "sha256": null, "chars": 0, "buttons": false, "lint_ok": null, "message_id": null}
 {"ts": "2026-12-08T05:01:32+00:00", "kind": "что покопать", "ref": "dig_20261208T050016Z.json", "sha256": "9fe31d6c208e93788daf1da210ed7c1d1b9d3d298fd9e24e84ad74058f96d151", "chars": 3467, "buttons": true, "lint_ok": true, "message_id": 1253, "предложений": 2}
 {"ts": "2026-12-08T17:50:14+00:00", "kind": "заметка: scenario_watch", "ref": "notices#200", "sha256": "dc75ca0ae7e1fcbf31d1fb92db8849aede5d71066e0ee8b197e689539057ba49", "chars": 3242, "buttons": false, "lint_ok": null, "message_id": 1254}
+{"ts": "2026-12-09T00:00:09+00:00", "kind": "бот жив", "ref": "2026-12-09", "sha256": null, "chars": 0, "buttons": false, "lint_ok": null, "message_id": null}
+{"ts": "2026-12-09T05:02:18+00:00", "kind": "заметка: дозор", "ref": "notices#201", "sha256": "f3a9536162865446636743316b61f8e4602eadc66c6700bf90c59835d82e6bb4", "chars": 134, "buttons": false, "lint_ok": null, "message_id": 1255}
+{"ts": "2026-12-09T13:13:30+00:00", "kind": "идея дня (автопилот): без ставки", "ref": "autopilot/2026-12-09", "sha256": "8998a266747fb9929cdd50cb0dd131e823a67119213d25a84c6806bc4c5ed264", "chars": 305, "buttons": false, "lint_ok": true, "message_id": 1256}
