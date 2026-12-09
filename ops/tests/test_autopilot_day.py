@@ -158,11 +158,50 @@ def test_budget_stop_refuses_call_before_it_happens():
         AP.Budget(cfg, DAY, limits=LIMITS, month_total=499.7, spent_day=0, spent_month_ap=0).check("court", "X", 0.6)
 
 
-def test_economy_mode_switches_itself():
+def _ap_spent_for(cap_per_day, days_left=16):
+    """Сколько автопилот должен был потратить за прошлые дни месяца, чтобы утром вышел нужный дневной потолок."""
+    return AP.load_cfg()["money"]["month_cap_usd"] - cap_per_day * days_left
+
+
+def test_trading_days_left_december():
     cfg = AP.load_cfg()
-    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=401, spent_day=0, spent_month_ap=0)
-    assert b.economy and b.day_cap == 12.0 and b.court_cap == 10.0
-    assert not AP.Budget(cfg, DAY, limits=LIMITS, month_total=100, spent_day=0, spent_month_ap=0).economy
+    assert AP.trading_days_left("2026-12-09", cfg) == 16          # 25.12 биржа закрыта
+    assert AP.trading_days_left("2026-12-31", cfg) == 1
+    assert AP.trading_days_left("2026-12-01", cfg) == 22
+
+
+def test_day_cap_is_month_remainder_over_trading_days_left():
+    cfg = AP.load_cfg()
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    assert b.days_left == 16 and b.mode == "обычный"
+    assert abs(b.day_cap - cfg["money"]["month_cap_usd"] / 16) < 1e-3        # $306 / 16 ≈ $19.1
+    assert b.reserve == 9.0 and b.court_cap == 15.0
+    # не больше $25, даже если остаток велик и limits.yaml разрешает больше
+    big = {"budget": LIMITS["budget"], "per_run_token_budget_usd": {"autopilot": 100.0}}
+    assert AP.Budget(cfg, "2026-12-31", limits=big, month_total=0, spent_day=0, spent_month_ap=0).day_cap == 25.0
+    # и не больше потолка режима из limits.yaml ($20)
+    assert AP.Budget(cfg, "2026-12-31", limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0).day_cap == 20.0
+
+
+def test_economy_and_scan_only_modes_by_day_cap():
+    cfg = AP.load_cfg()
+    e = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=_ap_spent_for(10.0))
+    assert e.mode == "экономный" and e.economy and not e.scan_only
+    assert abs(e.day_cap - 10.0) < 1e-6 and e.court_cap == 10.0 and e.reserve == 4.0
+    o = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=_ap_spent_for(5.0))
+    assert o.mode == "только_поиск" and o.scan_only and not o.economy and o.reserve == 0.0
+    edge = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=_ap_spent_for(12.0))
+    assert edge.mode == "обычный"                                  # $12 ровно — уже обычный
+    edge6 = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=_ap_spent_for(6.0))
+    assert edge6.mode == "экономный"                               # $6 ровно — экономный
+
+
+def test_other_modes_spending_does_not_shrink_day_cap_but_hits_500_stop():
+    cfg = AP.load_cfg()
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=495, spent_day=0, spent_month_ap=0)
+    assert b.mode == "обычный"
+    with pytest.raises(AP.BudgetStop):                             # общий стоп $500 из limits.yaml действует
+        b.check("court", "X", 6.0)
 
 
 def test_court_broken_then_working_idea(tmp_path, monkeypatch):
@@ -362,7 +401,7 @@ def test_court_quota_is_per_day_in_economy(tmp_path, monkeypatch):
         seen.append(key)
         return court(day, st, key)
     cfg = AP.load_cfg()
-    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=450, spent_day=0, spent_month_ap=0)   # экономный режим
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=_ap_spent_for(10.0))   # экономный
     assert b.economy
     _run(tmp_path, monkeypatch, court=spy, budget=b)
     assert len(seen) <= cfg["money"]["economy"]["court_n"]
@@ -411,11 +450,17 @@ def test_unreadable_attempt_file_stops_paid_calls(tmp_path):
         AP.Budget(AP.load_cfg(), DAY, costs_log=tmp_path / "c.jsonl", limits=LIMITS, reserve_path=res)
 
 
-def test_economy_counts_upcoming_reservation():
+def test_today_spending_does_not_move_day_cap():
     cfg = AP.load_cfg()
-    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=399.9, spent_day=11.9, spent_month_ap=11.9)
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=0)
+    cap = b.day_cap
+    b.check("recon", "X", 0.6)
+    b.charge("recon", "X", 0.6)
+    assert b.day_cap == cap and b.mode == "обычный"              # пересчёт только утром следующего дня
+    b2 = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=19.0, spent_month_ap=19.0)
+    assert b2.day_cap == cap                                       # сегодняшние траты не входят в «прошлые дни»
     with pytest.raises(AP.BudgetStop):
-        b.check("court", "X", 0.4)                       # 399.9 + 0.4 ≥ 400 → экономный день $12; 11.9 + 0.4 > 12
+        b2.check("court", "X", 0.4)                                # 19.0 + 0.4 > $19.1
 
 
 def test_unreadable_attempt_folder_stops_paid_calls(tmp_path, monkeypatch):
@@ -473,14 +518,34 @@ def test_wrong_field_types_from_model_do_not_break_day(tmp_path, monkeypatch):
     assert isinstance(bet["макродрайвер"], str) and bet.get("сессия_входа") == DAY
 
 
-def test_recon_quota_follows_economy_switch(tmp_path, monkeypatch):
+def test_recon_quota_in_economy(tmp_path, monkeypatch):
     cfg = AP.load_cfg()
-    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=399.0, spent_day=0, spent_month_ap=0)
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=_ap_spent_for(10.0))
     calls = []
     base = _llm_factory(cost=0.4, calls=calls)
-    _run(tmp_path, monkeypatch, llm=base, budget=b)
-    # $399 + первые разведки → экономный режим: квота разведки 3, а не 5
+    r, _ = _run(tmp_path, monkeypatch, llm=base, budget=b)
+    # экономный режим: квота разведки 3, а не 5
     assert sum(1 for c in calls if c[0] == "autopilot_recon") <= cfg["money"]["economy"]["recon_n"]
+    if r["статус"] == "ставка":
+        assert "Экономный режим" in r["карточка"]
+
+
+def test_scan_only_day_no_stress_no_court_grade_capped(tmp_path, monkeypatch):
+    cfg = AP.load_cfg()
+    b = AP.Budget(cfg, DAY, limits=LIMITS, month_total=0, spent_day=0, spent_month_ap=_ap_spent_for(5.0))
+    calls, courts = [], []
+    court = _court()
+
+    def spy(day, st, key):
+        courts.append(key)
+        return court(day, st, key)
+    r, _ = _run(tmp_path, monkeypatch, llm=_llm_factory(cost=0.1, calls=calls), court=spy, budget=b)
+    roles = {c[0] for c in calls}
+    assert not courts and not roles & {"autopilot_reviewer", "autopilot_critic", "autopilot_midjudge"}
+    assert sum(1 for c in calls if c[0] == "autopilot_recon") <= cfg["money"]["scan_only"]["recon_n"]
+    assert "Бюджет месяца на исходе" in r["карточка"]
+    if r["статус"] == "ставка":
+        assert r["оценка"] <= 5 and r["слово"] == "слабая"
 
 
 def test_paid_attempts_closed_from_2350_utc(monkeypatch):

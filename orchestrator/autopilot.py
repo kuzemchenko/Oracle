@@ -60,6 +60,17 @@ def is_trading_day(day, cfg):
     return d.isoweekday() in cfg["schedule"]["weekdays"] and day not in set(cfg["schedule"].get("nyse_holidays") or [])
 
 
+def trading_days_left(day, cfg):
+    """Торговые дни месяца с day включительно до конца месяца (праздники NYSE — из config/autopilot.yaml)."""
+    d0 = _dt.date.fromisoformat(day)
+    d, n = d0, 0
+    while d.month == d0.month:
+        if is_trading_day(d.isoformat(), cfg):
+            n += 1
+        d += _dt.timedelta(days=1)
+    return n
+
+
 # ═════════════════════════════════════════════════ деньги: три потолка + резерв под суд
 class BudgetStop(Exception):
     """Потолок достигнут — вызова нет (ТЗ «Деньги»). budget_stop — признак для клиента моделей: это не сбой сети."""
@@ -71,7 +82,8 @@ class Budget:
     цены; попытка сначала РЕЗЕРВИРУЕТСЯ на диске (reserve_<день>.jsonl), резерв снимается только при известной цене
     (ревью Codex р.4: обрыв после отправки не должен терять деньги). После перезапуска траты дня = известные цены из
     journal/costs.jsonl + неснятые резервы. Месяц — свой потолок автопилота и потолок моделей проекта; чужие траты
-    дочитываются перед каждой проверкой, экономный режим пересчитывается на лету."""
+    дочитываются перед каждой проверкой. Дневной потолок и режим дня (обычный / экономный / только поиск) — утром:
+    остаток месячного бюджета автопилота ÷ оставшиеся торговые дни месяца, не больше $25 (решение Максима 08.12)."""
 
     def __init__(self, cfg, day, *, costs_log=None, limits=None, month_total=None, spent_day=None, spent_month_ap=None,
                  reserve_path=None):
@@ -83,7 +95,7 @@ class Budget:
             from mathlib import limits as L
             lim = L.load_limits()
         self.tokens_month_cap = float(lim["budget"]["tokens_usd_month"])
-        self.mode_cap = float((lim.get("per_run_token_budget_usd") or {}).get("autopilot", m["day_cap_usd"]))
+        self.mode_cap = float((lim.get("per_run_token_budget_usd") or {}).get("autopilot", m["day_cap_max_usd"]))
         self.costs_path = pathlib.Path(costs_log or COSTS)
         self.reserve_path = pathlib.Path(reserve_path) if reserve_path else None
         self.clock_check = False                 # боевой день: при смене UTC-суток платные попытки прекращаются
@@ -102,6 +114,7 @@ class Budget:
         self.month_other = float(month_total) - float(spent_month_ap)   # траты проекта БЕЗ автопилота
         self.month_ap0 = float(spent_month_ap) - float(spent_day)         # автопилот за прошлые дни месяца
         self.month_cap = float(m["month_cap_usd"])
+        self.days_left = trading_days_left(day, cfg)
         self.scan_cap = float(m["scan_cap_usd"])
         self.margin = float(m["per_call_margin_usd"])
         self.by_idea = dict(by_idea)
@@ -110,15 +123,31 @@ class Budget:
         self._apply_mode()
 
     def _apply_mode(self, upcoming=0.0):
-        """Экономный режим — сам, при 80% месячного потолка моделей; пересчитывается перед КАЖДОЙ попыткой с учётом
-        её резерва (ревью Codex р.6: $399.90 + $0.40 должно уже считаться экономным днём)."""
+        """Дневной потолок и режим дня (решение Максима 08.12): остаток месячного бюджета автопилота (без трат
+        сегодняшнего дня) ÷ оставшиеся торговые дни месяца, включая сегодня; не больше $25 и не больше потолка режима
+        из limits.yaml. Траты сегодняшнего дня потолок не меняют — он пересчитывается только утром следующего дня.
+        $12 и выше — обычный режим; от $6 до $12 — экономный; ниже $6 — только скан и разведка.
+        Аргумент upcoming оставлен для совместимости вызовов: режим от предстоящей попытки больше не зависит."""
         m = self.cfg["money"]
-        econ = m["economy"]
-        total = self.month_other + self.month_ap0 + self.spent_day + float(upcoming)
-        self.economy = total >= econ["trigger_fraction"] * self.tokens_month_cap
-        self.day_cap = min(self.mode_cap, econ["day_cap_usd"] if self.economy else m["day_cap_usd"])
-        self.court_cap = econ["court_cap_usd"] if self.economy else m["idea_caps_usd"]["court"]
-        self.reserve = min(float(m["court_reserve_usd"]), self.court_cap, self.day_cap)
+        econ, only = m["economy"], m["scan_only"]
+        left = max(0.0, self.month_cap - self.month_ap0)
+        self.day_cap_plan = round(left / max(1, self.days_left), 4)
+        self.day_cap = round(min(float(m["day_cap_max_usd"]), self.mode_cap, self.day_cap_plan), 4)
+        if self.day_cap < float(only["below_usd"]):
+            self.mode = "только_поиск"
+        elif self.day_cap < float(econ["below_usd"]):
+            self.mode = "экономный"
+        else:
+            self.mode = "обычный"
+        self.economy = self.mode == "экономный"
+        self.scan_only = self.mode == "только_поиск"
+        if self.scan_only:
+            self.court_cap, reserve = 0.0, 0.0
+        elif self.economy:
+            self.court_cap, reserve = float(econ["court_cap_usd"]), float(econ["court_reserve_usd"])
+        else:
+            self.court_cap, reserve = float(m["idea_caps_usd"]["court"]), float(m["court_reserve_usd"])
+        self.reserve = min(reserve, self.court_cap, self.day_cap)
         self.idea_caps = dict(m["idea_caps_usd"], court=self.court_cap)
 
     @staticmethod
@@ -320,7 +349,8 @@ class Budget:
     def summary(self):
         by = {k: round(v, 4) for k, v in self.by_stage.items()}   # включая восстановленные после рестарта
         return {"потрачено_за_день": round(self.spent_day, 4), "потолок_дня": self.day_cap, "резерв_суда": self.reserve,
-                "экономный_режим": self.economy, "по_ступеням": by,
+                "экономный_режим": self.economy, "режим_дня": self.mode, "торговых_дней_осталось": self.days_left,
+                "месячный_бюджет_автопилота": self.month_cap, "по_ступеням": by,
                 "по_идеям": {k: round(v, 4) for k, v in self.by_idea.items()}}
 
 
@@ -888,6 +918,9 @@ class Day:
     def n(self):
         """Квоты ступеней — по ТЕКУЩЕМУ режиму бюджета (экономный может включиться посреди дня)."""
         ld = self.cfg["ladder"]
+        if getattr(self.budget, "scan_only", False):      # бюджет месяца на исходе: только скан и разведка
+            r = self.cfg["money"]["scan_only"]["recon_n"]
+            return {"recon": r, "stress": 0, "stress_max": 0, "court": 0, "court_max": 0}
         if self.budget.economy:
             e = self.cfg["money"]["economy"]
             return {"recon": e["recon_n"], "stress": e["stress_n"], "stress_max": e["stress_n"], "court": e["court_n"],
@@ -1142,6 +1175,9 @@ class Day:
                               reviewer_ok=True, judge_prob=bet.get("p_суда"))["total"]
         grade, word = A.grade(total, stage=st["ступень"], court_pass=court_pass,
                               stress_verdict=st.get("вердикт_для_оценки"))
+        if getattr(self.budget, "scan_only", False):    # бюджет месяца на исходе: оценка не выше 5 (решение 08.12)
+            grade = min(grade, int(self.cfg["money"]["scan_only"]["grade_max"]))
+            word = "сильная" if grade >= 8 else "рабочая" if grade >= 6 else "слабая"
         return bet, grade, word, total
 
     # ── выбор идеи дня
@@ -1176,6 +1212,8 @@ class Day:
             passed = self.recon(pool, num) if num < 3 else self.recon_bench(pool)
             if not passed:
                 continue
+            if getattr(self.budget, "scan_only", False):
+                continue                                  # только поиск: проверки на прочность и суда нет
             stood = self.stress(passed)
             if stood:
                 self.court(stood)
@@ -1497,7 +1535,16 @@ def open_line(journal=None, day=None):
     return s
 
 
-def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, journal=None):
+def budget_line(mode, cfg=None):
+    """Строка карточки о режиме дня (автопилот не меняет режим молча)."""
+    if mode == "экономный":
+        return "Экономный режим: бюджет месяца на модели расходуется быстрее плана, сегодня проверка короче."
+    if mode == "только_поиск":
+        return (cfg or load_cfg())["money"]["scan_only"]["card_line"]
+    return None
+
+
+def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, journal=None, mode=None):
     """Карточка дня (ТЗ «Что получает Максим»). Числа — код; фразы — редактор (words) или запасной текст кода."""
     k, bet, grade, word = pick
     st = ideas[k]
@@ -1535,19 +1582,24 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
         f"Записано на бумагу по цене закрытия {ENTRY_MARK}. Делать ничего не нужно.",
         "Не согласен — ответь «против» и одной фразой почему. Ответ пойдёт в сверку.",
     ]
-    if economy:
-        lines.append("Экономный режим: израсходовано больше 80% месячного бюджета на модели.")
+    line = budget_line(mode or ("экономный" if economy else "обычный"))
+    if line:
+        lines.append(line)
     lines += ["", open_line(journal, day), FRAME]
     return "\n".join(lines)
 
 
-def no_bet_text(day, counts, closest, reason, journal=None):
+def no_bet_text(day, counts, closest, reason, journal=None, mode=None):
     n = counts["просмотрено"]
     s = (f"Идея дня, {_ru_date(day)}: ставки нет. Просмотрено {n} {_plural(n, 'кандидат', 'кандидата', 'кандидатов')}, "
          f"изучено {counts['разведка']}.\n")
     s += (f"Ближе всех была {closest.split('_')[0].split('.')[0]}: {human_reason(reason)}.\n" if closest else
           "Ни один кандидат не дошёл до расчёта ставки.\n")
-    s += "Ставка с отрицательным ожиданием не записывается даже на бумагу.\n" + open_line(journal, day) + "\n" + FRAME
+    s += "Ставка с отрицательным ожиданием не записывается даже на бумагу.\n"
+    line = budget_line(mode)
+    if line:
+        s += line + "\n"
+    s += open_line(journal, day) + "\n" + FRAME
     return s
 
 
@@ -1876,7 +1928,7 @@ def _run_day_body(day, *, cfg, llm, budget, scan_fn, court_fn, fetch, journal, b
 
     if not picked:
         closest, reason = _closest(D.ideas)
-        text = no_bet_text(day, D.counts, closest, reason, journal)
+        text = no_bet_text(day, D.counts, closest, reason, journal, mode=getattr(budget, "mode", None))
         result.update(статус="без ставки", ближе_всех=closest, почему=reason, бюджет=budget.summary(), журнал_хода=D.log)
         if seal:
             narrow = narrow_search_line(journal, cfg, day=day, pending_no_bet=True)
@@ -1906,7 +1958,7 @@ def _run_day_body(day, *, cfg, llm, budget, scan_fn, court_fn, fetch, journal, b
     ts = budget_ts(budget)
     entry_day = A.entry_session(ts, lambda d: is_trading_day(d, cfg), half) or day
     build = lambda w: card_text(day, (k, bet, grade, word), D.ideas, D.counts, budget.spent_day, words=w,   # noqa: E731
-                                economy=budget.economy, journal=journal)
+                                economy=budget.economy, journal=journal, mode=getattr(budget, "mode", None))
     template = build(words)
     text = _trim(fill_card(template, entry_day, bet["срок_дней"], cfg), cfg["card"]["max_len"])
     problems = lint_card(text, cfg["card"]["max_len"])
