@@ -3677,6 +3677,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-12"
  },
+ "PLUG.US": {
+  "name": "Plug Power Inc",
+  "page": "Plug_Power",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-10"
+ },
  "PM.US": {
   "name": "Philip Morris International Inc",
   "page": "Philip_Morris_International",
@@ -4270,6 +4277,12 @@
   "page": null,
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-13"
+ },
+ "SPPP.US": {
+  "name": "Sprott Physical Platinum and Palladium Trust",
+  "page": null,
+  "почему": "тип ETF — у фонда нет «страницы толпы»",
+  "проверено": "2026-12-10"
  },
  "SPY.US": {
   "name": "State Street® SPDR® S&P 500® ETF Trust",
