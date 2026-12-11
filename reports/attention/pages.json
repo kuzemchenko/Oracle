@@ -131,6 +131,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-09"
  },
+ "AFRM.US": {
+  "name": "Affirm Holdings Inc",
+  "page": "Affirm_Holdings",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-11"
+ },
  "AG.US": {
   "name": "First Majestic Silver Corp",
   "page": "First_Majestic_Silver",
@@ -1454,6 +1461,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-10"
  },
+ "ECPG.US": {
+  "name": "Encore Capital Group Inc",
+  "page": "Encore_Capital_Group",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-11"
+ },
  "ED.US": {
   "name": "Consolidated Edison Inc",
   "page": "Consolidated_Edison",
@@ -1848,6 +1862,13 @@
   "page": null,
   "почему": "страница с таким именем в Википедии не нашлась",
   "проверено": "2026-11-10"
+ },
+ "FDS.US": {
+  "name": "FactSet Research Systems Inc",
+  "page": "FactSet_Research_Systems",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-11"
  },
  "FDX.US": {
   "name": "FedEx Corporation",
@@ -3721,6 +3742,13 @@
   "page": null,
   "почему": "страница с таким именем в Википедии не нашлась",
   "проверено": "2026-11-12"
+ },
+ "PRAA.US": {
+  "name": "PRA Group Inc",
+  "page": "PRA_Group",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-11"
  },
  "PRIM.US": {
   "name": "Primoris Services Corporation",
