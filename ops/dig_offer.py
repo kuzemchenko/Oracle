@@ -453,24 +453,23 @@ def run(mode="auto", now=None, client=None, menu=None, attention_daily=None, att
         pr["предложения"].append(ok)
         if len(pr["предложения"]) >= MAX_OFFERS:
             break
+    # голый тикер в одной ветке не топит всё сообщение (17.11: ZIM). Машинист 11.12: отсев по тикерам — ДО обрезки
+    # по длине: 09.12 чистую ветку выкинули первой «не влезла», потом две с голыми тикерами — и не ушло ничего.
+    import presentation_lint as PL
+    keep = []
+    for o in pr["предложения"]:
+        if PL._bare_tickers(render({"предложения": [o]})):
+            pr["брак"].append({"тема": o.get("тема"), "причина": "тикер без названия компании"})
+        else:
+            keep.append(o)
+    had = bool(pr["предложения"])
+    pr["предложения"] = keep
     text = render(pr)
     while len(pr["предложения"]) > 1 and len(text) > MAX_LEN:     # одно сообщение: последняя ветка — за борт
         cut = pr["предложения"].pop()
         pr["брак"].append({"тема": cut.get("тема"), "причина": "не влезла в одно сообщение"})
         text = render(pr)
-    viol = lint(text)
-    if viol and pr["предложения"]:              # голый тикер в одной ветке не топит всё сообщение (17.11: ZIM)
-        import presentation_lint as PL
-        keep = []
-        for o in pr["предложения"]:
-            if PL._bare_tickers(render({"предложения": [o]})):
-                pr["брак"].append({"тема": o.get("тема"), "причина": "тикер без названия компании"})
-            else:
-                keep.append(o)
-        if len(keep) != len(pr["предложения"]):
-            pr["предложения"] = keep
-            text = render(pr)
-            viol = lint(text) if keep else ["тикеры без названия компании во всех ветках"]
+    viol = ["тикеры без названия компании во всех ветках"] if had and not keep else lint(text)
     if viol:                                    # жаргон/эмодзи/голые тикеры — не шлём, видно в протоколе
         pr["линт"] = viol
         pr["текст"] = None

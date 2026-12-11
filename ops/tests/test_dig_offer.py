@@ -228,3 +228,18 @@ def test_real_presentation_loader_passes_dig_flags():
     assert "dig_offer_push" in pres and "dig_offer_auto" in pres
     names = [j[0] for j in BOT.SCHEDULED_JOBS]
     assert "dig_offer_auto" in names
+
+
+def test_bare_ticker_branches_dropped_before_length_trim(tmp_path):
+    """Машинист 11.12: 09.12 чистая третья ветка ушла за борт «не влезла», две с голыми тикерами — следом,
+    и сообщение не ушло вовсе. Теперь сначала отсев голых тикеров, потом обрезка по длине."""
+    long = "Очень длинное объяснение без жаргона. " * 6
+    def big(name, extra=""):
+        return _offer(тема=name, почему_дальше=(long + extra)[:250], что_случилось=long[:250],
+                      почему_рынок_не_видит=long[:250], что_опровергнет=long[:250],
+                      круги=[long[:240], long[:240], long[:240]])
+    offers = [big("Сделка Tesla и роботы", " Выиграет TSLA.US."), big("Мелкие электромобили", " Выиграет RIVN.US."),
+              big("Облака Европы")]
+    _, pr = _run(tmp_path, {"предложения": offers})
+    assert pr["текст"] and "Облака Европы" in pr["текст"]
+    assert sum(b["причина"] == "тикер без названия компании" for b in pr["брак"]) == 2
