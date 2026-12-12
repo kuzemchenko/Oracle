@@ -1,14 +1,14 @@
 {
- "собрано": "2026-12-11T21:00:22+00:00",
+ "собрано": "2026-12-12T21:00:14+00:00",
  "рынок": {
   "источник": "цены закрытия из нашей базы котировок (EODHD) и заголовки из нашей базы новостей; расчёт — код",
-  "цены_на": "2026-12-10",
+  "цены_на": "2026-12-11",
   "правило": "резкое движение — ход за день или за 5 торговых дней не меньше 3 обычных колебаний этой же бумаги за последний год и не меньше 2%",
   "счёт": {
    "все": {
-    "всего": 794,
-    "резких": 32,
-    "вниз": 27,
+    "всего": 796,
+    "резких": 23,
+    "вниз": 18,
     "вверх": 5
    },
    "секторы": {
@@ -18,16 +18,16 @@
     "вверх": 0
    },
    "компании": {
-    "всего": 605,
-    "резких": 11,
-    "вниз": 9,
-    "вверх": 2
+    "всего": 606,
+    "резких": 19,
+    "вниз": 15,
+    "вверх": 4
    },
    "фонды": {
-    "всего": 171,
-    "резких": 18,
-    "вниз": 15,
-    "вверх": 3
+    "всего": 172,
+    "резких": 2,
+    "вниз": 1,
+    "вверх": 1
    }
   },
   "рынок": [
@@ -36,108 +36,96 @@
     "вид": "рынок",
     "подпись": "фонд широкого рынка США S&P 500 (SPY.US)",
     "день": {
-     "ход": -0.0293,
-     "кратность": -3.09
+     "ход": 0.0025,
+     "кратность": 0.26
     },
     "неделя": {
-     "ход": -0.0483,
-     "кратность": -2.53
+     "ход": -0.0313,
+     "кратность": -1.64
     },
-    "резкое": true,
-    "окно": "день",
-    "сила": 3.09,
+    "резкое": false,
+    "окно": "неделя",
+    "сила": 1.64,
     "вниз": true,
-    "словами": "за день −2.9% — это 3.1 обычного дневного колебания; за 5 торговых дней −4.8% — это 2.5 обычного недельного колебания",
-    "заголовки": [
-     {
-      "заголовок": "Asian shares sink after inflation report sends U.S. stocks tumbling",
-      "url": "https://japantoday.com/category/business/asian-shares-sink-after-inflation-report-sends-us-stocks-tumbling",
-      "когда": "2026-12-11T07:18"
-     },
-     {
-      "заголовок": "Stocks Slump & Bonds Rally - Asia Market Wrap - FinancialJuice",
-      "url": "https://features.financialjuice.com/2026/12/11/stocks-slump-bonds-rally-asia-market-wrap/",
-      "когда": "2026-12-11T06:41"
-     },
-     {
-      "заголовок": "Wall Street tumbles nearly 3% on AI fears, rate hike concerns",
-      "url": "https://freeaitoolsayoob.com/wall-street-tumbles-nearly-3-on-ai-fears-rate-hike-concerns/",
-      "когда": "2026-12-11T05:26"
-     }
-    ]
+    "словами": "за день +0.2% — это 0.3 обычного дневного колебания; за 5 торговых дней −3.1% — это 1.6 обычного недельного колебания"
    },
    {
     "бумага": "QQQ.US",
     "вид": "рынок",
     "подпись": "фонд крупных технологических компаний Nasdaq 100 (QQQ.US)",
     "день": {
-     "ход": -0.0323,
-     "кратность": -2.16
+     "ход": 0.0126,
+     "кратность": 0.84
     },
     "неделя": {
-     "ход": -0.0589,
-     "кратность": -1.94
+     "ход": -0.0211,
+     "кратность": -0.7
     },
     "резкое": false,
     "окно": "день",
-    "сила": 2.16,
-    "вниз": true,
-    "словами": "за день −3.2% — это 2.2 обычного дневного колебания; за 5 торговых дней −5.9% — это 1.9 обычного недельного колебания"
+    "сила": 0.84,
+    "вниз": false,
+    "словами": "за день +1.3% — это 0.8 обычного дневного колебания; за 5 торговых дней −2.1% — это 0.7 обычного недельного колебания"
    }
   ],
   "секторы": [
    {
-    "бумага": "XLB.US",
+    "бумага": "XLE.US",
     "вид": "сектор",
-    "подпись": "фонд сектора «сырьё и материалы» (XLB.US)",
+    "подпись": "фонд сектора «нефть и газ» (XLE.US)",
     "день": {
-     "ход": -0.0392,
-     "кратность": -3.31
+     "ход": -0.0481,
+     "кратность": -3.24
     },
     "неделя": {
-     "ход": -0.0469,
-     "кратность": -1.84
+     "ход": -0.065,
+     "кратность": -1.81
     },
     "резкое": true,
     "окно": "день",
-    "сила": 3.31,
+    "сила": 3.24,
     "вниз": true,
-    "словами": "за день −3.9% — это 3.3 обычного дневного колебания; за 5 торговых дней −4.7% — это 1.8 обычного недельного колебания",
+    "словами": "за день −4.8% — это 3.2 обычного дневного колебания; за 5 торговых дней −6.5% — это 1.8 обычного недельного колебания",
     "заголовки": [
      {
-      "заголовок": "ASX 200 Sinks as Gold and Mining Stocks Lead a Broad Retreat; GrainCorp and AP Eagers Defy the Slump",
-      "url": "https://kalkinemedia.com/au/news/market-updates/asx-200-sinks-as-gold-and-mining-stocks-lead-a-broad-retreat-graincorp-and-ap-eagers-defy-the-slump",
-      "когда": "2026-12-11T06:06"
+      "заголовок": "Wall Street halts global sell-off after oil prices drop and AI stocks stabilize, at least for now",
+      "url": "https://www.jhnewsandguide.com/jackson_hole_daily/business/wall-street-halts-global-sell-off-after-oil-prices-drop-and-ai-stocks-stabilize-at/article_b4542263-d1e5-5932-851a-5eb909da07c7.html",
+      "когда": "2026-12-12T07:00"
+     },
+     {
+      "заголовок": "Oil Prices Down - 11-12-26",
+      "url": "https://armenpress.am/en/article/1268155",
+      "когда": "2026-12-12T06:57"
      }
     ]
    },
    {
-    "бумага": "XLI.US",
+    "бумага": "XOP.US",
     "вид": "сектор",
-    "подпись": "фонд сектора «промышленность» (XLI.US)",
+    "подпись": "фонд сектора «добыча нефти и газа» (XOP.US)",
     "день": {
-     "ход": -0.0363,
-     "кратность": -3.01
+     "ход": -0.0575,
+     "кратность": -3.04
     },
     "неделя": {
-     "ход": -0.0571,
-     "кратность": -2.49
+     "ход": -0.0833,
+     "кратность": -1.87
     },
     "резкое": true,
     "окно": "день",
-    "сила": 3.01,
+    "сила": 3.04,
     "вниз": true,
-    "словами": "за день −3.6% — это 3.0 обычного дневного колебания; за 5 торговых дней −5.7% — это 2.5 обычного недельного колебания",
+    "словами": "за день −5.8% — это 3.0 обычного дневного колебания; за 5 торговых дней −8.3% — это 1.9 обычного недельного колебания",
     "заголовки": [
      {
-      "заголовок": "2 Hidden Gems in Canada's Industrial Sector",
-      "url": "https://www.fool.ca/2026/12/09/2-hidden-gems-in-canadas-industrial-sector-2/",
-      "когда": "2026-12-10T02:15"
+      "заголовок": "Niger Delta Commission, Oil Producers Sign Development MoU - Voice of Nigeria",
+      "url": "https://von.gov.ng/niger-delta-commission-oil-producers-sign-development-mou/",
+      "когда": "2026-12-12T06:54"
      },
      {
-      "заголовок": "GE Vernova Stock: Is GEV Outperforming the Industrial Sector?",
-      "url": "https://www.barchart.com/story/news/9179221/ge-vernova-stock-is-gev-outperforming-the-industrial-sector",
-      "когда": "2026-12-08T04:57"
+      "заголовок": "Novak sees long-term future for OPEC+, as \"need for coordination of oil producers will grow\"",
+      "url": "https://interfax.com/newsroom/top-stories/120266/",
+      "когда": "2026-12-10T07:21"
      }
     ]
    }
@@ -147,10 +135,10 @@
    "технологии",
    "чипы и оборудование для них",
    "кибербезопасность",
-   "нефть и газ",
-   "добыча нефти и газа",
    "электроэнергетика и коммунальные",
+   "промышленность",
    "оборона и авиакосмос",
+   "сырьё и материалы",
    "редкоземельные и критические металлы",
    "уран и атомное топливо",
    "финансы",
@@ -162,164 +150,184 @@
   "секторы_не_измерены": [],
   "компании": [
    {
+    "бумага": "HAL.US",
+    "вид": "компания",
+    "подпись": "Halliburton (HAL.US)",
+    "день": {
+     "ход": -0.0797,
+     "кратность": -3.77
+    },
+    "неделя": {
+     "ход": -0.1213,
+     "кратность": -2.5
+    },
+    "резкое": true,
+    "окно": "день",
+    "сила": 3.77,
+    "вниз": true,
+    "словами": "за день −8.0% — это 3.8 обычного дневного колебания; за 5 торговых дней −12.1% — это 2.5 обычного недельного колебания",
+    "заголовки": [],
+    "новости": "причина в базе новостей не найдена"
+   },
+   {
+    "бумага": "PR.US",
+    "вид": "компания",
+    "подпись": "Permian Resources (PR.US)",
+    "день": {
+     "ход": -0.0835,
+     "кратность": -3.76
+    },
+    "неделя": {
+     "ход": -0.108,
+     "кратность": -2.12
+    },
+    "резкое": true,
+    "окно": "день",
+    "сила": 3.76,
+    "вниз": true,
+    "словами": "за день −8.3% — это 3.8 обычного дневного колебания; за 5 торговых дней −10.8% — это 2.1 обычного недельного колебания",
+    "заголовки": [],
+    "новости": "причина в базе новостей не найдена"
+   },
+   {
+    "бумага": "MMYT.US",
+    "вид": "компания",
+    "подпись": "MakeMyTrip (MMYT.US)",
+    "день": {
+     "ход": 0.1318,
+     "кратность": 3.74
+    },
+    "неделя": {
+     "ход": 0.1779,
+     "кратность": 2.13
+    },
+    "резкое": true,
+    "окно": "день",
+    "сила": 3.74,
+    "вниз": false,
+    "словами": "за день +13.2% — это 3.7 обычного дневного колебания; за 5 торговых дней +17.8% — это 2.1 обычного недельного колебания",
+    "заголовки": [],
+    "новости": "причина в базе новостей не найдена"
+   },
+   {
     "бумага": "MET.US",
     "вид": "компания",
     "подпись": "MetLife (MET.US)",
     "день": {
-     "ход": -0.0756,
-     "кратность": -5.04
+     "ход": -0.031,
+     "кратность": -1.97
     },
     "неделя": {
-     "ход": -0.0796,
-     "кратность": -2.72
+     "ход": -0.1086,
+     "кратность": -3.71
     },
     "резкое": true,
-    "окно": "день",
-    "сила": 5.04,
+    "окно": "неделя",
+    "сила": 3.71,
     "вниз": true,
-    "словами": "за день −7.6% — это 5.0 обычного дневного колебания; за 5 торговых дней −8.0% — это 2.7 обычного недельного колебания",
-    "заголовки": [],
-    "новости": "причина в базе новостей не найдена"
+    "словами": "за день −3.1% — это 2.0 обычного дневного колебания; за 5 торговых дней −10.9% — это 3.7 обычного недельного колебания",
+    "заголовки": [
+     {
+      "заголовок": "Schiff and Warren Warn of AI Spending Bubble and Potential Taxpayer Bailouts - Meta Platforms (NASDAQ:MET",
+      "url": "https://www.benzinga.com/markets/tech/26/12/64101639/lawmakers-warn-ai-investment-bubble-taxpayer-bailout-risks",
+      "когда": "2026-12-12T06:09"
+     }
+    ]
    },
    {
     "бумага": "PRU.US",
     "вид": "компания",
     "подпись": "Prudential Financial (PRU.US)",
     "день": {
-     "ход": -0.0728,
-     "кратность": -4.92
+     "ход": -0.0288,
+     "кратность": -1.86
     },
     "неделя": {
-     "ход": -0.0862,
-     "кратность": -2.81
+     "ход": -0.1113,
+     "кратность": -3.63
     },
     "резкое": true,
-    "окно": "день",
-    "сила": 4.92,
+    "окно": "неделя",
+    "сила": 3.63,
     "вниз": true,
-    "словами": "за день −7.3% — это 4.9 обычного дневного колебания; за 5 торговых дней −8.6% — это 2.8 обычного недельного колебания",
+    "словами": "за день −2.9% — это 1.9 обычного дневного колебания; за 5 торговых дней −11.1% — это 3.6 обычного недельного колебания",
     "заголовки": [],
     "новости": "причина в базе новостей не найдена"
    },
    {
-    "бумага": "RGA.US",
+    "бумага": "SHEL.US",
     "вид": "компания",
-    "подпись": "Reinsurance Group of America (RGA.US)",
+    "подпись": "Shell (SHEL.US)",
     "день": {
-     "ход": -0.0641,
-     "кратность": -4.63
+     "ход": -0.0544,
+     "кратность": -3.61
     },
     "неделя": {
-     "ход": -0.0665,
-     "кратность": -2.23
+     "ход": -0.0544,
+     "кратность": -1.61
     },
     "резкое": true,
     "окно": "день",
-    "сила": 4.63,
+    "сила": 3.61,
     "вниз": true,
-    "словами": "за день −6.4% — это 4.6 обычного дневного колебания; за 5 торговых дней −6.7% — это 2.2 обычного недельного колебания",
-    "заголовки": [],
-    "новости": "причина в базе новостей не найдена"
-   },
-   {
-    "бумага": "URI.US",
-    "вид": "компания",
-    "подпись": "United Rentals (URI.US)",
-    "день": {
-     "ход": -0.1024,
-     "кратность": -3.52
-    },
-    "неделя": {
-     "ход": -0.1028,
-     "кратность": -1.64
-    },
-    "резкое": true,
-    "окно": "день",
-    "сила": 3.52,
-    "вниз": true,
-    "словами": "за день −10.2% — это 3.5 обычного дневного колебания; за 5 торговых дней −10.3% — это 1.6 обычного недельного колебания",
-    "заголовки": [],
-    "новости": "причина в базе новостей не найдена"
-   },
-   {
-    "бумага": "EH.US",
-    "вид": "компания",
-    "подпись": "Ehang (EH.US)",
-    "день": {
-     "ход": 0.1417,
-     "кратность": 3.36
-    },
-    "неделя": {
-     "ход": 0.1561,
-     "кратность": 1.71
-    },
-    "резкое": true,
-    "окно": "день",
-    "сила": 3.36,
-    "вниз": false,
-    "словами": "за день +14.2% — это 3.4 обычного дневного колебания; за 5 торговых дней +15.6% — это 1.7 обычного недельного колебания",
-    "заголовки": [],
-    "новости": "причина в базе новостей не найдена"
-   },
-   {
-    "бумага": "UEC.US",
-    "вид": "компания",
-    "подпись": "Uranium Energy (UEC.US)",
-    "день": {
-     "ход": -0.1583,
-     "кратность": -3.24
-    },
-    "неделя": {
-     "ход": -0.2158,
-     "кратность": -2.15
-    },
-    "резкое": true,
-    "окно": "день",
-    "сила": 3.24,
-    "вниз": true,
-    "словами": "за день −15.8% — это 3.2 обычного дневного колебания; за 5 торговых дней −21.6% — это 2.1 обычного недельного колебания",
-    "заголовки": [],
-    "новости": "причина в базе новостей не найдена"
+    "словами": "за день −5.4% — это 3.6 обычного дневного колебания; за 5 торговых дней −5.4% — это 1.6 обычного недельного колебания",
+    "заголовки": [
+     {
+      "заголовок": "Shell Stock And 2 LNG Exporters Europe May Need As Russian Gas Ends",
+      "url": "https://simplywall.st/stocks/gb/energy/lse-shel/shell-shares/news/shell-stock-and-2-lng-exporters-europe-may-need-as-russian-g",
+      "когда": "2026-12-12T04:18"
+     },
+     {
+      "заголовок": "Shell Seeks Buyers To Restart Shuttered Louisiana Refinery In Major US Energy Move",
+      "url": "https://www.arise.tv/shell-seeks-buyers-to-restart-shuttered-louisiana-refinery-in-major-us-energy-move/",
+      "когда": "2026-12-10T06:50"
+     },
+     {
+      "заголовок": "BMI lifts Malaysia's gas output forecast on Shell, TotalEnergies projects",
+      "url": "https://theedgemalaysia.com/node/829165",
+      "когда": "2026-12-10T03:36"
+     }
+    ]
    }
   ],
   "фонды": [
    {
-    "бумага": "QUAL.US",
+    "бумага": "FCG.US",
     "вид": "фонд",
-    "подпись": "фонд iShares MSCI USA Quality Factor ETF (QUAL.US)",
+    "подпись": "фонд First Trust Natural Gas ETF (FCG.US)",
     "день": {
-     "ход": -0.0318,
-     "кратность": -3.83
+     "ход": -0.065,
+     "кратность": -3.58
     },
     "неделя": {
-     "ход": -0.0417,
-     "кратность": -2.5
+     "ход": -0.086,
+     "кратность": -2.07
     },
     "резкое": true,
     "окно": "день",
-    "сила": 3.83,
+    "сила": 3.58,
     "вниз": true,
-    "словами": "за день −3.2% — это 3.8 обычного дневного колебания; за 5 торговых дней −4.2% — это 2.5 обычного недельного колебания",
+    "словами": "за день −6.5% — это 3.6 обычного дневного колебания; за 5 торговых дней −8.6% — это 2.1 обычного недельного колебания",
     "заголовки": [],
     "новости": "причина в базе новостей не найдена"
    },
    {
-    "бумага": "DIA.US",
+    "бумага": "JETS.US",
     "вид": "фонд",
-    "подпись": "фонд индекса Dow Jones (DIA.US)",
+    "подпись": "фонд авиакомпании (JETS.US)",
     "день": {
-     "ход": -0.0316,
-     "кратность": -3.56
+     "ход": 0.0723,
+     "кратность": 3.37
     },
     "неделя": {
-     "ход": -0.0394,
-     "кратность": -2.34
+     "ход": 0.022,
+     "кратность": 0.48
     },
     "резкое": true,
     "окно": "день",
-    "сила": 3.56,
-    "вниз": true,
-    "словами": "за день −3.2% — это 3.6 обычного дневного колебания; за 5 торговых дней −3.9% — это 2.3 обычного недельного колебания",
+    "сила": 3.37,
+    "вниз": false,
+    "словами": "за день +7.2% — это 3.4 обычного дневного колебания; за 5 торговых дней +2.2% — это 0.5 обычного недельного колебания",
     "заголовки": [],
     "новости": "причина в базе новостей не найдена"
    }
@@ -328,850 +336,861 @@
    "Blink Charging (BLNK.US)",
    "Sitime (SITM.US)"
   ],
-  "цены_отстали": 9
+  "цены_отстали": 8
  },
  "gdelt": {
   "источник": "GDELT 2.0, файлы событий каждые 15 минут (data.gdeltproject.org)",
-  "до": "20261211210000",
+  "до": "20261212210000",
   "часов": 24,
-  "файлов_прочитано": 189,
-  "файлов_нет": 3,
+  "файлов_прочитано": 190,
+  "файлов_нет": 2,
   "больше_всего_пишут": [
    {
     "что": "страна: United States",
-    "статей_сутки": 145028,
-    "статей_прошлые_сутки": 158930,
-    "рост_раз": 0.91,
+    "статей_сутки": 109409,
+    "статей_прошлые_сутки": 149656,
+    "рост_раз": 0.73,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.fingerlakes1.com/2026/12/11/queens-lawmaker-to-replace-buffalos-assembly-majority-leader/",
-     "https://kbpi.iheart.com/content/2026-12-10-mapping-error-led-to-deadly-gas-explosion-that-killed-boy-5/",
-     "https://newsradiori.iheart.com/content/2026-12-10-spacex-new-50b-az-data-center-gets-vote/"
+     "https://www.timesandstar.co.uk/news/national/26812387.teenager-kills-one-targeted-attack-mosque-milwaukee/",
+     "https://www.iowapublicradio.org/news-from-npr/2026-12-11/for-nine-days-millions-of-americans-have-been-locked-out-of-their-retirement-accounts",
+     "https://fox17.com/news/nation-world/4-fraudsters-plead-guilty-to-feeding-our-future-scheme-sentenced-to-years-in-prison-doj-minnesota-doj-rrt"
     ]
    },
    {
     "что": "страна: India",
-    "статей_сутки": 33414,
-    "статей_прошлые_сутки": 35739,
-    "рост_раз": 0.93,
+    "статей_сутки": 23594,
+    "статей_прошлые_сутки": 34307,
+    "рост_раз": 0.69,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://indiankanoon.org/doc/59732920/",
-     "https://indiankanoon.org/doc/188911030/",
-     "https://indiankanoon.org/doc/18964475/"
-    ]
-   },
-   {
-    "что": "страна: Israel",
-    "статей_сутки": 29477,
-    "статей_прошлые_сутки": 21861,
-    "рост_раз": 1.35,
-    "типы": [
-     "переговоры",
-     "дипломатическое сотрудничество"
-    ],
-    "примеры": [
-     "https://www.northwaleschronicle.co.uk/news/national/26808738.burnham-says-israeli-pm-gadi-eisenkot-herald-new-phase-relations/",
-     "https://ktok.iheart.com/content/2026-12-10-netanyahu-out-as-israels-prime-minister/",
-     "https://news.crossmap.com/2026/12/11/yougov-accused-of-airbrushing-christ-out-of-christmas-poll/"
+     "http://www.cambodiantimes.com/news/279499384/dr-kanishk-agrawal-launches-path-in-ai-as-founder-and-ceo-enters-india-ai-semiconductor-space",
+     "http://www.greekherald.com/news/279499585/pm-modi-usd-70-billion-india-canada-trade-target-will-build-phenomenal-ties-canadian-hindi-chamber-general-secretary-kantaria",
+     "http://www.bignewsnetwork.com/news/279500233/close-as-it-ever-been-us-envoy-sergio-gor-on-india-us-trade-deal-says-trump-big-fan-of-pm-modi"
     ]
    },
    {
     "что": "страна: United Kingdom",
-    "статей_сутки": 29122,
-    "статей_прошлые_сутки": 33034,
-    "рост_раз": 0.88,
+    "статей_сутки": 17673,
+    "статей_прошлые_сутки": 30026,
+    "рост_раз": 0.59,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.bromsgroveadvertiser.co.uk/news/national/26808780.meghans-father-pleads-not-guilty-child-sex-abuse-image-charges-california/",
-     "https://www.thetelegraphandargus.co.uk/news/national/26811673.former-police-staff-member-found-guilty-sexual-offences/",
-     "https://www.penarthtimes.co.uk/news/national/uk-today/26810035.cheapest-supermarket-christmas-dinner-2026/"
-    ]
-   },
-   {
-    "что": "страна: China",
-    "статей_сутки": 17909,
-    "статей_прошлые_сутки": 19307,
-    "рост_раз": 0.93,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "http://www.massachusettssun.com/news/279496046/north-korea-steps-up-ballistic-missile-tests",
-     "https://www.portstephensexaminer.com.au/story/9407190/governments-bunnings-join-spiralling-cyber-hit-list/",
-     "https://www.ksat.com/news/world/2026/12/10/saudi-crown-prince-will-skip-g20-summit-in-florida-as-houthi-attacks-on-kingdom-escalate/"
+     "https://www.southwalesargus.co.uk/news/national/26812872.wizz-air-jet2-gumtree-among-latest-firms-hit-data-breaches/",
+     "https://www.cravenherald.co.uk/news/national/26813508.tommy-robinson-no-show-unite-kingdom-christmas-rally/",
+     "https://news.crossmap.com/2026/12/11/political-faith-leaders-reflect-on-unity-peace-after-pope-leo-xiv-s-visit-to-uruguay/"
     ]
    },
    {
     "что": "страна: Canada",
-    "статей_сутки": 17801,
-    "статей_прошлые_сутки": 19591,
-    "рост_раз": 0.91,
+    "статей_сутки": 15123,
+    "статей_прошлые_сутки": 18288,
+    "рост_раз": 0.83,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.dhal3.com/vb/showthread.php?s=9e9a54ae905d0fa9da231df8fd510848&t=307239",
-     "https://www.saultstar.com/press-releases/pr-newswire/minister-valdez-announces-call-for-proposals-to-prevent-and-address-gender-based-violence/",
-     "https://www.intelligencer.ca/press-releases/business-wire/ia-financial-group-awards-milestone-1-million-donation-to-youth-focused-organizations-across-canada/"
+     "https://news.crossmap.com/2026/12/11/political-faith-leaders-reflect-on-unity-peace-after-pope-leo-xiv-s-visit-to-uruguay/",
+     "https://torontosun.com/news/local-news/former-toronto-teacher-accused-sexually-exploiting-student-20-years-ago",
+     "https://www.timminspress.com/press-releases/newsfile/white-gold-corp-and-w2-critical-minerals-corp-announce-filing-of-final-w2-listing-application-and-technical-report-pursuant-to-closing-of-plan-of-arrangement-expected-to-be-completed-on-december-17/"
+    ]
+   },
+   {
+    "что": "страна: Israel",
+    "статей_сутки": 13347,
+    "статей_прошлые_сутки": 30250,
+    "рост_раз": 0.44,
+    "типы": [
+     "переговоры",
+     "заявления"
+    ],
+    "примеры": [
+     "https://cbs4local.com/news/nation-world/israels-new-prime-minister-faces-test-of-repairing-ties-with-washington-president-donald-trump",
+     "https://powertalk1360.iheart.com/content/2026-12-11-trump-on-netanyahu-ousting-it-was-time/",
+     "https://www.cravenherald.co.uk/news/national/26813508.tommy-robinson-no-show-unite-kingdom-christmas-rally/"
     ]
    },
    {
     "что": "страна: Nigeria",
-    "статей_сутки": 16110,
-    "статей_прошлые_сутки": 16760,
-    "рост_раз": 0.96,
+    "статей_сутки": 11842,
+    "статей_прошлые_сутки": 16283,
+    "рост_раз": 0.73,
     "типы": [
      "заявления",
      "переговоры"
     ],
     "примеры": [
-     "http://www.newzealandstar.com/news/279496739/two-shooters-allegedly-linked-to-tillu-tajpuria-gang-arrested-after-encounter-with-delhi-police-crime-branch",
-     "https://www.premiumtimesng.com/regional/north-central/931688-benue-idp-dies-of-snakebite-despite-%E2%82%A6160m-expenditure-by-state-govt.html",
-     "https://punchng.com/hold-fg-not-governors-accountable-for-resource-control-diri/"
+     "https://news.crossmap.com/2026/12/11/political-faith-leaders-reflect-on-unity-peace-after-pope-leo-xiv-s-visit-to-uruguay/",
+     "https://www.yachtsandyachting.com/news/302182/McIntyre-Alma-Globe-580-Transat-1000-miles-to-go",
+     "https://naija247news.com/nigerias-data-sovereignty-must-not-become-a-foreign-owned-infrastructure-opportunity/"
     ]
    },
    {
-    "что": "страна: Australia",
-    "статей_сутки": 13862,
-    "статей_прошлые_сутки": 16151,
-    "рост_раз": 0.86,
+    "что": "страна: China",
+    "статей_сутки": 10153,
+    "статей_прошлые_сутки": 18264,
+    "рост_раз": 0.56,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.maitlandmercury.com.au/story/9407757/wind-not-on-risk-plan-before-jumping-castle-tragedy/",
-     "https://www.singletonargus.com.au/story/9406614/why-the-porepunkah-inquest-is-avoiding-dezi-freemans-name/",
-     "https://www.northweststar.com.au/story/9407093/advocates-split-on-renewable-data-centre-regulations/"
+     "https://www.wclk.com/2026-12-12/nationwide-rallies-to-honor-jacky-liang-chinese-chef-killed-in-the-new-york-subway",
+     "https://247wallst.com/cards/xpost-01m9ncbw9pbj5ea5xfkajtx052",
+     "https://www.winnipegfreepress.com/arts-and-life/entertainment/2026/12/11/shen-yuns-lawyer-says-federal-agents-searched-groups-new-york-headquarters"
     ]
    },
    {
     "что": "страна: Russia",
-    "статей_сутки": 12242,
-    "статей_прошлые_сутки": 12194,
-    "рост_раз": 1.0,
+    "статей_сутки": 7992,
+    "статей_прошлые_сутки": 12867,
+    "рост_раз": 0.62,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.countypress.co.uk/news/national/26812097.donald-trump-says-vladimir-putin-agreed-new-year-ceasefires/",
-     "https://www.dunfermlinepress.com/news/national/26810732.car-bombing-central-kyiv-kills-four-including-senior-military-commander/",
-     "https://www.huntspost.co.uk/news/national/26812061.terrorist-car-bombing-kills-senior-ukrainian-commander-central-kyiv/"
+     "https://www.dorsetecho.co.uk/news/national/26812596.zelensky-invites-trump-visit-ukraine-see-people-really-think/",
+     "https://www.worcesternews.co.uk/news/national/26812998.least-seven-dead-1-300-hurt-explosives-factory-levelled-blast/",
+     "https://www.examiner.com.au/story/9407958/aussie-returns-home-after-12-years-traversing-the-globe/"
+    ]
+   },
+   {
+    "что": "страна: Pakistan",
+    "статей_сутки": 7196,
+    "статей_прошлые_сутки": 9624,
+    "рост_раз": 0.75,
+    "типы": [
+     "переговоры",
+     "заявления"
+    ],
+    "примеры": [
+     "https://tribune.com.pk/story/2645194/provinces-referendum-akin-to-accepting-dictatorship-bilawal",
+     "http://www.bignewsnetwork.com/news/279500231/tripura-bjym-holds-protest-over-rajendra-pal-gautam-jinnah-remark",
+     "https://www.presstv.co.uk/Detail/2026/12/11/782891/irgc-mocks-centcom-over-stock-footage-as-it-releases-new-images-of-third-seized-us-underwater-drone"
     ]
    },
    {
     "что": "страна: Ukraine",
-    "статей_сутки": 10339,
-    "статей_прошлые_сутки": 7875,
-    "рост_раз": 1.31,
+    "статей_сутки": 7054,
+    "статей_прошлые_сутки": 11294,
+    "рост_раз": 0.63,
+    "типы": [
+     "переговоры",
+     "намерения сотрудничать"
+    ],
+    "примеры": [
+     "https://www.dorsetecho.co.uk/news/national/26812596.zelensky-invites-trump-visit-ukraine-see-people-really-think/",
+     "https://www.yourdemocracy.net.au/drupal/node/62191",
+     "https://leamingtonobserver.co.uk/news/how-support-for-a-ukraine-ambulance-project-snowballed-in-south-warwickshire-66671/"
+    ]
+   },
+   {
+    "что": "страна: Australia",
+    "статей_сутки": 6869,
+    "статей_прошлые_сутки": 14637,
+    "рост_раз": 0.47,
+    "типы": [
+     "переговоры",
+     "заявления"
+    ],
+    "примеры": [
+     "https://www.therural.com.au/story/9407862/national-system-to-track-diagnoses-of-incurable-disease/",
+     "https://www.macleayargus.com.au/story/9407950/fears-cyberattacks-here-to-stay-as-hacks-deepen/",
+     "https://www.northerndailyleader.com.au/story/9407900/one-state-bearing-the-brunt-of-nationwide-heatwave/"
+    ]
+   },
+   {
+    "что": "страна: Iran",
+    "статей_сутки": 6139,
+    "статей_прошлые_сутки": 8569,
+    "рост_раз": 0.72,
     "типы": [
      "переговоры",
      "боевые действия"
     ],
     "примеры": [
-     "https://www.dunfermlinepress.com/news/national/26810732.car-bombing-central-kyiv-kills-four-including-senior-military-commander/",
-     "https://www.huntspost.co.uk/news/national/26812061.terrorist-car-bombing-kills-senior-ukrainian-commander-central-kyiv/",
-     "http://www.massachusettssun.com/news/279496046/north-korea-steps-up-ballistic-missile-tests"
+     "https://247wallst.com/cards/xpost-01m9ncbw9pbj5ea5xfkajtx052",
+     "https://powertalk1360.iheart.com/content/2026-12-11-trump-on-netanyahu-ousting-it-was-time/",
+     "http://www.britainnews.net/news/279498333/another-10-year-jail-term-for-salman-rushdie-s-attacker"
     ]
    },
    {
-    "что": "страна: Pakistan",
-    "статей_сутки": 9186,
-    "статей_прошлые_сутки": 9701,
-    "рост_раз": 0.95,
+    "что": "MILWAUKEE",
+    "статей_сутки": 4445,
+    "статей_прошлые_сутки": 339,
+    "рост_раз": 12.44,
     "типы": [
-     "переговоры",
+     "боевые действия",
      "заявления"
     ],
     "примеры": [
-     "https://www.winnipegfreepress.com/world/2026/12/11/pakistan-warns-us-of-threat-from-25-militant-groups-operating-from-afghanistan",
-     "https://www.prokerala.com/news/articles/a1847612.html",
-     "https://www.dawn.com/news/2050491/na-calls-for-relief-to-sugarcane-growers"
-    ]
-   },
-   {
-    "что": "страна: Iran",
-    "статей_сутки": 8241,
-    "статей_прошлые_сутки": 8874,
-    "рост_раз": 0.93,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "https://www.dunfermlinepress.com/news/national/26810848.new-premier-gadi-eisenkot-vows-change-course-israel/",
-     "https://www.ksmu.org/2026-12-10/sharp-questions-from-lawmakers-on-early-iranian-attack-that-killed-6-u-s-soldiers",
-     "https://www.kpax.com/politics/congress/federal-government-could-shut-down-saturday-as-senate-races-to-act"
+     "https://www.timesandstar.co.uk/news/national/26812387.teenager-kills-one-targeted-attack-mosque-milwaukee/",
+     "https://www.kunr.org/us-headlines/2026-12-11/milwaukee-mosque-was-targeted-in-shooting-by-a-19-year-old-gunman-authorities-say",
+     "https://powertalk967.iheart.com/content/2026-12-11-multiple-victims-reported-in-milwaukee-mosque-shooting/"
     ]
    },
    {
     "что": "страна: France",
-    "статей_сутки": 6128,
-    "статей_прошлые_сутки": 6261,
-    "рост_раз": 0.98,
+    "статей_сутки": 3393,
+    "статей_прошлые_сутки": 6361,
+    "рост_раз": 0.53,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://schonmagazine.com/the-schon-express-a-christmas-story-day-11/",
-     "https://www.wccbcharlotte.com/2026/12/10/sword-napoleon-carried-into-battle-on-his-path-to-emperor-sells-for-3-4-million-in-paris/",
-     "https://www.newswiretoday.com/news/187391/"
+     "http://www.goskagit.com/news/world/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_bfbd0977-7ecc-58b7-94e9-9fc95de36075.html",
+     "https://www.chronicle.lu/category/luxembourg/65222",
+     "https://www.yourdemocracy.net.au/drupal/node/62191"
     ]
    },
    {
-    "что": "AFRICA",
-    "статей_сутки": 5830,
-    "статей_прошлые_сутки": 6393,
-    "рост_раз": 0.91,
+    "что": "страна: Ireland",
+    "статей_сутки": 3315,
+    "статей_прошлые_сутки": 5202,
+    "рост_раз": 0.64,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "http://www.bignewsnetwork.com/news/279497468/african-state-rescues-194-migrants-at-sea",
-     "https://www.brantfordexpositor.ca/press-releases/newsfile/a2m-2027-african-mining-in-montreal-a-new-canada-africa-platform-for-mining-and-critical-minerals-investment-june-7-9-2027-centre-mont-royal-montreal-qc-canada/",
-     "https://www.ghanamma.com/2026/12/11/mahama-challenges-africa-to-scrap-visa-barriers-and-deepen-unity/"
-    ]
-   },
-   {
-    "что": "страна: South Africa",
-    "статей_сутки": 5546,
-    "статей_прошлые_сутки": 5977,
-    "рост_раз": 0.93,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "http://www.reflector.com/news/national/south-africa-urges-g20-nations-to-challenge-its-us-summit-exclusion/article_111552a5-aa29-5cde-aa2a-c6264a16e0af.html",
-     "https://it-online.co.za/2026/12/11/are-language-carriers-costing-young-south-africans-jobs/",
-     "https://www.foxnews.com/world/south-american-drug-cartels-swamp-africa-us-spearheads-massive-drugs-seizures"
+     "https://cphpost.dk/2026-12-12/news/round-up/illegal-pesticide-seizures-up-fivefold-in-a-year/",
+     "https://cphpost.dk/2026-12-12/news/round-up/danish-party-proposes-tougher-penalties-for-crimes-committed-during-riots/",
+     "https://www.mirror.co.uk/lifestyle/food-drink/baileys-supermarket-version-taste-test-37960076"
     ]
    },
    {
     "что": "страна: Ghana",
-    "статей_сутки": 5531,
-    "статей_прошлые_сутки": 6889,
-    "рост_раз": 0.8,
+    "статей_сутки": 3284,
+    "статей_прошлые_сутки": 5639,
+    "рост_раз": 0.58,
     "типы": [
      "заявления",
      "переговоры"
     ],
     "примеры": [
-     "https://www.ghanamma.com/2026/12/11/faulty-cooling-system-at-mtn-data-centre-caused-network-disruption-in-accra-sam-george/",
-     "https://www.myjoyonline.com/gdp-is-not-about-jobs-deputy-government-statistician/",
-     "https://thebftonline.com/article/gov-t-us-1bn-drug-drive-puts-india-partnership-in-focus"
+     "https://www.ghanamma.com/2026/12/12/obuasi-shts-scandal-theres-a-complete-breakdown-of-discipline-in-our-schools-sulemana-braimah/",
+     "https://www.ghanamma.com/2026/12/12/guinea-fowls-flew-to-burkina-faso-claim-it-was-a-wicked-lie-to-tarnish-my-image-mahama-hits-back/",
+     "https://www.ghanamma.com/2026/12/12/good-governance-not-infrastructure-alone-will-define-the-future-of-ghanaian-universities-stu-pro-vc/"
     ]
    },
    {
-    "что": "страна: Ireland",
-    "статей_сутки": 4926,
-    "статей_прошлые_сутки": 8939,
-    "рост_раз": 0.55,
+    "что": "страна: Spain",
+    "статей_сутки": 3170,
+    "статей_прошлые_сутки": 2730,
+    "рост_раз": 1.16,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://cphpost.dk/2026-12-11/news/round-up/danish-agency-urges-organizations-to-update-microsoft-systems-after-new-security-flaw/",
-     "https://www.aol.co.uk/articles/ireland-most-expensive-household-electricity-070050000.html",
-     "https://www.dissexpress.co.uk/national/ireland-and-world-ready-to-judge-new-israeli-government-on-actions-175435/"
-    ]
-   },
-   {
-    "что": "THE US",
-    "статей_сутки": 4673,
-    "статей_прошлые_сутки": 4818,
-    "рост_раз": 0.97,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "https://www.gazette-news.co.uk/news/national/26812097.donald-trump-says-vladimir-putin-agreed-new-year-ceasefires/",
-     "https://www.theargus.co.uk/news/national/26810848.new-premier-gadi-eisenkot-vows-change-course-israel/",
-     "https://www.echo-news.co.uk/news/national/26808714.gadi-eisenkot-wins-vote-become-israels-prime-minister/"
+     "https://krmg.com/2026/12/12/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/",
+     "http://www.goskagit.com/news/world/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_bfbd0977-7ecc-58b7-94e9-9fc95de36075.html",
+     "https://www.stcatharinesstandard.ca/news/world/europe/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_377b8e11-cb6b-504a-ae6c-8915f8b14ac7.html"
     ]
    },
    {
     "что": "страна: Germany",
-    "статей_сутки": 4632,
-    "статей_прошлые_сутки": 5265,
-    "рост_раз": 0.88,
+    "статей_сутки": 2945,
+    "статей_прошлые_сутки": 4841,
+    "рост_раз": 0.61,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.bnnbloomberg.ca/business/company-news/2026/12/11/volkswagen-to-develop-own-automotive-chips-at-silicon-saxony-hub/",
-     "https://schonmagazine.com/the-schon-express-a-christmas-story-day-11/",
-     "http://www.europesun.com/news/279498298/german-envoy-wieck-hosts-sanjeev-sanyal-eu-ambassadors-ahead-of-india-eu-fta-signing-during-pm-modi-visit"
+     "https://www.clickorlando.com/business/2026/12/12/belgiums-prime-minister-resigns-after-failing-to-break-budget-deadlock/",
+     "http://www.goskagit.com/news/world/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_bfbd0977-7ecc-58b7-94e9-9fc95de36075.html",
+     "https://www.aljazeera.com/news/2026/12/12/who-is-ron-prosor-eisenkots-pick-for-israeli-ambassador-to-the-us"
     ]
    },
    {
-    "что": "страна: Japan",
-    "статей_сутки": 4090,
-    "статей_прошлые_сутки": 5275,
-    "рост_раз": 0.78,
+    "что": "страна: Bangladesh",
+    "статей_сутки": 2861,
+    "статей_прошлые_сутки": 1557,
+    "рост_раз": 1.83,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "http://www.massachusettssun.com/news/279496046/north-korea-steps-up-ballistic-missile-tests",
-     "https://www.singletonargus.com.au/story/9406242/the-cheapest-days-to-fly-in-australia-and-overseas-this-summer/",
-     "http://eng.chinamil.com.cn/2025xb/W/A_251464/16505337.html"
+     "https://dailytimes.com.pk/1595117/bangladesh-air-force-destroys-unidentified-flying-object/",
+     "https://www.moneycontrol.com/world/bangladesh-inventor-fined-14-000-taka-after-homemade-aircraft-crashes-into-power-lines-article-14102460.html",
+     "https://theindianawaaz.com/troubled-waters-ganges-treaty-expiry-puts-india-bangladesh-ties-to-the-test/"
     ]
    },
    {
-    "что": "ISRAELI",
-    "статей_сутки": 4090,
-    "статей_прошлые_сутки": 2984,
-    "рост_раз": 1.37,
+    "что": "THE US",
+    "статей_сутки": 2819,
+    "статей_прошлые_сутки": 4768,
+    "рост_раз": 0.59,
     "типы": [
      "переговоры",
-     "дипломатическое сотрудничество"
+     "намерения сотрудничать"
     ],
     "примеры": [
-     "https://www.geo.tv/latest/694638-eisenkot-ousts-netanyahu-as-israels-pm-in-parliamentary-vote",
-     "https://katu.com/news/nation-world/hostage-sexually-assaulted-by-hamas-terrorists-to-be-nominated-for-nobel-peace-prize-october-7-rape-raped-attacked-beaten-captivity-israel-israeli-lawyer-attorney-violence-kidnapped-adducted",
-     "http://www.jpost.com/opinion/article-917804"
+     "http://www.bignewsnetwork.com/news/279500233/close-as-it-ever-been-us-envoy-sergio-gor-on-india-us-trade-deal-says-trump-big-fan-of-pm-modi",
+     "https://www.business-standard.com/economy/news/india-us-trade-deal-may-see-substantial-completion-at-g20-us-official-126121200993_1.html",
+     "http://www.heraldglobe.com/news/279498538/agriculture-china-alignment-likely-final-sticking-points-in-us-india-trade-deal-former-ustr-negotiator-wendy-cutler"
     ]
    },
    {
-    "что": "страна: Philippines",
-    "статей_сутки": 3938,
-    "статей_прошлые_сутки": 3769,
-    "рост_раз": 1.04,
+    "что": "страна: Saudi Arabia",
+    "статей_сутки": 2810,
+    "статей_прошлые_сутки": 2770,
+    "рост_раз": 1.01,
     "типы": [
-     "переговоры",
-     "заявления"
+     "дипломатическое сотрудничество",
+     "переговоры"
     ],
     "примеры": [
-     "https://www.wmtw.com/article/thomas-markle-pleads-not-guilty-child-sex-abuse-material-charges/74669172",
-     "https://www.cp24.com/news/world/2026/12/10/thomas-markle-to-be-arraigned-in-los-angeles-on-child-sex-abuse-material-charges/",
-     "https://www.bromsgroveadvertiser.co.uk/news/national/26808780.meghans-father-pleads-not-guilty-child-sex-abuse-image-charges-california/"
+     "https://kdhnews.com/news/nation/the-latest-senate-passes-bill-to-avert-government-shutdown-sending-it-to-trump-s-desk/article_0be38023-a64f-5640-9196-75ed1d683fe5.html",
+     "https://www.arabnews.com/saudi-arabia/saudi-crown-prince-erdogan-review-makkah-alliance-for-defence-outcomes-3016240",
+     "https://weeklyblitz.net/2026/12/13/middle-east-is-rethinking-its-security-alliances-as-us-influence-faces-new-questions/"
     ]
    },
    {
     "что": "AMERICAN",
-    "статей_сутки": 3869,
-    "статей_прошлые_сутки": 4252,
-    "рост_раз": 0.91,
+    "статей_сутки": 2590,
+    "статей_прошлые_сутки": 4177,
+    "рост_раз": 0.62,
+    "типы": [
+     "переговоры",
+     "призывы"
+    ],
+    "примеры": [
+     "https://jonathanturley.org/2026/12/12/let-them-eat-rage-democrats-shift-from-an-agenda-of-affordability-to-accountability/comment-page-2/",
+     "https://wgiram.iheart.com/content/2026-12-11-one-killed-in-targeted-attack-at-milwaukee-islamic-center/",
+     "https://www.vaildaily.com/news/national-wreaths-across-america-day-to-honor-eagle-county-service-members/"
+    ]
+   },
+   {
+    "что": "страна: Serbia",
+    "статей_сутки": 2571,
+    "статей_прошлые_сутки": 249,
+    "рост_раз": 9.63,
+    "типы": [
+     "заявления",
+     "материальное сотрудничество"
+    ],
+    "примеры": [
+     "https://www.thenorthernecho.co.uk/news/national/26812713.huge-blast-explosives-factory-wrecks-town-leaves-several-people-dead/",
+     "https://www.wharfedaleobserver.co.uk/news/national/26812998.least-11-dead-1-700-hurt-explosives-factory-levelled-blast/",
+     "https://www.worcesternews.co.uk/news/national/26812998.least-seven-dead-1-300-hurt-explosives-factory-levelled-blast/"
+    ]
+   },
+   {
+    "что": "страна: Philippines",
+    "статей_сутки": 2527,
+    "статей_прошлые_сутки": 3948,
+    "рост_раз": 0.64,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "http://www.massachusettssun.com/news/279496046/north-korea-steps-up-ballistic-missile-tests",
-     "https://www.dailyliberal.com.au/story/9407572/us-reports-13-measles-deaths-in-2026-as-outbreak-surges/",
-     "https://www.niagarafallsreview.ca/entertainment/american-pie-the-meaning-and-recording-behind-don-mclean-s-classic-song/article_3b10e0c2-f0b1-559b-b13b-266ceee84747.html"
+     "https://www.philstar.com/opinion/2026/12/13/2576438/dec-17-day-reckoning-date-history",
+     "https://www.eyeonannapolis.net/2026/12/from-londons-o2-arena-to-rams-head-on-stage-annapolis-jagmac-comes-home-for-christmas/",
+     "https://www.philstar.com/nation/2026/12/13/2576472/vessel-runs-aground-leyte-345-rescued"
     ]
    },
    {
-    "что": "INTELLIGENCE",
-    "статей_сутки": 3611,
-    "статей_прошлые_сутки": 3579,
-    "рост_раз": 1.01,
+    "что": "AFRICA",
+    "статей_сутки": 2501,
+    "статей_прошлые_сутки": 5907,
+    "рост_раз": 0.43,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.kgou.org/education/2026-12-11/trump-administration-turns-to-ai-to-screen-civil-rights-complaints",
-     "http://www.wdtimes.com/news/world/hungarys-orb-n-era-intelligence-illegally-monitored-pm-magyar-during-campaign-report-says/article_e6b523e8-38a8-5f26-96cc-fbe3e65a18de.html",
-     "https://www.examiner.com.au/story/9407472/cybersecurity-and-ai-to-dominate-international-summit/"
-    ]
-   },
-   {
-    "что": "WASHINGTON",
-    "статей_сутки": 3581,
-    "статей_прошлые_сутки": 4027,
-    "рост_раз": 0.89,
-    "типы": [
-     "переговоры",
-     "дипломатическое сотрудничество"
-    ],
-    "примеры": [
-     "https://newstalk1130.iheart.com/content/2026-12-10-boebert-cleared-of-misconduct-allegations-by-ethics-committee/",
-     "https://wchstv.com/news/nation-world/trump-vladimir-putin-ukraine-russia-holiday-ceasefire-prisoner-exchange-abu-dhabi-orthodox-christmas-new-years-ceasefire-russia-ukraine-war",
-     "https://www.riotimesonline.com/mauritius-flight-seats-rise-8-percent-2026-ahrim/"
+     "https://english.news.cn/africa/20261212/7e2e14e6230a40f0bf7c8283a472062f/c.html",
+     "http://www.orlandoecho.com/news/279499065/three-priorities-one-shared-focus-us-embassy-outlines-economic-growth-energy-security-innovation-agenda-for-g20-summit",
+     "https://www.taipeitimes.com/News/biz/archives/2026/12/13/2003869356"
     ]
    }
   ],
   "резко_выросло": [
    {
-    "что": "страна: West Bank",
-    "статей_сутки": 2657,
-    "статей_прошлые_сутки": 1093,
-    "рост_раз": 2.41,
-    "типы": [
-     "заявления",
-     "переговоры"
-    ],
-    "примеры": [
-     "https://www.northwaleschronicle.co.uk/news/national/26808738.burnham-says-israeli-pm-gadi-eisenkot-herald-new-phase-relations/",
-     "https://abc3340.com/news/nation-world/trump-on-netanyahu-ouster-it-was-time-gadi-eisenkot-prime-minister-gaza-hamas-iran-lebanon-election-rrt",
-     "https://www.theargus.co.uk/news/national/26810848.new-premier-gadi-eisenkot-vows-change-course-israel/"
-    ]
-   },
-   {
-    "что": "KYIV",
-    "статей_сутки": 1575,
-    "статей_прошлые_сутки": 427,
-    "рост_раз": 3.57,
-    "типы": [
-     "нападения",
-     "боевые действия"
-    ],
-    "примеры": [
-     "https://www.dunfermlinepress.com/news/national/26810732.car-bombing-central-kyiv-kills-four-including-senior-military-commander/",
-     "https://www.huntspost.co.uk/news/national/26812061.terrorist-car-bombing-kills-senior-ukrainian-commander-central-kyiv/",
-     "https://www.bournemouthecho.co.uk/news/national/26810732.car-bombing-central-kyiv-kills-four-including-senior-military-commander/"
-    ]
-   },
-   {
-    "что": "страна: Barbados",
-    "статей_сутки": 600,
-    "статей_прошлые_сутки": 102,
-    "рост_раз": 5.08,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "https://www.caribjournal.com/2026/12/11/delta-barbados-atlanta-more-flights/",
-     "https://barbadostoday.bb/2026/12/10/documentary-challenges-views-on-disability/",
-     "https://barbadostoday.bb/2026/12/11/teen-among-duo-remanded-over-theft-assault-charges/"
-    ]
-   },
-   {
-    "что": "HAMAS",
-    "статей_сутки": 1089,
-    "статей_прошлые_сутки": 508,
-    "рост_раз": 2.1,
+    "что": "MILWAUKEE",
+    "статей_сутки": 4445,
+    "статей_прошлые_сутки": 339,
+    "рост_раз": 12.44,
     "типы": [
      "боевые действия",
-     "дипломатическое сотрудничество"
-    ],
-    "примеры": [
-     "https://katu.com/news/nation-world/hostage-sexually-assaulted-by-hamas-terrorists-to-be-nominated-for-nobel-peace-prize-october-7-rape-raped-attacked-beaten-captivity-israel-israeli-lawyer-attorney-violence-kidnapped-adducted",
-     "https://www.stcatharinesstandard.ca/news/world/middle-east/netanyahu-s-long-rule-has-reshaped-israel-and-the-region-is-this-the-end/article_9df7a22d-dc58-52e7-a4ae-2da26897b15a.html",
-     "https://www.abc.net.au/news/2026-12-12/eisenkot-restore-trust-new-leader-israel/107488674"
-    ]
-   },
-   {
-    "что": "TURKIYE",
-    "статей_сутки": 363,
-    "статей_прошлые_сутки": 28,
-    "рост_раз": 7.98,
-    "типы": [
-     "дипломатическое сотрудничество",
      "заявления"
     ],
     "примеры": [
-     "https://76crimes.com/2026/12/11/turkey-court-releases-three/",
-     "https://www.samaa.tv/2087362003-un-chief-announces-deal-on-four-new-crossing-points-in-divided-cyprus",
-     "https://www.arabnews.com/world/un-chief-unveils-deal-for-new-crossing-points-on-divided-cyprus-3016075"
+     "https://www.timesandstar.co.uk/news/national/26812387.teenager-kills-one-targeted-attack-mosque-milwaukee/",
+     "https://www.kunr.org/us-headlines/2026-12-11/milwaukee-mosque-was-targeted-in-shooting-by-a-19-year-old-gunman-authorities-say",
+     "https://powertalk967.iheart.com/content/2026-12-11-multiple-victims-reported-in-milwaukee-mosque-shooting/"
     ]
    },
    {
-    "что": "MASSACHUSETTS",
-    "статей_сутки": 890,
-    "статей_прошлые_сутки": 418,
-    "рост_раз": 2.08,
-    "типы": [
-     "материальное сотрудничество",
-     "принуждение"
-    ],
-    "примеры": [
-     "https://wwnc.iheart.com/content/2026-12-10-nursing-home-threatens-lawsuit-against-health-board-over-investigation-into-death-of-woman/",
-     "https://abcnews.com/US/massachusetts-owl-attacks-persist-after-capture-suspected-scratching/story?id=138845624",
-     "https://atholdailynews.com/2026/12/11/massachusetts-respiratory-virus-surge/"
-    ]
-   },
-   {
-    "что": "страна: Kuwait",
-    "статей_сутки": 576,
-    "статей_прошлые_сутки": 200,
-    "рост_раз": 2.71,
+    "что": "страна: Serbia",
+    "статей_сутки": 2571,
+    "статей_прошлые_сутки": 249,
+    "рост_раз": 9.63,
     "типы": [
      "заявления",
-     "боевые действия"
-    ],
-    "примеры": [
-     "http://www.bignewsnetwork.com/news/279498469/zayed-charity-run-to-debut-at-nbk-run-with-over-300-uae-runners",
-     "https://www.arabtimesonline.com/news/he-rode-at-250-kmh-his-suzuki-gsx-rs-final-destination-was-the-crusher/",
-     "https://www.arabtimesonline.com/news/syrians-alleged-fake-kuwaiti-identity-exposed-111-face-citizenship-fallout/"
-    ]
-   },
-   {
-    "что": "ANTHONY ALBANESE",
-    "статей_сутки": 669,
-    "статей_прошлые_сутки": 275,
-    "рост_раз": 2.34,
-    "типы": [
-     "намерения сотрудничать",
-     "переговоры"
-    ],
-    "примеры": [
-     "https://www.theleader.com.au/story/9407472/pm-to-meet-with-ai-tech-giants-on-sidelines-of-g20/",
-     "https://www.centralwesterndaily.com.au/story/9407197/why-the-albanese-government-needs-an-indigenous-policy-reset/",
-     "https://www.examiner.com.au/story/9407472/cybersecurity-and-ai-to-dominate-international-summit/"
-    ]
-   },
-   {
-    "что": "страна: Bulgaria",
-    "статей_сутки": 738,
-    "статей_прошлые_сутки": 331,
-    "рост_раз": 2.16,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "https://georgiatoday.ge/eu-agrees-on-22nd-package-of-sanctions-against-russia/",
-     "https://www.world-nuclear-news.org/articles/westinghouse-hyundai-ec-sign-kozloduy-contract-extension",
-     "https://www.rri.ro/en/news-and-current-affairs/today-in-the-news/are-children-in-need-in-bulgaria-left-to-fend-for-themselves-id1093392.html"
-    ]
-   },
-   {
-    "что": "страна: Dominican Republic",
-    "статей_сутки": 743,
-    "статей_прошлые_сутки": 341,
-    "рост_раз": 2.11,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "https://dominicantoday.com/dominican-authorities-destroy-52-7-million-illegal-products/",
-     "https://www.fox9.com/news/brooklyn-park-man-wrongfully-deported-dominican-republic-is-back-minnesota",
-     "https://www.nottinghampost.com/news/nottingham-news/wore-face-mask-during-nottinghams-11275007"
-    ]
-   },
-   {
-    "что": "QUEENSLAND",
-    "статей_сутки": 554,
-    "статей_прошлые_сутки": 214,
-    "рост_раз": 2.45,
-    "типы": [
-     "переговоры",
-     "заявления"
-    ],
-    "примеры": [
-     "https://www.portstephensexaminer.com.au/story/9407190/governments-bunnings-join-spiralling-cyber-hit-list/",
-     "https://www.northweststar.com.au/story/9407093/advocates-split-on-renewable-data-centre-regulations/",
-     "https://www.newcastleherald.com.au/story/9407190/emergency-war-room-convenes-amid-cyberattack-tsunami/"
-    ]
-   },
-   {
-    "что": "TANKER",
-    "статей_сутки": 485,
-    "статей_прошлые_сутки": 172,
-    "рост_раз": 2.63,
-    "типы": [
-     "боевые действия",
      "материальное сотрудничество"
     ],
     "примеры": [
-     "https://www.idahostatejournal.com/news/national/tanker-shot-at-in-gulf-of-aden-eisenkot-congratulated-as-new-israeli-leader-and-other/article_83be0db7-cbaa-580b-9903-bee914d6500f.html",
-     "http://www.goskagit.com/news/nation/tanker-shot-at-in-gulf-of-aden-eisenkot-congratulated-as-new-israeli-leader-and-other/article_df77c1ec-7588-5d87-b192-f78be2ce64a5.html",
-     "https://gulfnews.com/uae/uae-residents-update-saudi-houthi-escalation-hormuz-concerns-and-dubai-travel-rush-1.500780524"
+     "https://www.thenorthernecho.co.uk/news/national/26812713.huge-blast-explosives-factory-wrecks-town-leaves-several-people-dead/",
+     "https://www.wharfedaleobserver.co.uk/news/national/26812998.least-11-dead-1-700-hurt-explosives-factory-levelled-blast/",
+     "https://www.worcesternews.co.uk/news/national/26812998.least-seven-dead-1-300-hurt-explosives-factory-levelled-blast/"
     ]
    },
    {
-    "что": "TRAVELLER",
-    "статей_сутки": 594,
-    "статей_прошлые_сутки": 279,
-    "рост_раз": 2.05,
+    "что": "GUNMAN",
+    "статей_сутки": 1187,
+    "статей_прошлые_сутки": 182,
+    "рост_раз": 5.98,
     "типы": [
-     "переговоры",
-     "намерения сотрудничать"
+     "боевые действия",
+     "переговоры"
     ],
     "примеры": [
-     "https://www.wandsworthguardian.co.uk/news/national/26809150.thanksgiving-travellers-us-christmas-cargo-boost-heathrow/",
-     "https://www.newarkadvertiser.co.uk/national/thanksgiving-travellers-to-us-and-christmas-cargo-boost-heathrow-175433/",
-     "https://gulfnews.com/uae/uae-residents-update-saudi-houthi-escalation-hormuz-concerns-and-dubai-travel-rush-1.500780524"
+     "https://www.kunr.org/us-headlines/2026-12-11/milwaukee-mosque-was-targeted-in-shooting-by-a-19-year-old-gunman-authorities-say",
+     "https://www.ualrpublicradio.org/npr-news/2026-12-11/milwaukee-mosque-was-targeted-in-shooting-by-a-19-year-old-gunman-authorities-say",
+     "https://abc7chicago.com/post/david-alston-milwaukee-shooting-victim-was-islamic-center-security-volunteer-aurora-illinois-resident-officials-family/20153093/"
     ]
    },
    {
-    "что": "ZAIRE",
-    "статей_сутки": 175,
-    "статей_прошлые_сутки": 0,
-    "рост_раз": 9.75,
+    "что": "ISLAMIC",
+    "статей_сутки": 1913,
+    "статей_прошлые_сутки": 853,
+    "рост_раз": 2.21,
     "типы": [
-     "принуждение",
+     "боевые действия",
      "заявления"
     ],
     "примеры": [
-     "https://www.aol.com/articles/dwyane-wade-son-must-surrender-172912000.html",
-     "https://www.thegamenashville.com/2026/12/10/dwyane-wades-son-zaire-charged-with-attempted-murder-after-june-arrest/",
-     "https://www.eonline.com/news/1438758/dwyane-wades-son-zaire-wade-charged-with-attempted-murder"
+     "https://www.kunr.org/us-headlines/2026-12-11/milwaukee-mosque-was-targeted-in-shooting-by-a-19-year-old-gunman-authorities-say",
+     "https://www.bracknellnews.co.uk/news/national/26812387.teenager-kills-one-targeted-attack-mosque-milwaukee/",
+     "https://www.nbcnews.com/news/us-news/man-killed-islamic-center-shooting-was-volunteer-was-involved-communit-rcna614172"
     ]
    },
    {
-    "что": "страна: Cameroon",
-    "статей_сутки": 414,
-    "статей_прошлые_сутки": 153,
-    "рост_раз": 2.51,
+    "что": "CATALAN",
+    "статей_сутки": 638,
+    "статей_прошлые_сутки": 70,
+    "рост_раз": 7.31,
     "типы": [
      "переговоры",
      "дипломатическое сотрудничество"
     ],
     "примеры": [
-     "http://www.cameroon-tribune.cm/article.html/83510/fr.html/christmas-preparations-residents-begin-early-shopping",
-     "https://bethesdamagazine.com/2026/12/11/gaithersburg-based-master-of-mutilation-admits-funding-separatist-fighters-in-cameroon/",
-     "https://www.businessincameroon.com/finance/1112-17380-cameroon-to-centralize-management-of-seized-and-confiscated-criminal-assets-under-cdec"
+     "http://www.goskagit.com/news/world/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_bfbd0977-7ecc-58b7-94e9-9fc95de36075.html",
+     "https://www.stcatharinesstandard.ca/news/world/europe/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_377b8e11-cb6b-504a-ae6c-8915f8b14ac7.html",
+     "https://krmg.com/2026/12/12/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/"
     ]
    },
    {
-    "что": "PHYSICIAN",
-    "статей_сутки": 482,
-    "статей_прошлые_сутки": 231,
-    "рост_раз": 2.0,
-    "типы": [
-     "материальное сотрудничество",
-     "переговоры"
-    ],
-    "примеры": [
-     "https://www.northcountrypublicradio.org/news/npr/nx-s1-6065742/i-think-i-will-know-exactly-how-much-i-m-ready-diane-rehm-on-choosing-physician-assisted-death",
-     "https://newsroomamerica.com/a/TKzBREaWu0oueMdxQ13yVhQfVjv/npr_reports_that_veteran_journalist_diane_rehm_long_an_advocate_for_physician_assisted_death_is_now_choosing_it_for_herself_saying_she_will_know_when_she_is_ready.html",
-     "https://indiapost.com/aapi-presents-60000-for-nepal-flood-relief/"
-    ]
-   },
-   {
-    "что": "MILITIA",
-    "статей_сутки": 365,
-    "статей_прошлые_сутки": 135,
-    "рост_раз": 2.48,
-    "типы": [
-     "заявления",
-     "переговоры"
-    ],
-    "примеры": [
-     "https://allafrica.com/stories/202612110202.html",
-     "https://www.khabaragency.net/news256995.html",
-     "https://english.aawsat.com/arab-world/5351658-broad-support-salam%E2%80%99s-commitment-govt-decisions-hezbollah"
-    ]
-   },
-   {
-    "что": "NAGA",
-    "статей_сутки": 282,
-    "статей_прошлые_сутки": 75,
-    "рост_раз": 3.18,
-    "типы": [
-     "призывы",
-     "переговоры"
-    ],
-    "примеры": [
-     "https://www.morungexpress.com/riin-debate-nagaland-leaders-stress-fairness-and-protection-of-all-communities",
-     "https://www.morungexpress.com/nsf-suspends-agitation-for-24-hrs-awaits-assembly-discussion",
-     "https://nagalandpost.com/kachari-bodies-seek-review-of-riin-resolution/"
-    ]
-   },
-   {
-    "что": "EUROPEAN UNION",
-    "статей_сутки": 407,
-    "статей_прошлые_сутки": 172,
-    "рост_раз": 2.22,
+    "что": "страна: Lesotho",
+    "статей_сутки": 464,
+    "статей_прошлые_сутки": 23,
+    "рост_раз": 11.26,
     "типы": [
      "переговоры",
-     "материальное сотрудничество"
+     "заявления"
     ],
     "примеры": [
-     "https://ianslive.in/turning-strategic-bilateral-ties-into-new-opportunities-and-shared-prosperity-pm-modi-invokes-rabindranath-tagore-during-prague-visit--20261211043745",
-     "https://thenorthlines.com/modi-czech-president-chart-roadmap-to-deepen-strategic-partnership/",
-     "https://albeu.com/english/mickoski-european-integration-a-strategic-priority-in-cooperation-with-the-eu/1137095/"
+     "https://lestimes.com/?p=92193",
+     "https://lestimes.com/?p=92185",
+     "https://lestimes.com/?p=92191"
     ]
    },
    {
-    "что": "COMMONWEALTH OF INDEPENDENT STATES",
-    "статей_сутки": 170,
+    "что": "EDMONTON",
+    "статей_сутки": 324,
     "статей_прошлые_сутки": 10,
-    "рост_раз": 6.33,
+    "рост_раз": 11.47,
     "типы": [
-     "переговоры",
-     "намерения сотрудничать"
+     "материальное сотрудничество",
+     "протесты"
     ],
     "примеры": [
-     "https://nt.am/en/news/364818/",
-     "https://en.apa.az/foreign-policy/moscow-hosts-meeting-of-cis-council-of-heads-of-government-photo-updated-541624",
-     "https://en.apa.az/foreign-policy/pm-ali-asadov-azerbaijan-is-ready-to-assume-cis-chairmanship-541631"
+     "https://www.readingchronicle.co.uk/news/national/26812926.tommy-robinsons-use-religion-takes-away-good-work-churches-says-bishop/",
+     "https://edmontonjournal.com/news/man-who-sold-rifle-used-to-kill-edmonton-police-officers-sentenced-to-9-years/",
+     "https://www.cbc.ca/news/canada/edmonton/5-edmonton-council-members-call-for-spending-200m-to-replace-more-buses-9.7458133"
     ]
    },
    {
-    "что": "NASSAU",
-    "статей_сутки": 167,
-    "статей_прошлые_сутки": 9,
-    "рост_раз": 6.45,
+    "что": "CATALONIA",
+    "статей_сутки": 385,
+    "статей_прошлые_сутки": 48,
+    "рост_раз": 5.96,
     "типы": [
-     "переговоры",
+     "заявления",
      "уступки"
     ],
     "примеры": [
-     "https://www.thenassauguardian.com/news/charles-sealey-apologizes-over-gun-incident/article_a8490f80-ff95-4d30-be9e-379900de7181.html",
-     "https://www.tribune242.com/news/2026/dec/11/pha-chief-apologises-over-firearm-security-breach/",
-     "https://www.longislandpress.com/2026/12/11/east-norwich-stealing-charged/"
+     "https://krmg.com/2026/12/12/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/",
+     "http://www.goskagit.com/news/world/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_bfbd0977-7ecc-58b7-94e9-9fc95de36075.html",
+     "https://www.aol.co.uk/articles/catalan-separatist-leader-returns-spain-145236000.html"
     ]
    },
    {
-    "что": "TESCO",
-    "статей_сутки": 290,
-    "статей_прошлые_сутки": 91,
-    "рост_раз": 2.79,
+    "что": "BARCELONA",
+    "статей_сутки": 449,
+    "статей_прошлые_сутки": 85,
+    "рост_раз": 4.47,
     "типы": [
      "переговоры",
      "заявления"
     ],
     "примеры": [
-     "https://www.lancashiretelegraph.co.uk/news/national/uk-today/26810526.stop-using-immediately-warning-issued-tesco-shoppers/",
-     "https://www.plymouthherald.co.uk/whats-on/shopping/tesco-full-refund-offer-over-11275742",
-     "https://www.thepinknews.com/2026/12/11/tesco-whoosh-breach-2026/"
+     "https://krmg.com/2026/12/12/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/",
+     "http://www.reflector.com/news/national/catalan-separatist-puigdemont-returns-to-spain-after-9-years-in-self-imposed-exile/article_588d4f40-8312-5bec-a9ee-030198a30399.html",
+     "https://www.dailymail.com/news/article-16364619/Former-Catalan-separatist-Carles-Puigdemont-returns-Spain-nine-years-exile-vows-independence.html"
     ]
    },
    {
-    "что": "MILITARY BASE",
-    "статей_сутки": 291,
-    "статей_прошлые_сутки": 92,
-    "рост_раз": 2.78,
+    "что": "страна: Gibraltar",
+    "статей_сутки": 270,
+    "статей_прошлые_сутки": 32,
+    "рост_раз": 5.58,
     "типы": [
      "переговоры",
-     "боевые действия"
+     "дипломатическое сотрудничество"
     ],
     "примеры": [
-     "https://www.wokv.com/news/world/saudi-crown-prince/NDYSG5AS3Q6Z3O4MN47J242JQM/",
-     "https://www.kcci.com/article/us-army-missile-unit-europe-shifts-to-asia/74670263",
-     "https://y94.com/2026/12/11/1384318/"
+     "https://www.gbc.gi/news/car-crashes-into-building-at-laguna-estate",
+     "https://www.liverpoolecho.co.uk/news/cost-of-living/dwp-pay-christmas-bonus-list-35047839",
+     "https://www.vox.gi/hm-government-of-gibraltar-ctl-maritime-and-tallit-alliance-sign-agreement-for-the-development-and-management-of-a-new-cruise-terminal/"
     ]
    },
    {
-    "что": "CANTON",
-    "статей_сутки": 178,
-    "статей_прошлые_сутки": 21,
-    "рост_раз": 4.83,
+    "что": "GEORGETOWN",
+    "статей_сутки": 540,
+    "статей_прошлые_сутки": 225,
+    "рост_раз": 2.29,
+    "типы": [
+     "переговоры",
+     "заявления"
+    ],
+    "примеры": [
+     "https://pagesix.com/2026/12/12/royal-family/why-royal-family-wont-reconcile-with-prince-harry-despite-hints/",
+     "https://kaieteurnewsonline.com/2026/12/12/ruimveldt-cosmetologist-charged-with-assault-granted-10000-self-bail/",
+     "https://www.postandcourier.com/georgetown/news/saint-frances-animal-center-hoarding-georgetown/article_3bb6c796-3541-4693-a5ae-480583d59e52.html"
+    ]
+   },
+   {
+    "что": "RYANAIR",
+    "статей_сутки": 378,
+    "статей_прошлые_сутки": 103,
+    "рост_раз": 3.24,
+    "типы": [
+     "отказ",
+     "заявления"
+    ],
+    "примеры": [
+     "https://www.mirror.co.uk/news/uk-news/cyber-breach-uk-nuclear-agency-37972160",
+     "https://tert.am/en/news/2026/12/12/Ryanair-cyberattack/4293728",
+     "https://www.aol.co.uk/articles/jet2-ryanair-wizz-air-hit-091800000.html"
+    ]
+   },
+   {
+    "что": "страна: Madagascar",
+    "статей_сутки": 468,
+    "статей_прошлые_сутки": 208,
+    "рост_раз": 2.14,
+    "типы": [
+     "переговоры",
+     "заявления"
+    ],
+    "примеры": [
+     "https://www.aljazeera.com/features/2026/12/12/exclusive-the-lawyer-who-fled-madagascar-while-fighting-for-her-father",
+     "https://dailytimes.com.pk/1595006/gen-z-protests-spread-globally-as-living-costs-and-jobs-overtake-climate/",
+     "https://www.luxurytravelmagazine.com/news-articles/madagascar-the-luxury-of-taking-your-time"
+    ]
+   },
+   {
+    "что": "страна: Moldova",
+    "статей_сутки": 333,
+    "статей_прошлые_сутки": 104,
+    "рост_раз": 2.85,
+    "типы": [
+     "дипломатическое сотрудничество",
+     "переговоры"
+    ],
+    "примеры": [
+     "https://euobserver.com/254286/interview-transnistria-heads-to-the-polls-but-im-banned-from-entering-says-moldovan-journalist-in-exile-evghenii-ceban/",
+     "https://www.aol.co.uk/articles/family-home-burned-ground-then-131125000.html",
+     "https://www.chronicle.lu/opinion/23198"
+    ]
+   },
+   {
+    "что": "STEPHEN HARPER",
+    "статей_сутки": 158,
+    "статей_прошлые_сутки": 0,
+    "рост_раз": 8.9,
+    "типы": [
+     "переговоры"
+    ],
+    "примеры": [
+     "https://ianslive.in/former-canadian-pm-stephen-harper-premier-scott-moe-meet-eam-jaishankar-in-toronto--20261212095554",
+     "https://www.prokerala.com/news/articles/a1847906.html",
+     "https://www.orissapost.com/former-canadian-prime-minister-stephen-harper-scott-moe-meet-jaishankar-during-pm-modis-canada-visit/"
+    ]
+   },
+   {
+    "что": "FALUN GONG",
+    "статей_сутки": 163,
+    "статей_прошлые_сутки": 2,
+    "рост_раз": 8.32,
+    "типы": [
+     "принуждение",
+     "расследования"
+    ],
+    "примеры": [
+     "https://www.winnipegfreepress.com/arts-and-life/entertainment/2026/12/11/shen-yuns-lawyer-says-federal-agents-searched-groups-new-york-headquarters",
+     "https://www.hindustantimes.com/world-news/us-news/shen-yun-s-lawyer-says-federal-agents-searched-group-s-new-york-headquarters-101797021957480.html",
+     "https://www.reporterherald.com/2026/12/11/shen-yun-investigation/"
+    ]
+   },
+   {
+    "что": "BELGIAN",
+    "статей_сутки": 308,
+    "статей_прошлые_сутки": 114,
+    "рост_раз": 2.45,
     "типы": [
      "переговоры",
      "намерения сотрудничать"
     ],
     "примеры": [
-     "https://wlos.com/news/local/canton-mill-fundraiser-nonprofit-demolition-santa-pal-community-western-north-carolina",
-     "https://www.wwnytv.com/2026/12/10/teacher-assistant-indicted-assault-special-needs-student/",
-     "https://lenews.ch/2017/07/23/couple-found-on-swiss-glacier-75-years-after-their-mysterious-disappearance/"
+     "https://www.moneycontrol.com/world/belgian-king-accepts-pm-bart-de-wever-s-resignation-after-budget-deadlock-article-14102430.html",
+     "https://www.moneycontrol.com/news/india/mother-of-all-deals-india-eu-to-sign-landmark-fta-during-pm-modi-s-brussels-visit-next-week-14102300.html",
+     "https://punchng.com/epl-man-city-snatch-dramatic-3-3-draw-at-chelsea-after-late-own-goal/"
     ]
    },
    {
-    "что": "MALDIVE",
-    "статей_сутки": 327,
-    "статей_прошлые_сутки": 136,
-    "рост_раз": 2.22,
+    "что": "ILHAM ALIYEV",
+    "статей_сутки": 199,
+    "статей_прошлые_сутки": 38,
+    "рост_раз": 3.78,
     "типы": [
      "переговоры",
-     "ухудшение отношений (санкции, разрыв)"
+     "дипломатическое сотрудничество"
     ],
     "примеры": [
-     "https://www.thewestmorlandgazette.co.uk/news/national/uk-today/26809126.uk-issues-maldives-travel-warning-due-cyclone-kaani/",
-     "https://www.cntraveller.com/article/cyclone-maldives-weather-is-it-safe-to-travel",
-     "https://www.dailymail.com/news/article-16362307/Brits-flee-Maldives-paradise-destination-smashed-double-cyclone.html"
+     "https://www.azernews.az/nation/269115.html",
+     "https://www.trend.az/azerbaijan/4256991.html",
+     "https://www.azernews.az/nation/269108.html"
+    ]
+   },
+   {
+    "что": "CADDO",
+    "статей_сутки": 159,
+    "статей_прошлые_сутки": 14,
+    "рост_раз": 5.26,
+    "типы": [
+     "переговоры",
+     "расследования"
+    ],
+    "примеры": [
+     "https://www.ktbs.com/news/caddo-parish-deputies-searching-for-owner-of-two-horses-found-near-blanchard/article_377f62f2-133e-4080-b2bf-2d76949c49b1.html",
+     "https://www.ksla.com/2026/12/12/arc-caddo-bossier-hosts-fifth-annual-christmas-gala-shreveport/",
+     "https://www.kplctv.com/2026/12/11/9-year-old-returned-father-after-police-chase-through-shreveport/"
+    ]
+   },
+   {
+    "что": "WORSHIPPER",
+    "статей_сутки": 197,
+    "статей_прошлые_сутки": 41,
+    "рост_раз": 3.56,
+    "типы": [
+     "переговоры",
+     "боевые действия"
+    ],
+    "примеры": [
+     "https://apnewscorner.com/milwaukee-mosque-shooting/",
+     "https://thegrio.com/2026/12/12/david-alston-remembered-milwaukee-mosque-shooting/",
+     "https://www.hawaiitribune-herald.com/2026/12/12/nation-world-news/one-killed-in-targeted-attack-at-milwaukee-mosque-police-say/"
+    ]
+   },
+   {
+    "что": "SANTA ANA",
+    "статей_сутки": 165,
+    "статей_прошлые_сутки": 30,
+    "рост_раз": 3.7,
+    "типы": [
+     "боевые действия",
+     "переговоры"
+    ],
+    "примеры": [
+     "https://www.ocregister.com/2021/08/30/at-second-anniversary-of-daughters-unsolved-killing-victoria-barrios-mural-offers-hope/",
+     "https://nypost.com/2026/12/12/us-news/police-arrest-suspect-in-2019-santa-ana-drive-by-teen-killing/",
+     "https://abc7.com/post/orange-county-supervisor-don-wagner-fights-removal-john-waynes-name-airport/20150222/"
+    ]
+   },
+   {
+    "что": "MEGHALAYA",
+    "статей_сутки": 231,
+    "статей_прошлые_сутки": 90,
+    "рост_раз": 2.28,
+    "типы": [
+     "помощь",
+     "намерения сотрудничать"
+    ],
+    "примеры": [
+     "http://www.bignewsnetwork.com/news/279499840/union-minister-shivraj-chouhan-announces-development-projects-worth-rs-2509-crore-for-northeastern-states",
+     "https://www.sentinelassam.com/breakingnews/meghalaya-cm-defends-student-dbt-scheme-addresses-ghadc-salaries-caa",
+     "https://timesofindia.indiatimes.com/city/guwahati/centre-clears-rs-2510-crore-ne-rural-housing-infra-package/articleshow/136680455.cms"
+    ]
+   },
+   {
+    "что": "SASKATCHEWAN",
+    "статей_сутки": 255,
+    "статей_прошлые_сутки": 114,
+    "рост_раз": 2.05,
+    "типы": [
+     "переговоры",
+     "заявления"
+    ],
+    "примеры": [
+     "https://ianslive.in/former-canadian-pm-stephen-harper-premier-scott-moe-meet-eam-jaishankar-in-toronto--20261212095554",
+     "https://westcentralonline.com/articles/saskatchewan-launches-centralized-addiction-treatment-access-system-to-simplify-referrals",
+     "https://westcentralonline.com/articles/kindersley-and-outlook-schools-among-108-receiving-specialized-student-supports-across-saskatchewan"
+    ]
+   },
+   {
+    "что": "JAIPUR",
+    "статей_сутки": 215,
+    "статей_прошлые_сутки": 81,
+    "рост_раз": 2.33,
+    "типы": [
+     "переговоры",
+     "дипломатическое сотрудничество"
+    ],
+    "примеры": [
+     "https://www.mangalorean.com/lop-rahul-gandhi-priyanka-to-visit-jaipur-today-hold-roadshow/",
+     "https://www.mangalorean.com/rajasthan-to-host-indian-railways-awards-ceremony-for-first-time-around-100-personnel-to-be-honoured/",
+     "https://www.freepressjournal.in/india/rahul-gandhi-holds-massive-roadshow-in-jaipur-after-congress-panchayat-poll-victory-party-eyes-2028-assembly-elections"
+    ]
+   },
+   {
+    "что": "SIKKIM",
+    "статей_сутки": 195,
+    "статей_прошлые_сутки": 70,
+    "рост_раз": 2.39,
+    "типы": [
+     "переговоры",
+     "призывы"
+    ],
+    "примеры": [
+     "https://www.dailyexcelsior.com/sbi-undertakes-three-csr-initiatives-in-sikkim/",
+     "https://www.newdelhitimes.com/national-handicrafts-shilp-guru-awards-2025-presented-delhi-december-2026/",
+     "http://www.nepalnational.com/news/279499364/fm-sitharaman-reviews-financial-inclusion-priority-sector-lending-by-public-sector-banks-in-sikkim"
     ]
    }
   ]
  },
  "wiki": {
   "источник": "просмотры Википедии (Wikimedia), en",
-  "день": "2026-12-10",
+  "день": "2026-12-11",
   "резко_выросло": [
    {
-    "статья": "Eamonn Holmes",
-    "просмотров_вчера": 490657,
+    "статья": "Punch (monkey)",
+    "просмотров_вчера": 164041,
     "позавчера": 0,
-    "рост_раз": 491.66
-   },
-   {
-    "статья": "Don McLean",
-    "просмотров_вчера": 192046,
-    "позавчера": 0,
-    "рост_раз": 193.05
-   },
-   {
-    "статья": "Gadi Eisenkot",
-    "просмотров_вчера": 263558,
-    "позавчера": 25170,
-    "рост_раз": 10.11
-   },
-   {
-    "статья": "Ruth Langsford",
-    "просмотров_вчера": 96010,
-    "позавчера": 0,
-    "рост_раз": 97.01
-   },
-   {
-    "статья": "Time Person of the Year",
-    "просмотров_вчера": 85064,
-    "позавчера": 0,
-    "рост_раз": 86.06
-   },
-   {
-    "статья": "Clear and Present Danger",
-    "просмотров_вчера": 83503,
-    "позавчера": 0,
-    "рост_раз": 84.5
-   },
-   {
-    "статья": "Louis Slotin",
-    "просмотров_вчера": 75680,
-    "позавчера": 0,
-    "рост_раз": 76.68
-   },
-   {
-    "статья": "Benjamin Netanyahu",
-    "просмотров_вчера": 158409,
-    "позавчера": 20573,
-    "рост_раз": 7.39
-   },
-   {
-    "статья": "Killing of JonBenét Ramsey",
-    "просмотров_вчера": 139972,
-    "позавчера": 19543,
-    "рост_раз": 6.86
-   },
-   {
-    "статья": "Jake Dickert",
-    "просмотров_вчера": 140057,
-    "позавчера": 43229,
-    "рост_раз": 3.19
-   },
-   {
-    "статья": "Dario Amodei",
-    "просмотров_вчера": 70818,
-    "позавчера": 8753,
-    "рост_раз": 7.36
+    "рост_раз": 165.04
    },
    {
     "статья": "The Game Awards 2026",
-    "просмотров_вчера": 66047,
-    "позавчера": 11461,
-    "рост_раз": 5.38
+    "просмотров_вчера": 403393,
+    "позавчера": 66047,
+    "рост_раз": 6.03
    },
    {
-    "статья": "Kelsey Grammer",
-    "просмотров_вчера": 56980,
-    "позавчера": 7556,
-    "рост_раз": 6.78
+    "статья": "Zaire Wade",
+    "просмотров_вчера": 76133,
+    "позавчера": 0,
+    "рост_раз": 77.13
+   },
+   {
+    "статья": "Manni L. Perez",
+    "просмотров_вчера": 155217,
+    "позавчера": 18824,
+    "рост_раз": 7.88
+   },
+   {
+    "статья": "Don McLean",
+    "просмотров_вчера": 393476,
+    "позавчера": 192046,
+    "рост_раз": 2.04
+   },
+   {
+    "статья": "Dwyane Wade",
+    "просмотров_вчера": 63588,
+    "позавчера": 0,
+    "рост_раз": 64.59
+   },
+   {
+    "статья": "Big Walk",
+    "просмотров_вчера": 53700,
+    "позавчера": 0,
+    "рост_раз": 54.7
+   },
+   {
+    "статья": "The Simpsons: Hit & Run",
+    "просмотров_вчера": 50358,
+    "позавчера": 0,
+    "рост_раз": 51.36
+   },
+   {
+    "статья": "Dylan Rourke",
+    "просмотров_вчера": 80749,
+    "позавчера": 10809,
+    "рост_раз": 6.92
+   },
+   {
+    "статья": "The Game Awards",
+    "просмотров_вчера": 89739,
+    "позавчера": 15696,
+    "рост_раз": 5.43
+   },
+   {
+    "статья": "2027 FIFA Women's World Cup",
+    "просмотров_вчера": 55116,
+    "позавчера": 8006,
+    "рост_раз": 6.23
+   },
+   {
+    "статья": "Grand Theft Auto VI",
+    "просмотров_вчера": 107073,
+    "позавчера": 45203,
+    "рост_раз": 2.34
+   },
+   {
+    "статья": "Tommy DeVito (American football)",
+    "просмотров_вчера": 57095,
+    "позавчера": 11566,
+    "рост_раз": 4.62
+   },
+   {
+    "статья": "American Pie (song)",
+    "просмотров_вчера": 79558,
+    "позавчера": 32725,
+    "рост_раз": 2.39
+   },
+   {
+    "статья": "2026 BWF World Tour Finals",
+    "просмотров_вчера": 59141,
+    "позавчера": 21972,
+    "рост_раз": 2.62
    }
   ]
  },
@@ -1179,154 +1198,154 @@
   "источник": "NewsAPI.ai (EventRegistry), крупнейшие события суток",
   "события": [
    {
-    "событие": "Eisenkot Chairs First Cabinet Meeting After Ousting Netanyahu",
-    "статей": 2045,
-    "дата": "2026-12-10",
-    "uri": "eng-12271046"
-   },
-   {
-    "событие": "Republicans Opposed to Nvidia's Jensen Huang Mark a New Divide Within the Party",
-    "статей": 1256,
-    "дата": "2026-12-10",
-    "uri": "eng-12267045"
-   },
-   {
-    "событие": "Opinion | Israel's 'Evil Government' Is Gone",
-    "статей": 933,
-    "дата": "2026-12-10",
-    "uri": "eng-12268348"
-   },
-   {
-    "событие": "Punch the monkey, who went viral for cuddling a stuffed orangutan, dies at 1",
-    "статей": 932,
-    "дата": "2026-12-11",
-    "uri": "eng-12271593"
-   },
-   {
-    "событие": "Steve Rosenberg: Putin puts on relaxed front during annual phone-in despite Ukraine losses",
-    "статей": 908,
-    "дата": "2026-12-10",
-    "uri": "eng-12264551"
-   },
-   {
-    "событие": "Conversations wrapped: who would have won during Fury and Joshua's peak years?",
-    "статей": 748,
+    "событие": "Fury vs Joshua: The end of an era, but not the farewell boxing wanted",
+    "статей": 1939,
     "дата": "2026-12-11",
     "uri": "eng-12270084"
    },
    {
-    "событие": "Buyer of Princess Diana's $5.8m 'revenge dress' revealed",
-    "статей": 727,
-    "дата": "2026-12-10",
-    "uri": "eng-12267306"
+    "событие": "Blasts at Serbian Explosives Factory Kill at Least 11 and Injure Hundreds",
+    "статей": 1809,
+    "дата": "2026-12-12",
+    "uri": "spa-4456546"
    },
    {
-    "событие": "Trump Says Putin Agreed To 2 Separate Holiday Ceasefires With Ukraine",
-    "статей": 699,
+    "событие": "Putin Says Trump Freed Russian State News Journalist Held by ICE",
+    "статей": 1166,
     "дата": "2026-12-11",
-    "uri": "eng-12273119"
+    "uri": "eng-12273339"
    },
    {
-    "событие": "Hack Exposes Passport Details of Prince Harry, Bill Gates and More Leaders",
-    "статей": 669,
+    "событие": "I visited Punch, the famous baby monkey, in Japan. Here's what TikTok doesn't show.",
+    "статей": 774,
     "дата": "2026-12-11",
-    "uri": "eng-12270373"
+    "uri": "spa-4455555"
    },
    {
-    "событие": "God, drugs and rock 'n' roll - the true meaning of Don McLean's American Pie",
-    "статей": 626,
-    "дата": "2026-12-10",
-    "uri": "eng-12270976"
+    "событие": "Who is Time Person of The Year Dario Amodei?",
+    "статей": 592,
+    "дата": "2026-12-11",
+    "uri": "eng-12270523"
    },
    {
-    "событие": "Trump renders verdict on Netanyahu exit",
-    "статей": 519,
-    "дата": "2026-12-10",
-    "uri": "spa-4452326"
+    "событие": "Tiredness? Isak? Midfield balance? The key questions for Liverpool and Iraola on the pitch",
+    "статей": 585,
+    "дата": "2026-12-11",
+    "uri": "eng-12268345"
    },
    {
-    "событие": "Grand Theft Auto 6 Technically Beat Clair Obscur for Most Awards",
-    "статей": 510,
-    "дата": "2026-12-10",
-    "uri": "spa-4454685"
-   },
-   {
-    "событие": "Eamonn Holmes: Tributes continue to pour in for 'national treasure'",
-    "статей": 462,
-    "дата": "2026-12-10",
-    "uri": "eng-12268950"
-   },
-   {
-    "событие": "India's Prime Minister to Visit Canada and the U.S.",
-    "статей": 440,
-    "дата": "2026-12-10",
-    "uri": "eng-12263323"
+    "событие": "Belgian Prime Minister Resigns as Budget Woes Topple Government",
+    "статей": 516,
+    "дата": "2026-12-12",
+    "uri": "eng-12275060"
    },
    {
     "событие": "Car explodes in Ukraine's capital Kyiv, killing 4, mayor says",
-    "статей": 407,
+    "статей": 495,
     "дата": "2026-12-11",
     "uri": "eng-12271599"
    },
    {
-    "событие": "EU delays budget talks to January as Spain unable to negotiate",
-    "статей": 387,
-    "дата": "2026-12-10",
-    "uri": "spa-4453457"
-   },
-   {
-    "событие": "Car Bomb Explodes in Kyiv, a New Type of Attack in Ukraine's Capital",
-    "статей": 347,
+    "событие": "Punch the monkey, who went viral for cuddling stuffed orangutan, dies aged just one",
+    "статей": 486,
     "дата": "2026-12-11",
-    "uri": "eng-12269761"
+    "uri": "eng-12271593"
    },
    {
-    "событие": "Across the globe, human rights facing deliberate, sustained assault: UN chief Antonio Guterres",
-    "статей": 332,
-    "дата": "2026-12-10",
-    "uri": "eng-12267454"
+    "событие": "Members of Cuban regime turn to Trump for 'safe passage,' official says, amid US intervention threat",
+    "статей": 470,
+    "дата": "2026-12-11",
+    "uri": "spa-4455488"
+   },
+   {
+    "событие": "Israel ambassador to US and Netanyahu ally resigns after Bibi ousted",
+    "статей": 447,
+    "дата": "2026-12-11",
+    "uri": "spa-4454638"
+   },
+   {
+    "событие": "Joe Mazzulla Explains Why Celtics' Win Over Hawks Was a Psychological Breakthrough",
+    "статей": 439,
+    "дата": "2026-12-11",
+    "uri": "spa-4456478"
+   },
+   {
+    "событие": "Milwaukee Muslims Mourn After Shooting at Mosque",
+    "статей": 430,
+    "дата": "2026-12-11",
+    "uri": "tur-1402823"
+   },
+   {
+    "событие": "One Killed in 'Targeted Attack' at Milwaukee Mosque, Police Say",
+    "статей": 430,
+    "дата": "2026-12-11",
+    "uri": "eng-12273563"
+   },
+   {
+    "событие": "India Reaches Out To Nigerian Government To Trace PM Modi's Visa Data Breach",
+    "статей": 429,
+    "дата": "2026-12-11",
+    "uri": "spa-4454925"
+   },
+   {
+    "событие": "Ethel Caterham, World's Oldest Person, Dies at 117",
+    "статей": 420,
+    "дата": "2026-12-11",
+    "uri": "spa-4456096"
+   },
+   {
+    "событие": "Fatal Blast at Serbian Explosives Plant Injures Hundreds: Live Updates",
+    "статей": 419,
+    "дата": "2026-12-12",
+    "uri": "eng-12274539"
+   },
+   {
+    "событие": "Ryanair data breach exposes details of half a million passengers",
+    "статей": 413,
+    "дата": "2026-12-11",
+    "uri": "eng-12270909"
    },
    {
     "событие": "Lady Gaga joins The Witcher 4 as bloodthirsty character Aurelia; game set to release in 2028",
-    "статей": 319,
+    "статей": 375,
     "дата": "2026-12-11",
     "uri": "eng-12270597"
    },
    {
-    "событие": "Is a State Trial of Mangione Double Jeopardy? A Judge Will Decide.",
-    "статей": 309,
-    "дата": "2026-12-10",
-    "uri": "eng-12267021"
-   },
-   {
-    "событие": "Inflation Eased in November, but Price Increases Remain Widespread",
-    "статей": 307,
-    "дата": "2026-12-10",
-    "uri": "eng-12268076"
-   },
-   {
-    "событие": "Gadi Eisenkot brings with him the rarest of Middle East commodities: hope | Jonathan Freedland",
-    "статей": 300,
+    "событие": "Pols, broadcasters blast FIFA-Netflix deal on World Cup rights: 'Sucker punch to fans'",
+    "статей": 370,
     "дата": "2026-12-11",
-    "uri": "eng-12269410"
+    "uri": "eng-12273618"
    },
    {
-    "событие": "Music (Published 1972)",
-    "статей": 296,
-    "дата": "2026-12-10",
-    "uri": "eng-12270090"
+    "событие": "Trump to host Xi for dinner at end of G20 summit",
+    "статей": 363,
+    "дата": "2026-12-11",
+    "uri": "eng-12271307"
    },
    {
-    "событие": "What to know about the new US ban on popular hemp products",
-    "статей": 284,
-    "дата": "2026-12-10",
-    "uri": "eng-12267719"
+    "событие": "Former Catalan independence leader Carles Puigdemont returns to Spain from self-imposed exile",
+    "статей": 360,
+    "дата": "2026-12-12",
+    "uri": "fra-1374257"
    },
    {
-    "событие": "Thomas Markle Sr. Pleads Not Guilty in Child Sex Abuse Material Case",
-    "статей": 274,
-    "дата": "2026-12-10",
-    "uri": "eng-12268074"
+    "событие": "The NBA Cup final's change of venue produced a change in energy at Hinkle",
+    "статей": 354,
+    "дата": "2026-12-11",
+    "uri": "eng-12272476"
+   },
+   {
+    "событие": "French PM faces no-confidence motions over social security budget plans for 2027 - Europe live",
+    "статей": 346,
+    "дата": "2026-12-11",
+    "uri": "fra-1373833"
+   },
+   {
+    "событие": "Hack Exposes Passport Details of Prince Harry, Bill Gates and More Leaders",
+    "статей": 326,
+    "дата": "2026-12-11",
+    "uri": "eng-12270373"
    }
   ]
  }

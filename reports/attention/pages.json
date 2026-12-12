@@ -1883,6 +1883,13 @@
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-10"
  },
+ "FIS.US": {
+  "name": "Fidelity National Information Services Inc",
+  "page": "Fidelity_National_Information_Services",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-12"
+ },
  "FIVE.US": {
   "name": "Five Below Inc",
   "page": "Five_Below",
@@ -3573,6 +3580,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-12"
  },
+ "PARA.US": {
+  "name": "Parabolic Technologies, Inc.",
+  "page": "Parabolic",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-12"
+ },
  "PARR.US": {
   "name": "Par Pacific Holdings Inc",
   "page": "Par_Pacific_Holdings",
@@ -3638,6 +3652,13 @@
   "type": "Common Stock",
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-12"
+ },
+ "PFGC.US": {
+  "name": "Performance Food Group Co",
+  "page": "Performance_Food_Group",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-12"
  },
  "PG.US": {
   "name": "Procter & Gamble Company",
@@ -4773,6 +4794,13 @@
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-13"
  },
+ "USFD.US": {
+  "name": "US Foods Holding Corp",
+  "page": "US_Foods",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-12"
+ },
  "USMV.US": {
   "name": "iShares MSCI USA Min Vol Factor ETF",
   "page": null,
@@ -5026,6 +5054,13 @@
   "type": "Common Stock",
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-14"
+ },
+ "WM.US": {
+  "name": "Waste Management Inc",
+  "page": "Waste_Management_(company)",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-12"
  },
  "WMB.US": {
   "name": "Williams Companies Inc",
