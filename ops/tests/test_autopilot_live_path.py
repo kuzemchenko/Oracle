@@ -170,10 +170,12 @@ def test_restart_after_paid_attempt_keeps_money_and_one_delivery(transport, monk
             pass
     bot = Bot()
     now = dt.datetime(2026, 12, 9, 7, 45, tzinfo=dt.timezone.utc)
+    _freeze_bot_clock(monkeypatch, BA)
     monkeypatch.setattr(BA, "mark_sent", lambda *a, **k: (_ for _ in ()).throw(_Crash()))
     with pytest.raises(_Crash):
         BA.tick(bot, now, pres={"autopilot_push": True}, out_dir=out)
     monkeypatch.undo()
+    _freeze_bot_clock(monkeypatch, BA)
     bot2 = Bot()                                              # рестарт: состояние читается с диска
     assert BA.tick(bot2, now + dt.timedelta(minutes=2), pres={"autopilot_push": True}, out_dir=out) is None
     assert len(bot.sent) == 1 and bot2.sent == []
@@ -199,8 +201,15 @@ def test_budget_stop_inside_client_is_a_stop_not_a_model_error(transport, monkey
     assert transport["attempts"] == 0
 
 
-def test_telegram_timeout_does_not_cause_resend(tmp_path):
+def _freeze_bot_clock(monkeypatch, BA):
+    """bot_autopilot сверяет день карточки с НАСТОЯЩИМИ часами (S.now_utc); тест зашит на DAY — часы замораживаются,
+    иначе после DAY тест падает по календарю, а не по коду (машинист 11.12)."""
+    monkeypatch.setattr(BA.S, "now_utc", lambda: dt.datetime.fromisoformat(DAY + "T08:00:00+00:00"))
+
+
+def test_telegram_timeout_does_not_cause_resend(tmp_path, monkeypatch):
     import bot_autopilot as BA
+    _freeze_bot_clock(monkeypatch, BA)
     out = tmp_path / "out"
     (out / DAY).mkdir(parents=True)
     (out / DAY / "card.json").write_text(json.dumps({"дата": DAY, "статус": "без ставки", "ставка": None,

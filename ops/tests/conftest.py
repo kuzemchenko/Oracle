@@ -16,9 +16,41 @@ for p in (str(ROOT), str(ROOT / "ops")):
         sys.path.insert(0, p)
 
 
+def _journal_snapshot():
+    """Размер и время изменения каждого файла journal/ — чтобы поймать ЛЮБУЮ запись теста в боевые журналы,
+    даже по пути, который предохранитель ещё не перенаправляет (машинист 11.12: замены моделей автопилота)."""
+    snap = {}
+    base = ROOT / "journal"
+    for f in base.rglob("*"):
+        try:
+            if f.is_file():
+                st = f.stat()
+                snap[str(f.relative_to(ROOT))] = (st.st_size, st.st_mtime_ns)
+        except OSError:
+            continue
+    return snap
+
+
+@pytest.fixture(autouse=True)
+def _journal_untouched():
+    before = _journal_snapshot()
+    yield
+    after = _journal_snapshot()
+    changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    assert not changed, ("тест записал в боевой журнал (П16) — перенаправь путь в tmp_path в ops/tests/conftest.py: "
+                         + ", ".join(changed[:5]))
+
+
 @pytest.fixture(autouse=True)
 def _no_battle_journal_writes(tmp_path, monkeypatch):
     import importlib
+    # 12.12: журнал замен моделей (orchestrator/openrouter) и протоколы воронки — во временную папку
+    for name in ("orchestrator.openrouter", "orchestrator.funnel", "orchestrator.challenge"):
+        try:
+            mod = importlib.import_module(name)
+        except Exception:                                    # noqa: BLE001
+            continue
+        monkeypatch.setattr(mod, "FUNNEL_LOGS", tmp_path / "guard_funnel_logs")
     for name in ("ops.hunter_seal", "hunter_seal"):
         mod = importlib.import_module(name)
         monkeypatch.setattr(mod, "PRED", tmp_path / "guard_predictions.jsonl")
