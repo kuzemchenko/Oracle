@@ -1,10 +1,10 @@
-# Меню событий — 2026-12-13T21:00:06+00:00
+# Меню событий — 2026-12-14T21:00:07+00:00
 
 Что это: сырьё для режима «Круги на воде» — о чём больше всего пишет мировая пресса, что резко выросло за сутки, к чему вырос интерес людей. Выбор 3–5 событий и «почему горячее» — в разговоре.
 
 ## Рынок: резкие движения (цены закрытия на 2026-12-11)
 Как читать: резкое движение — ход за день или за 5 торговых дней не меньше 3 обычных колебаний этой же бумаги за последний год и не меньше 2%. Считает код по базе котировок. Заголовки — из базы новостей за 5 дней: они показывают, что пишут о бумаге, а причину движения не доказывают.
-Измерено бумаг и фондов: 796; резкое движение у 23 (вниз 18, вверх 5).
+Измерено бумаг и фондов: 797; резкое движение у 23 (вниз 18, вверх 5).
 
 Широкий рынок:
 - фонд широкого рынка США S&P 500 (SPY.US) — без резких движений: за день +0.2% — это 0.3 обычного дневного колебания; за 5 торговых дней −3.1% — это 1.6 обычного недельного колебания
@@ -12,14 +12,14 @@
 
 Секторы (резкое движение у 2 из 16):
 - фонд сектора «нефть и газ» (XLE.US) — РЕЗКОЕ, вниз: за день −4.8% — это 3.2 обычного дневного колебания; за 5 торговых дней −6.5% — это 1.8 обычного недельного колебания
-  - «Oil prices fall as fears of wider war ease» — https://www.hurriyetdailynews.com/oil-prices-fall-as-fears-of-wider-war-ease-230478
-  - «Crude Oil Prices Fall To Lowest Level Since August On Demand Concerns» — https://www.timesnownews.com/business-economy/economy/crude-oil-prices-fall-to-lowest-level-since-august-on-demand-concerns-article-156664495
+  - «Seoul stocks rebound on tech gains, falling oil prices» — https://www.koreaherald.com/article/10969012
+  - «ASX 200 Evening Wrap (14 Dec 2026): Energy Stocks Slide as Tech and Critical Minerals Rally» — https://kalkinemedia.com/au/news/evening-wrap/asx-200-evening-wrap-14-dec-2026-energy-stocks-slide-as-tech-and-critical-minerals-rally
 - фонд сектора «добыча нефти и газа» (XOP.US) — РЕЗКОЕ, вниз: за день −5.8% — это 3.0 обычного дневного колебания; за 5 торговых дней −8.3% — это 1.9 обычного недельного колебания
-  - «Niger Delta Commission, Oil Producers Sign Development MoU - Voice of Nigeria» — https://von.gov.ng/niger-delta-commission-oil-producers-sign-development-mou/
-  - «Novak sees long-term future for OPEC+, as "need for coordination of oil producers will grow"» — https://interfax.com/newsroom/top-stories/120266/
+  - «North Sea oil and gas drillers may be forced to fund carbon capture scheme» — https://www.aol.co.uk/articles/north-sea-oil-gas-drillers-070028000.html
+  - «BP opens US shale gas assets to SOCAR ahead of crucial December strategy» — https://business-news-today.com/bp-opens-us-shale-gas-assets-to-socar-ahead-of-crucial-december-strategy-update/
 - без резких движений: технологии, чипы и оборудование для них, кибербезопасность, электроэнергетика и коммунальные, промышленность, оборона и авиакосмос, сырьё и материалы, редкоземельные и критические металлы, уран и атомное топливо, финансы, здравоохранение, товары не первой необходимости, товары повседневного спроса, недвижимость
 
-Отдельные компании (резкое движение у 19 из 606; показаны 6 самых сильных):
+Отдельные компании (резкое движение у 19 из 608; показаны 6 самых сильных):
 - Halliburton (HAL.US) — РЕЗКОЕ, вниз: за день −8.0% — это 3.8 обычного дневного колебания; за 5 торговых дней −12.1% — это 2.5 обычного недельного колебания
   - причина в базе новостей не найдена
 - Permian Resources (PR.US) — РЕЗКОЕ, вниз: за день −8.3% — это 3.8 обычного дневного колебания; за 5 торговых дней −10.8% — это 2.1 обычного недельного колебания
@@ -35,7 +35,7 @@
   - «Shell Stock And 2 LNG Exporters Europe May Need As Russian Gas Ends» — https://simplywall.st/stocks/gb/energy/lse-shel/shell-shares/news/shell-stock-and-2-lng-exporters-europe-may-need-as-russian-g
   - «Shell Seeks Buyers To Restart Shuttered Louisiana Refinery In Major US Energy Move» — https://www.arise.tv/shell-seeks-buyers-to-restart-shuttered-louisiana-refinery-in-major-us-energy-move/
 
-Другие фонды (резкое движение у 2 из 172):
+Другие фонды (резкое движение у 2 из 171):
 - фонд First Trust Natural Gas ETF (FCG.US) — РЕЗКОЕ, вниз: за день −6.5% — это 3.6 обычного дневного колебания; за 5 торговых дней −8.6% — это 2.1 обычного недельного колебания
   - причина в базе новостей не найдена
 - фонд авиакомпании (JETS.US) — РЕЗКОЕ, вверх: за день +7.2% — это 3.4 обычного дневного колебания; за 5 торговых дней +2.2% — это 0.5 обычного недельного колебания
@@ -43,70 +43,70 @@
 
 Ход измерен не полностью из-за разрыва в ряду цен (похоже на дробление акций без поправки прежних цен): Blink Charging (BLNK.US), Sitime (SITM.US)
 
-## GDELT: резко выросло за 24 ч (файлов 192, нет 0)
-- страна: Libya: 1426 статей (было 97, ×12.36); переговоры, дипломатическое сотрудничество; https://en.shafaqna.com/499410/iranian-fm-meets-chairman-of-libyas-presidential-council-in-tripoli/
-- страна: Niger: 865 статей (было 292, ×2.84); переговоры, намерения сотрудничать; https://thestatesmanonline.com/ecowas-leaders-meet-in-abuja-to-discuss-single-currency-and-sahel-relations/
-- DEMONSTRATOR: 695 статей (было 192, ×3.37); дипломатическое сотрудничество, неодобрение; https://legalinsurrection.com/2026/12/were-just-getting-started-thousands-protest-new-israeli-government-after-netanyahus-call/
-- DUBLIN: 635 статей (было 170, ×3.45); дипломатическое сотрудничество, ухудшение отношений (санкции, разрыв); https://www.tivysideadvertiser.co.uk/news/national/26814014.israel-wants-reopen-dublin-embassy-countrys-new-foreign-minister-says/
-- LIBYAN: 390 статей (было 37, ×7.19); переговоры, заявления; https://www.presstv.co.uk/Detail/2026/12/13/783061/irans-fm-to-open-first-ministerial-meeting-with-sahel-states-in-push-for-african-trade-expansion
-- страна: Haiti: 846 статей (было 332, ×2.46); боевые действия, переговоры; https://www.heraldbulletin.com/news/nation_world/photos-show-evacuated-families-arriving-in-haiti-s-capital-as-international-forces-battle-gangs/article_3528affe-bce8-5259-8538-f0fb1ce7feb4.html
-- CONSISTORY: 274 статей (было 0, ×14.7); дипломатическое сотрудничество, заявления; https://www.2news.com/news/national/pope-leo-xiv-names-his-first-7-cardinals-including-the-archbishops-of-new-york-paris/article_f79101f9-bf9d-523c-81cb-4ab6c4ac0343.html
-- страна: Barbados: 273 статей (было 0, ×14.65); переговоры, призывы; https://www.greaterbelize.com/barbados-cuts-diesel-price-by-21-cents-days-after-a-56-cent-increase/
-- TRIPOLI: 271 статей (было 0, ×14.55); переговоры, намерения сотрудничать; https://en.shafaqna.com/499291/iranian-fm-visits-libya-after-17-years/
-- страна: Congo: 561 статей (было 172, ×3.03); переговоры, неодобрение; https://www.winnipegfreepress.com/world/2026/12/13/fighting-among-armed-groups-reaches-doctors-without-borders-health-post-group-says
-- KURDISTAN: 264 статей (было 23, ×6.6); переговоры, намерения сотрудничать; http://www.jpost.com/middle-east/article-917946
-- BAGHDAD: 301 статей (было 42, ×5.18); намерения сотрудничать, переговоры; http://www.jpost.com/middle-east/article-917946
-- MALDIVE: 401 статей (было 114, ×3.14); переговоры, дипломатическое сотрудничество; https://banglamirrornews.com/2026/12/13/215904/
-- страна: Gambia: 308 статей (было 76, ×3.42); переговоры, материальное сотрудничество; https://www.intelligencer.ca/press-releases/globe-newswire/honest-eds-turkey-giveaway-returns-to-bloor-and-bathurst-11-years-to-the-day-after-its-final-run/
-- страна: Angola: 363 статей (было 120, ×2.74); переговоры, дипломатическое сотрудничество; https://www.mirror.co.uk/news/world-news/russia-sex-tourist-plot-drive-37972758
+## GDELT: резко выросло за 24 ч (файлов 189, нет 3)
+- страна: Australia: 13197 статей (было 6525, ×2.02); переговоры, заявления; https://www.bordermail.com.au/story/9408920/daughters-confront-monster-who-killed-their-mum/
+- страна: Ghana: 5789 статей (было 2062, ×2.79); заявления, переговоры; https://thebftonline.com/article/motoring-with-bob-roco-romeo-spiro-to-supply-electric-bikes-tricycles-under-green-mobility-programme
+- MIAMI: 5521 статей (было 2303, ×2.39); переговоры, намерения сотрудничать; https://www.ilfordrecorder.co.uk/news/national/26816441.burnham-insists-uk-will-not-stop-vetoing-emirati-candidate-new-un-chief/
+- страна: Liberia: 1423 статей (было 72, ×15.68); переговоры, дипломатическое сотрудничество; https://allafrica.com/stories/202612140356.html
+- страна: Germany: 4872 статей (было 2219, ×2.18); переговоры, заявления; https://wcti12.com/news/nation-world/peanut-the-squirrels-former-owner-released-after-nearly-two-months-in-ice-custody-new-york-lawsuit-mortgage-fraud-rrt
+- BRITAIN: 2886 статей (было 864, ×3.29); переговоры, угрозы; https://www.bridgwatermercury.co.uk/news/national/26816563.burnham-unreservedly-condemn-invasion-ukraine-meeting-putin/
+- INTELLIGENCE: 3232 статей (было 1286, ×2.49); заявления, переговоры; https://www.leaderlive.co.uk/news/national/26814645.uk-will-not-ready-war-1-000-days-parliamentary-group-warns/
+- MICROSOFT: 1521 статей (было 226, ×6.26); заявления, расследования; http://www.neworleanssun.com/news/279501766/indigo-reports-technical-disruptions-amid-global-microsoft-outage-as-azure-storage-issues-hit-multiple-regions
+- страна: Kenya: 3901 статей (было 1909, ×2.03); переговоры, заявления; https://thebftonline.com/article/motoring-with-bob-roco-romeo-spiro-to-supply-electric-bikes-tricycles-under-green-mobility-programme
+- страна: Netherlands: 2115 статей (было 625, ×3.31); намерения сотрудничать, переговоры; https://www.dutchnews.nl/2026/12/larens-famous-dikke-boom-oak-falls-after-more-than-450-years/
+- THE EU: 1548 статей (было 312, ×4.72); дипломатическое сотрудничество, переговоры; https://timesca.com/uzbekistan-anti-corruption-reforms-face-a-test-of-enforcement/
+- COMPANIES: 3089 статей (было 1438, ×2.13); переговоры, заявления; https://www.aol.com/articles/trump-media-shareholders-approve-fusion-183500000.html
+- страна: Kazakhstan: 1723 статей (было 460, ×3.63); переговоры, намерения сотрудничать; https://timesca.com/kazakhstan-digital-tenge-transfers-uae/
+- страна: Armenia: 1684 статей (было 441, ×3.7); намерения сотрудничать, переговоры; https://www.trend.az/scaucasus/armenia/4257672.html
+- страна: Kuwait: 1511 статей (было 346, ×4.18); боевые действия, неодобрение; https://www.wsls.com/news/world/2026/12/14/iran-claims-drone-attack-on-air-base-in-kuwait-used-by-the-us-military-and-other-mideast-news/
 
 ## GDELT: больше всего пишут
-- страна: United States: 66364 статей; переговоры, заявления
-- страна: India: 22334 статей; переговоры, заявления
-- страна: Israel: 15908 статей; переговоры, заявления
-- страна: United Kingdom: 15715 статей; переговоры, заявления
-- страна: Nigeria: 11179 статей; заявления, переговоры
-- страна: Canada: 11095 статей; переговоры, дипломатическое сотрудничество
-- страна: China: 10273 статей; переговоры, заявления
-- страна: Russia: 7166 статей; переговоры, заявления
-- страна: Australia: 6525 статей; переговоры, заявления
-- страна: Pakistan: 6447 статей; переговоры, заявления
-- страна: Iran: 5911 статей; переговоры, заявления
-- страна: Ukraine: 5262 статей; переговоры, заявления
-- страна: Ireland: 3809 статей; переговоры, дипломатическое сотрудничество
-- страна: Bangladesh: 3685 статей; переговоры, заявления
-- AFRICA: 3332 статей; переговоры, заявления
+- страна: United States: 103987 статей; переговоры, заявления
+- страна: India: 33207 статей; переговоры, заявления
+- страна: United Kingdom: 31195 статей; переговоры, заявления
+- страна: Israel: 19855 статей; переговоры, заявления
+- страна: China: 16606 статей; переговоры, заявления
+- страна: Nigeria: 16438 статей; заявления, переговоры
+- страна: Russia: 13295 статей; переговоры, неодобрение
+- страна: Australia: 13197 статей; переговоры, заявления
+- страна: Canada: 12832 статей; переговоры, заявления
+- страна: Iran: 8656 статей; переговоры, боевые действия
+- страна: Pakistan: 8653 статей; переговоры, заявления
+- страна: Ukraine: 8019 статей; переговоры, заявления
+- страна: Ghana: 5789 статей; заявления, переговоры
+- страна: France: 5776 статей; переговоры, заявления
+- MIAMI: 5521 статей; переговоры, намерения сотрудничать
 
 ## Википедия: интерес вырос
-- Anthony Joshua: 440358 просмотров (позавчера 109759, ×3.98)
-- Martin Bakole: 231750 просмотров (позавчера 29493, ×7.63)
-- Tyson Fury: 384550 просмотров (позавчера 113078, ×3.38)
-- Deontay Wilder: 215453 просмотров (позавчера 31604, ×6.64)
-- John Nellis: 85612 просмотров (позавчера 0, ×86.61)
-- 2026 Milwaukee Islamic Dawa Center shooting: 79982 просмотров (позавчера 0, ×80.98)
-- Wrestlepalooza (2026): 206907 просмотров (позавчера 48033, ×4.24)
-- MGI All Stars 2nd Edition: 58948 просмотров (позавчера 0, ×59.95)
-- Army–Navy Game: 57403 просмотров (позавчера 0, ×58.4)
-- Oleksandr Usyk: 171394 просмотров (позавчера 44190, ×3.81)
-- Beau Greaves: 53459 просмотров (позавчера 0, ×54.46)
-- Rosie Huntington-Whiteley: 52825 просмотров (позавчера 0, ×53.83)
-- Chris Rea: 50737 просмотров (позавчера 0, ×51.74)
-- Delta Goodrem: 50243 просмотров (позавчера 0, ×51.24)
-- Daniel Dubois: 75893 просмотров (позавчера 17491, ×4.16)
+- Lee Majors: 735726 просмотров (позавчера 0, ×736.73)
+- Deen Castronovo: 150053 просмотров (позавчера 0, ×151.05)
+- Farrah Fawcett: 105455 просмотров (позавчера 0, ×106.45)
+- Karen Velez: 104816 просмотров (позавчера 0, ×105.82)
+- Diego Lopes (fighter): 131677 просмотров (позавчера 10358, ×11.68)
+- Virat Kohli: 72817 просмотров (позавчера 0, ×73.82)
+- UFC 335: 211554 просмотров (позавчера 51907, ×4.02)
+- Dick Van Dyke: 130299 просмотров (позавчера 16392, ×7.55)
+- Rick Sanchez: 53627 просмотров (позавчера 0, ×54.63)
+- Slayyyter: 93621 просмотров (позавчера 9913, ×8.67)
+- Alex Pereira: 82706 просмотров (позавчера 9199, ×8.21)
+- Jeremiah Smith (American football): 77831 просмотров (позавчера 10255, ×7.0)
+- Charles Oliveira: 68881 просмотров (позавчера 11695, ×5.5)
+- Sergei Pavlovich: 60607 просмотров (позавчера 10842, ×5.2)
+- List of Heisman Trophy winners: 50117 просмотров (позавчера 8695, ×5.27)
 
 ## NewsAPI.ai: крупнейшие события
-- King Charles and Queen Camilla 'deeply saddened' as they send message after Serbia tragedy: 2375 статей
-- At Least 11 Killed in Serbia Explosions: What to Know: 933 статей
-- Former Catalan independence leader Carles Puigdemont returns to Spain from self-imposed exile: 710 статей
-- Lee Majors, Star of 'The Six Million Dollar Man,' Dies at 87: 629 статей
-- Belgian Prime Minister Resigns as Budget Woes Topple Government: 539 статей
-- Mamelodi Sundowns vs PSG: All to know about the Intercontinental Cup final: 532 статей
-- 'Trump made this proposal': Putin to join G20 summit remotely in Miami, United States: 469 статей
-- An Escaped Tiger Is Captured in India, Ending a Frantic Weeklong Search: 441 статей
-- FC Barcelona Versus Malaga Line Up: Top Meets Bottom: 410 статей
-- A star from Day 1, Jeremiah Smith found his voice and became an Ohio State legend in 2026: 397 статей
-- Pope Leo XIV To Make Ronald A. Hicks of New York a Cardinal: 376 статей
-- Premier League predictions: Chris Sutton v The Twang frontman Phil Etheridge - & AI: 359 статей
-- JD Vance to urge executives to expand profit-sharing amid AI boom to avert 'revolution': 326 статей
-- Trump working with Xi Jinping to help family of Jacky Liang visit US for funeral: 265 статей
-- Brazil's Olympic skiing champion Pinheiro Braathen wins World Cup giant slalom in French Alps: 251 статей
+- UK Leader Burnham Says He Would Call Out Putin Over Ukraine at G20: 1322 статей
+- Are Instagram and Facebook Down Amid Microsoft Outage? Here's What We Know: 1259 статей
+- Lee Majors, Star of 'The Six Million Dollar Man,' Dies at 87: 911 статей
+- Strong earthquake in northwest China kills at least 62 as rescuers largely complete their search: 903 статей
+- Could Christian Horner manage F1's 'impossible job' and take Ferrari back to the top?: 867 статей
+- Carney Won't Get a Trade Deal at the G20, but He Will Want to Get Close: 823 статей
+- IndiGo: More than 200 flights cancelled after global Microsoft Azure outage: 590 статей
+- Oct. 7 inquiry has all the tools to deliver a true verdict on one of Israel's greatest traumas: 530 статей
+- Raoni Metuktire, Amazonian Chief Who Defended Indigenous Rights, Has Died: 518 статей
+- Pope Leo XIV To Make Ronald A. Hicks of New York a Cardinal: 512 статей
+- Russia confirms Christmas and New Year ceasefires in Ukraine: 455 статей
+- Cash in Europe Gets a Makeover: It's Gone to the Birds.: 442 статей
+- Is AI a savior for newsrooms or a trust-killer? The journalism jury is out | Margaret Sullivan: 415 статей
+- Can the January transfer window save desperate Manchester United?: 412 статей
+- Will we see a Burrow-Mahomes sequel? Are AFC playoff teams set? Sorting Week 14 NFL overreactions: 398 статей

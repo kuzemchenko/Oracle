@@ -1,6 +1,14 @@
 {
- "дата": "2026-12-11",
+ "дата": "2026-12-14",
  "цены": {
+  "openai/gpt-6.3-astra": [
+   8e-06,
+   4e-05
+  ],
+  "openai/gpt-6.3-astra:batch": [
+   4e-06,
+   2e-05
+  ],
   "google/gemini-nano-banana-3": [
    1.5e-06,
    7.5e-06
@@ -14,8 +22,8 @@
    1.44e-07
   ],
   "qwen/qwen4-35b-a3b:tee": [
-   3.9e-08,
-   2.9e-07
+   2.9e-08,
+   1.75e-07
   ],
   "minimax/minimax-m4": [
    8e-07,
@@ -38,8 +46,8 @@
    3e-06
   ],
   "amazon/ergo-1.0:tee": [
-   7.65e-07,
-   2.385e-06
+   6.375e-07,
+   1.9875e-06
   ],
   "scaledown/toolcall:free": [
    0.0,
@@ -58,8 +66,8 @@
    1.5e-05
   ],
   "~moonshotai/kimi-pro-latest": [
-   2.403e-07,
-   8.1523e-06
+   2.3e-07,
+   8.1e-06
   ],
   "stepfun/step-5": [
    1e-06,
@@ -86,8 +94,8 @@
    1e-06
   ],
   "thinkingmachines/inkling-2-mini": [
-   6e-08,
-   2.4e-07
+   7.5e-08,
+   3e-07
   ],
   "thinkingmachines/inkling-2-mini:tee": [
    2.41e-08,
@@ -178,8 +186,8 @@
    1e-05
   ],
   "thinkingmachines/inkling-2-small": [
-   1.5e-07,
-   5e-07
+   3e-07,
+   1e-06
   ],
   "anthropic/claude-fable-5.2": [
    8e-06,
@@ -266,7 +274,7 @@
    2.5e-06
   ],
   "moonshotai/kimi-k3.1-pro": [
-   2.53e-07,
+   2.3e-07,
    8.1e-06
   ],
   "moonshotai/kimi-k3.1-pro:batch": [
@@ -278,8 +286,8 @@
    6e-07
   ],
   "deepseek/deepseek-v4.1-flash-1017": [
-   4.5e-08,
-   2.5e-07
+   3e-07,
+   1.2e-06
   ],
   "deepseek/deepseek-v4.1-flash-1017:batch": [
    3.5e-08,
@@ -294,7 +302,7 @@
    3e-06
   ],
   "reflection/beam-1.0-501b-a23b": [
-   3e-07,
+   2.5e-07,
    1e-06
   ],
   "prism-ml/ternary-bonsai-2-9b": [
@@ -490,8 +498,8 @@
    1.25e-06
   ],
   "~deepseek/deepseek-pro-latest": [
-   1.386e-07,
-   4.158e-07
+   5.5e-07,
+   2e-06
   ],
   "~deepseek/deepseek-flash-latest": [
    2.6e-08,
@@ -538,8 +546,8 @@
    1.8e-07
   ],
   "deepseek/deepseek-v4.1-flash": [
-   4.98e-08,
-   1.992e-07
+   5e-08,
+   4.8e-07
   ],
   "deepseek/deepseek-v4.1-flash:batch": [
    5e-08,
@@ -599,19 +607,19 @@
   ],
   "~z-ai/glm-flash-latest": [
    3.56e-08,
-   7.84e-08
+   8.15e-08
   ],
   "~z-ai/glm-flash-latest:tee": [
    8e-08,
    5e-07
   ],
   "qwen/qwen3.8-flash": [
-   1.13e-07,
-   3.82e-07
+   1.5e-07,
+   4.7e-07
   ],
   "z-ai/glm-5.3-flash": [
-   1.05e-07,
-   3.4e-07
+   7.4e-08,
+   2.4e-07
   ],
   "z-ai/glm-5.3-flash:batch": [
    2.3e-08,
@@ -654,15 +662,15 @@
    1.249e-06
   ],
   "qwen/qwen3.8-27b": [
-   6e-08,
-   1.96e-06
+   4.5e-07,
+   3e-06
   ],
   "qwen/qwen3.8-27b:batch": [
    1.6e-07,
    2e-06
   ],
   "qwen/qwen3.8-27b:tee": [
-   3.4e-08,
+   6e-08,
    1.25e-06
   ],
   "google/gemini-3.7-flash": [
@@ -694,8 +702,8 @@
    4.8e-06
   ],
   "nvidia/nemotron-3.5-lightning": [
-   2.5e-08,
-   1e-07
+   2e-08,
+   9e-08
   ],
   "nvidia/nemotron-3.5-lightning:free": [
    0.0,
@@ -710,8 +718,8 @@
    6e-07
   ],
   "meta/muse-glimmer-30b": [
-   3e-07,
-   1.2e-06
+   1.3e-07,
+   9e-07
   ],
   "meta/muse-glimmer-30b:batch": [
    2.4e-07,
@@ -774,12 +782,12 @@
    1.25e-06
   ],
   "thinkingmachines/inkling": [
-   1.25e-06,
-   5.0625e-06
+   1.2e-06,
+   5e-06
   ],
   "moonshotai/kimi-k3": [
-   1.92e-07,
-   1.59e-05
+   1.5e-06,
+   7.5e-06
   ],
   "moonshotai/kimi-k3:batch": [
    2.28e-06,
@@ -853,10 +861,6 @@
    3e-06,
    6e-06
   ],
-  "tencent/hy3": [
-   1.32e-07,
-   5.28e-07
-  ],
   "anthropic/claude-sonnet-5": [
    2e-06,
    1e-05
@@ -886,8 +890,8 @@
    1.2e-05
   ],
   "z-ai/glm-5.2": [
-   7e-09,
-   5.8e-06
+   6.2e-07,
+   2.42e-06
   ],
   "moonshotai/kimi-k2.7-code": [
    6.3e-07,
@@ -1026,8 +1030,8 @@
    9e-07
   ],
   "qwen/qwen3.6-27b": [
-   2.49e-07,
-   2.43e-06
+   3.2e-07,
+   3.2e-06
   ],
   "qwen/qwen3.6-27b:tee": [
    2.49e-07,
@@ -1050,8 +1054,8 @@
    1.5e-05
   ],
   "deepseek/deepseek-v4-pro": [
-   3.6011e-07,
-   1.5015e-06
+   8.88188e-07,
+   1.5069e-06
   ],
   "deepseek/deepseek-v4-flash": [
    9e-08,
@@ -1066,8 +1070,8 @@
    2e-05
   ],
   "moonshotai/kimi-k2.6": [
-   9.5e-07,
-   4e-06
+   6.5e-07,
+   3.41e-06
   ],
   "anthropic/claude-opus-4.7": [
    5e-06,
@@ -1078,24 +1082,24 @@
    1.25e-05
   ],
   "z-ai/glm-5.1": [
-   9.394e-07,
-   2.9524e-06
+   1.4e-06,
+   4.4e-06
   ],
   "z-ai/glm-5.1:tee": [
    9.4e-07,
    2.95e-06
   ],
   "google/gemma-4-26b-a4b-it": [
-   3.2878e-08,
-   1.20553e-07
+   9e-08,
+   2.7e-07
   ],
   "google/gemma-4-26b-a4b-it:free": [
    0.0,
    0.0
   ],
   "google/gemma-4-26b-a4b-it:tee": [
-   4.33e-08,
-   1.59e-07
+   3.2e-08,
+   1.17e-07
   ],
   "google/gemma-4-31b-it": [
    2e-07,
@@ -1178,8 +1182,8 @@
    2e-06
   ],
   "qwen/qwen3.5-9b": [
-   8.1e-08,
-   1.19e-07
+   8.3e-08,
+   1.22e-07
   ],
   "openai/gpt-5.4-pro": [
    3e-05,
@@ -1262,8 +1266,8 @@
    1.56e-06
   ],
   "qwen/qwen3.5-397b-a17b": [
-   4.5e-07,
-   3e-06
+   6e-07,
+   3.6e-06
   ],
   "minimax/minimax-m2.5": [
    3e-07,
@@ -1310,8 +1314,8 @@
    1.4e-05
   ],
   "z-ai/glm-4.7": [
-   4e-07,
-   1.75e-06
+   6e-07,
+   2.2e-06
   ],
   "google/gemini-3-flash-preview": [
    5e-07,
@@ -1441,10 +1445,6 @@
    2.5e-07,
    7.5e-07
   ],
-  "openai/gpt-5-image": [
-   1e-05,
-   1e-05
-  ],
   "google/gemini-2.5-flash-image": [
    3e-07,
    2.5e-06
@@ -1452,14 +1452,6 @@
   "qwen/qwen3-vl-30b-a3b-instruct": [
    1.5e-07,
    6e-07
-  ],
-  "openai/gpt-5-pro": [
-   1.5e-05,
-   0.00012
-  ],
-  "openai/gpt-5-pro:batch": [
-   7.5e-06,
-   6e-05
   ],
   "z-ai/glm-4.6": [
    5e-07,
@@ -1482,8 +1474,8 @@
    1.25e-06
   ],
   "qwen/qwen3-vl-235b-a22b-instruct": [
-   2.1e-07,
-   1.9e-06
+   2e-07,
+   8.8e-07
   ],
   "deepseek/deepseek-v3.1-terminus": [
    2.7e-07,
@@ -1513,25 +1505,13 @@
    1.25e-06,
    1e-05
   ],
-  "openai/gpt-5:batch": [
-   6.25e-07,
-   5e-06
-  ],
   "openai/gpt-5-mini": [
    2.5e-07,
    2e-06
   ],
-  "openai/gpt-5-mini:batch": [
-   1.25e-07,
-   1e-06
-  ],
   "openai/gpt-5-nano": [
    5e-08,
    4e-07
-  ],
-  "openai/gpt-5-nano:batch": [
-   2.5e-08,
-   2e-07
   ],
   "openai/gpt-oss-120b": [
    9e-08,
@@ -1625,10 +1605,6 @@
    7.5e-08,
    2e-07
   ],
-  "openai/o3-pro": [
-   2e-05,
-   8e-05
-  ],
   "google/gemini-2.5-pro-preview": [
    1.25e-06,
    1e-05
@@ -1652,14 +1628,6 @@
   "qwen/qwen3-32b": [
    8e-08,
    2.8e-07
-  ],
-  "openai/o3": [
-   2e-06,
-   8e-06
-  ],
-  "openai/o3:batch": [
-   1e-06,
-   4e-06
   ],
   "openai/gpt-4.1": [
    2e-06,
