@@ -238,8 +238,17 @@ def test_bare_ticker_branches_dropped_before_length_trim(tmp_path):
         return _offer(тема=name, почему_дальше=(long + extra)[:250], что_случилось=long[:250],
                       почему_рынок_не_видит=long[:250], что_опровергнет=long[:250],
                       круги=[long[:240], long[:240], long[:240]])
-    offers = [big("Сделка Tesla и роботы", " Выиграет TSLA.US."), big("Мелкие электромобили", " Выиграет RIVN.US."),
+    offers = [big("Сделка Tesla и роботы", " Выиграет ZZZQ.US."), big("Мелкие электромобили", " Выиграет QQZZ.US."),
               big("Облака Европы")]
     _, pr = _run(tmp_path, {"предложения": offers})
     assert pr["текст"] and "Облака Европы" in pr["текст"]
     assert sum(b["причина"] == "тикер без названия компании" for b in pr["брак"]) == 2
+
+
+def test_known_bare_ticker_gets_name_instead_of_drop(tmp_path):
+    """Испытатель 15.12: 09.12 и 14.12 «что покопать» не ушло — голые тикеры во всех ветках. Известные справочнику
+    бумаги теперь получают имя кодом, незнакомые по-прежнему отсеиваются."""
+    _, pr = _run(tmp_path, {"предложения": [_offer(почему_дальше="Выиграет CLF.US раньше всех.")]})
+    assert pr["текст"] and "Cleveland-Cliffs (CLF.US)" in pr["текст"]
+    _, pr2 = _run(tmp_path / "b", {"предложения": [_offer(почему_дальше="Выиграет ZZZQ.US раньше всех.")]})
+    assert pr2["текст"] is None

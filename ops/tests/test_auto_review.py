@@ -91,6 +91,8 @@ def test_watch_дедуп_состояний(tmp_path, monkeypatch):
     monkeypatch.setattr(AR.SEAL, "read_predictions",
                         lambda p=None: [json.loads(l) for l in open(p, encoding="utf-8")])
     j = _journals(tmp_path)                                 # засуха 11 дн., судов 1 (<4)
+    # испытатель 15.12: без этого тест читал БОЕВУЮ дорожную карту и падал, как только этап там буксует
+    monkeypatch.setattr(AR, "ROADMAP_STATE", tmp_path / "нет_карты.yaml")
     notices = tmp_path / "notices.jsonl"
     state = tmp_path / "state.json"
     r1 = AR.run_watch(notices_path=notices, state_path=state, now=NOW, push_age_days=None, **j)

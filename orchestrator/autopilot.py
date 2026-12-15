@@ -1474,6 +1474,8 @@ def human_reason(r):
     """Причина отказа простыми словами (для карточки «без ставки»)."""
     t = str(r or "")
     m = re.match(r"выигрыш/потеря ([\d.]+) < ([\d.]+)", t)
+    if m and float(m.group(1)) < 0.05:                 # испытатель 15.12: «выигрыш в 0,0 раза больше потери»
+        return "по расчёту выигрыша нет вовсе — цель не дальше точки выхода"
     if m:
         return (f"выигрыш всего в {float(m.group(1)):.1f} раза больше потери, а нужно не меньше чем в "
                 f"{float(m.group(2)):.0f}").replace(".", ",", 1)
@@ -1573,7 +1575,7 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
         f"Выход: цена {'упадёт' if c['направление'] == A.LONG else 'вырастет'} на {bet['L'] * 100:.0f}% от цены входа "
         f"(по последнему закрытию это около ${lv['выход']:.2f}) или тезис не сработал до {end}.",
         f"Главное возражение: {_sent(objection)} Судья: {_sent(judge_line)}",
-        "Чего не знаем: " + "; ".join(str(x) for x in unknown[:2]) + ".",
+        "Чего не знаем: " + "; ".join(str(x).strip().rstrip(".;") for x in unknown[:2]) + ".",   # без «нет.;» и «..»
         f"Как искал: просмотрено {counts['просмотрено']} {_plural(counts['просмотрено'], 'кандидат', 'кандидата', 'кандидатов')}, "
         f"{counts['разведка']} {_plural(counts['разведка'], 'изучен', 'изучены', 'изучено')}, "
         f"{counts['прочность']} {_plural(counts['прочность'], 'проверен', 'проверены', 'проверено')} на прочность, "
@@ -1589,11 +1591,30 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
     return "\n".join(lines)
 
 
+def _named(sym):
+    """«CLF (Cleveland-Cliffs)» — тикер владельцу только с именем (испытатель 15.12: «Ближе всех была CLF / UUP /
+    EWW» без названий). Имя — из курируемого словаря и фундаментала (ops/bot_reports), не выдумывается."""
+    base = str(sym or "").split("_")[0]
+    short = base.split(".")[0]
+    full = base if "." in base else base + ".US"
+    try:
+        try:
+            from ops import bot_reports as _BR
+        except ImportError:
+            import bot_reports as _BR
+        name = _BR._asset_human(full)[0]
+    except Exception:                                      # noqa: BLE001
+        name = None
+    if not name or name in (full, short):
+        return f"{short} (компанию не опознал)"
+    return f"{short} ({name})"
+
+
 def no_bet_text(day, counts, closest, reason, journal=None, mode=None):
     n = counts["просмотрено"]
     s = (f"Идея дня, {_ru_date(day)}: ставки нет. Просмотрено {n} {_plural(n, 'кандидат', 'кандидата', 'кандидатов')}, "
          f"изучено {counts['разведка']}.\n")
-    s += (f"Ближе всех была {closest.split('_')[0].split('.')[0]}: {human_reason(reason)}.\n" if closest else
+    s += (f"Ближе всех была {_named(closest)}: {human_reason(reason)}.\n" if closest else
           "Ни один кандидат не дошёл до расчёта ставки.\n")
     s += "Ставка с отрицательным ожиданием не записывается даже на бумагу.\n"
     line = budget_line(mode)

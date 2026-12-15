@@ -346,6 +346,40 @@ def render(pr):
     return "\n".join(out)
 
 
+def _known_name(ticker):
+    """Имя бумаги только из курируемого словаря и фундаментала (ops/bot_reports); незнакомца не называем (П8)."""
+    try:
+        import bot_reports as BR
+        name = BR._asset_human(ticker)[0]
+    except Exception:                                          # noqa: BLE001
+        return None
+    return name if name and name != ticker else None
+
+
+def name_bare_tickers(o):
+    """«Выиграет ZIM.US» → «Выиграет ZIM Integrated Shipping (ZIM.US)», если имя известно справочнику. Голый тикер с
+    неизвестным именем остаётся — его ветку отсеет проверка подачи. Меняет только текстовые поля ветки."""
+    import presentation_lint as PL
+
+    def fix(t):
+        if not isinstance(t, str):
+            return t
+        def rep(m):
+            before = t[max(0, m.start() - 2):m.start()]
+            if before.endswith("("):
+                return m.group(0)
+            name = _known_name(m.group(0))
+            return f"{name} ({m.group(0)})" if name else m.group(0)
+        return PL._TICKER_RE.sub(rep, t)
+
+    for k, v in list(o.items()):
+        if isinstance(v, str):
+            o[k] = fix(v)
+        elif isinstance(v, list):
+            o[k] = [fix(x) for x in v]
+    return o
+
+
 def lint(text):
     import presentation_lint as PL
     viol = PL.lint_for_user(text, max_len=MAX_LEN)
@@ -458,6 +492,7 @@ def run(mode="auto", now=None, client=None, menu=None, attention_daily=None, att
     import presentation_lint as PL
     keep = []
     for o in pr["предложения"]:
+        name_bare_tickers(o)                        # испытатель 15.12: 09.12 и 14.12 не ушло ничего — имя из справочника
         if PL._bare_tickers(render({"предложения": [o]})):
             pr["брак"].append({"тема": o.get("тема"), "причина": "тикер без названия компании"})
         else:

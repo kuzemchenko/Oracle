@@ -565,3 +565,11 @@ def test_non_string_address_is_a_gap_not_a_crash():
 def test_one_price_scale_for_selection():
     assert AP._one_scale(("2026-12-01", 102.0, 98.0, 100.0, 10, 50.0)) == ("2026-12-01", 51.0, 49.0, 50.0, 10)
     assert AP._one_scale(("2026-12-01", 102.0, 98.0, 100.0, 10, None)) == ("2026-12-01", 102.0, 98.0, 100.0, 10)
+
+
+def test_no_bet_names_ticker_and_no_zero_ratio():
+    """Испытатель 15.12: «Ближе всех была CLF: выигрыш всего в 0,0 раза больше потери» — без имени и с нулём."""
+    from orchestrator import autopilot as _AP
+    t = _AP.no_bet_text("2026-12-09", {"просмотрено": 15, "разведка": 0}, "CLF.US_L", "выигрыш/потеря 0.0 < 2")
+    assert "CLF (Cleveland-Cliffs)" in t and "0,0 раза" not in t and "выигрыша нет вовсе" in t
+    assert "(компанию не опознал)" in _AP._named("ZZZQ.US_L")
