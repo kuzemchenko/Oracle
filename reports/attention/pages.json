@@ -117,6 +117,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-09"
  },
+ "ADYEY.US": {
+  "name": "Adyen NV",
+  "page": "Adyen",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-15"
+ },
  "AEM.US": {
   "name": "Agnico Eagle Mines Limited",
   "page": "Agnico_Eagle_Mines",
@@ -1882,6 +1889,13 @@
   "page": null,
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-10"
+ },
+ "FICO.US": {
+  "name": "Fair Isaac Corporation",
+  "page": "Fair_Isaac",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-15"
  },
  "FIS.US": {
   "name": "Fidelity National Information Services Inc",
