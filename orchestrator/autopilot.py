@@ -1546,8 +1546,40 @@ def budget_line(mode, cfg=None):
     return None
 
 
-def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, journal=None, mode=None):
+def _pct1(x):
+    return f"{x * 100:+.1f}%".replace("+-", "−").replace("-", "−").replace(".", ",")
+
+
+def three_outcomes_on():
+    """Флаг autopilot_three_outcomes в config/presentation.yaml (правило 01.11: образец → «ок» владельца → флаг)."""
+    try:
+        import yaml
+        cfg = yaml.safe_load((ROOT / "config" / "presentation.yaml").read_text(encoding="utf-8")) or {}
+    except Exception:                                            # noqa: BLE001 — нет конфига = прежняя строка
+        return False
+    return bool(cfg.get("autopilot_three_outcomes"))
+
+
+def bet_line(bet, end, three=False):
+    """Строка «Ставка». Q-подача-шанса-автопилота (испытатель 15.12): одно число «шанс около 10%, выигрыш +5%, потеря −2%»
+    читается как убыточная ставка (10%×5% < 90%×2%), хотя код считал ТРИ исхода — цель, выход по стопу и срок без цели
+    со своим средним результатом. При флаге показываем все три и итоговое ожидание после издержек (числа — код)."""
+    ratio = str(round(bet["отношение"], 1)).replace(".", ",")
+    keys = ("p", "p_выход", "p_срок", "срок_средний_результат", "E")
+    if three and all(isinstance(bet.get(k), (int, float)) for k in keys):
+        return (f"Ставка — три исхода: цель {_pct(bet['W'])} — около {bet['p'] * 100:.0f}%; выход по стопу "
+                f"{_pct(-bet['L'])} — около {bet['p_выход'] * 100:.0f}%; к {end} без цели — около "
+                f"{bet['p_срок'] * 100:.0f}%, в среднем {_pct1(bet['срок_средний_результат'])}. "
+                f"В среднем на ставку после издержек {_pct1(bet['E'])}. Выигрыш больше потери в {ratio} раза.")
+    return (f"Ставка: шанс около {bet['p'] * 100:.0f}%. Выигрыш {_pct(bet['W'])}, потеря {_pct(-bet['L'])}. "
+            f"Выигрыш больше потери в {ratio} раза.")
+
+
+def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, journal=None, mode=None,
+              three_outcomes=None):
     """Карточка дня (ТЗ «Что получает Максим»). Числа — код; фразы — редактор (words) или запасной текст кода."""
+    if three_outcomes is None:
+        three_outcomes = three_outcomes_on()
     k, bet, grade, word = pick
     st = ideas[k]
     c = st["c"]
@@ -1570,8 +1602,7 @@ def card_text(day, pick, ideas, counts, spent, *, words=None, economy=False, jou
         "",
         f"Что: ставка на {side} {sym} ({what}). Срок до {end}.",
         f"Почему: {_sent(why)}",
-        f"Ставка: шанс около {bet['p'] * 100:.0f}%. Выигрыш {_pct(bet['W'])}, потеря {_pct(-bet['L'])}. "
-        f"Выигрыш больше потери в {str(round(bet['отношение'], 1)).replace('.', ',')} раза.",
+        bet_line(bet, end, three_outcomes),
         f"Выход: цена {'упадёт' if c['направление'] == A.LONG else 'вырастет'} на {bet['L'] * 100:.0f}% от цены входа "
         f"(по последнему закрытию это около ${lv['выход']:.2f}) или тезис не сработал до {end}.",
         f"Главное возражение: {_sent(objection)} Судья: {_sent(judge_line)}",
