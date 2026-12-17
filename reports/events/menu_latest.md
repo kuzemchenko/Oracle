@@ -1,99 +1,97 @@
-# Меню событий — 2026-12-16T21:00:02+00:00
+# Меню событий — 2026-12-17T21:00:05+00:00
 
 Что это: сырьё для режима «Круги на воде» — о чём больше всего пишет мировая пресса, что резко выросло за сутки, к чему вырос интерес людей. Выбор 3–5 событий и «почему горячее» — в разговоре.
 
-## Рынок: резкие движения (цены закрытия на 2026-12-15)
+## Рынок: резкие движения (цены закрытия на 2026-12-16)
 Как читать: резкое движение — ход за день или за 5 торговых дней не меньше 3 обычных колебаний этой же бумаги за последний год и не меньше 2%. Считает код по базе котировок. Заголовки — из базы новостей за 5 дней: они показывают, что пишут о бумаге, а причину движения не доказывают.
-Измерено бумаг и фондов: 804; резкое движение у 36 (вниз 36, вверх 0).
+Измерено бумаг и фондов: 809; резкое движение у 27 (вниз 24, вверх 3).
 
 Широкий рынок:
-- фонд широкого рынка США S&P 500 (SPY.US) — без резких движений: за день −1.3% — это 1.3 обычного дневного колебания; за 5 торговых дней −4.9% — это 2.6 обычного недельного колебания
-- фонд крупных технологических компаний Nasdaq 100 (QQQ.US) — без резких движений: за день −0.8% — это 0.6 обычного дневного колебания; за 5 торговых дней −3.6% — это 1.2 обычного недельного колебания
+- фонд широкого рынка США S&P 500 (SPY.US) — без резких движений: за день +1.1% — это 1.1 обычного дневного колебания; за 5 торговых дней −4.0% — это 2.1 обычного недельного колебания
+- фонд крупных технологических компаний Nasdaq 100 (QQQ.US) — без резких движений: за день +2.0% — это 1.3 обычного дневного колебания; за 5 торговых дней −2.3% — это 0.7 обычного недельного колебания
 
-Секторы (резкое движение у 1 из 16):
-- фонд сектора «финансы» (XLF.US) — РЕЗКОЕ, вниз: за день −1.6% — это 1.6 обычного дневного колебания; за 5 торговых дней −6.3% — это 3.2 обычного недельного колебания
-  - «South Korean Won Falls 1% as Investors Sell Tech, Bank Stocks» — https://www.bloomberg.com/news/articles/2026-12-16/south-korean-won-falls-1-as-investors-sell-tech-bank-stocks
-  - «Big banks, Aussie dollar slide drag ASX down» — https://www.news24.com.au/latest/australian-dollar-hits-12month-low-as-banks-and-miners-drag-down-asx/news-story/26270c935c8533e4c487fc1e0f5e49bd
-- без резких движений: технологии, чипы и оборудование для них, кибербезопасность, нефть и газ, добыча нефти и газа, электроэнергетика и коммунальные, промышленность, оборона и авиакосмос, сырьё и материалы, редкоземельные и критические металлы, уран и атомное топливо, здравоохранение, товары не первой необходимости, товары повседневного спроса, недвижимость
+Секторы (резкое движение у 0 из 16):
+- без резких движений: технологии, чипы и оборудование для них, кибербезопасность, нефть и газ, добыча нефти и газа, электроэнергетика и коммунальные, промышленность, оборона и авиакосмос, сырьё и материалы, редкоземельные и критические металлы, уран и атомное топливо, финансы, здравоохранение, товары не первой необходимости, товары повседневного спроса, недвижимость
 
-Отдельные компании (резкое движение у 11 из 614; показаны 6 самых сильных):
-- MetLife (MET.US) — РЕЗКОЕ, вниз: за день −3.1% — это 2.0 обычного дневного колебания; за 5 торговых дней −14.3% — это 4.9 обычного недельного колебания
+Отдельные компании (резкое движение у 13 из 618; показаны 6 самых сильных):
+- Jabil (JBL.US) — РЕЗКОЕ, вверх: за день +21.0% — это 6.7 обычного дневного колебания; за 5 торговых дней +19.7% — это 3.1 обычного недельного колебания
+  - причина в базе новостей не найдена
+- Cogent Communications (CCOI.US) — РЕЗКОЕ, вверх: за день +36.7% — это 6.0 обычного дневного колебания; за 5 торговых дней +13.7% — это 1.1 обычного недельного колебания
+  - причина в базе новостей не найдена
+- MetLife (MET.US) — РЕЗКОЕ, вниз: за день +0.8% — это 0.5 обычного дневного колебания; за 5 торговых дней −13.2% — это 4.5 обычного недельного колебания
   - «Schiff and Warren Warn of AI Spending Bubble and Potential Taxpayer Bailouts - Meta Platforms (NASDAQ:MET» — https://www.benzinga.com/markets/tech/26/12/64101639/lawmakers-warn-ai-investment-bubble-taxpayer-bailout-risks
-- Stem (STEM.US) — РЕЗКОЕ, вниз: за день −37.9% — это 4.9 обычного дневного колебания; за 5 торговых дней — не измерено
-  - «دائرة الابتكار العلمي والذكاء الاصطناعي، تنظم ملتقى التميز في STEM عُمان، تحت شعار "معًا.. نكتشف ونبتكر ونتميز"، )» — https://home.moe.gov.om/ar/topics/15/show/13814
-- FLEX LNG (FLNG.US) — РЕЗКОЕ, вниз: за день −5.9% — это 3.3 обычного дневного колебания; за 5 торговых дней −17.5% — это 4.5 обычного недельного колебания
-  - «Samsung pursues new FLNG model to keep ahead of buoyant demand» — https://www.upstreamonline.com/rigs-and-vessels/samsung-pursues-new-flng-model-to-keep-ahead-of-buoyant-demand/2-1-2083332
-  - «Flex LNG (FLNG) and Its Peers Head to Head Comparison» — https://www.dailypolitical.com/2026/12/11/flex-lng-flng-and-its-peers-head-to-head-comparison.html
-  - «$FLNG | (#FLNG) and the Role of Price-Sensitive Allocations (FLNG)» — https://news.stocktradersdaily.com/news_release/43/FLNG_and_the_Role_of_Price-Sensitive_Allocations_121126120402_1796965442.html
-- Albertsons Companies (ACI.US) — РЕЗКОЕ, вниз: за день −11.2% — это 4.5 обычного дневного колебания; за 5 торговых дней −14.5% — это 2.8 обычного недельного колебания
+- The Hain Celestial (HAIN.US) — РЕЗКОЕ, вниз: за день −29.1% — это 4.3 обычного дневного колебания; за 5 торговых дней — не измерено
   - причина в базе новостей не найдена
-- Virtu Financial (VIRT.US) — РЕЗКОЕ, вниз: за день −10.6% — это 4.2 обычного дневного колебания; за 5 торговых дней −17.2% — это 2.9 обычного недельного колебания
+- Prudential Financial (PRU.US) — РЕЗКОЕ, вниз: за день +0.6% — это 0.4 обычного дневного колебания; за 5 торговых дней −11.5% — это 3.8 обычного недельного колебания
   - причина в базе новостей не найдена
-- Prudential Financial (PRU.US) — РЕЗКОЕ, вниз: за день −2.6% — это 1.7 обычного дневного колебания; за 5 торговых дней −11.9% — это 3.9 обычного недельного колебания
-  - причина в базе новостей не найдена
+- Pfizer (PFE.US) — РЕЗКОЕ, вниз: за день −4.1% — это 3.0 обычного дневного колебания; за 5 торговых дней −10.1% — это 3.7 обычного недельного колебания
+  - «Pancreatic Cancer Precision Medicine Market Forecast to Grow from $712.47 Million (2025) to $2.88 Billion by 2034, Profiling AstraZeneca,…» — https://www.globenewswire.com/news-release/2026/12/16/3423104/0/en/Pancreatic-Cancer-Precision-Medicine-Market-Forecast-to-Grow-from-712-47-Million-2025-to-2-88-Billion-by-2034-Profiling-AstraZeneca-Pfizer-Novartis-5-Other-Key-Players.html
 
-Другие фонды (резкое движение у 24 из 172; показаны 2 самых сильных):
-- фонд iShares MSCI Emerging Markets Asia ETF (EEMA.US) — РЕЗКОЕ, вниз: за день −17.3% — это 9.9 обычного дневного колебания; за 5 торговых дней −20.0% — это 5.7 обычного недельного колебания
+Другие фонды (резкое движение у 14 из 173; показаны 2 самых сильных):
+- фонд iShares MSCI Emerging Markets Asia ETF (EEMA.US) — РЕЗКОЕ, вниз: за день +2.1% — это 1.0 обычного дневного колебания; за 5 торговых дней −19.0% — это 5.5 обычного недельного колебания
   - причина в базе новостей не найдена
-- фонд iShares India 50 ETF (INDY.US) — РЕЗКОЕ, вниз: за день −6.1% — это 6.0 обычного дневного колебания; за 5 торговых дней −5.5% — это 2.4 обычного недельного колебания
+- фонд iShares MSCI United Kingdom ETF (EWU.US) — РЕЗКОЕ, вниз: за день −1.1% — это 1.0 обычного дневного колебания; за 5 торговых дней −7.9% — это 4.1 обычного недельного колебания
   - причина в базе новостей не найдена
 
 Ход измерен не полностью из-за разрыва в ряду цен (похоже на дробление акций без поправки прежних цен): Blink Charging (BLNK.US), The Hain Celestial (HAIN.US), Stem (STEM.US)
 
-## GDELT: резко выросло за 24 ч (файлов 189, нет 3)
-- страна: Belarus: 3005 статей (было 1089, ×2.73); переговоры, намерения сотрудничать; https://www.darlingtonandstocktontimes.co.uk/news/national/26821794.hundreds-prisoners-war-exchanged-russia-ukraine/
-- UKRAINIAN: 3287 статей (было 1632, ×2.0); переговоры, дипломатическое сотрудничество; https://www.darlingtonandstocktontimes.co.uk/news/national/26821794.hundreds-prisoners-war-exchanged-russia-ukraine/
-- BORDER PATROL AGENT: 1294 статей (было 228, ×5.3); боевые действия, принуждение; https://www.capjournal.com/news/minnesota/federal-agent-charged-with-murder-in-fatal-shooting-of-alex-pretti
-- MINNESOTA: 1959 статей (было 765, ×2.52); боевые действия, принуждение; https://www.wgal.com/article/minnesota-prosecutor-charges-jesus-ochoa-alex-pretti-death/74711891
-- ENVOY: 1025 статей (было 187, ×5.05); переговоры, дипломатическое сотрудничество; https://wpde.com/news/nation-world/president-donald-trump-envoys-witkoff-kushner-oversee-massive-russia-ukraine-prisoner-swap-putin-zelenskyy-moscow-kyiv-war-mediation-belarus-holiday-ceasefire
-- MINNEAPOLIS: 1230 статей (было 351, ×3.37); боевые действия, принуждение; https://www.capjournal.com/news/minnesota/federal-agent-charged-with-murder-in-fatal-shooting-of-alex-pretti
-- BOSS: 1344 статей (было 565, ×2.33); переговоры, неодобрение; https://www.bracknellnews.co.uk/news/national/26821884.andy-burnham-warns-ai-stop-people-withdrawing-cash-bank/
-- NEW MEXICO: 813 статей (было 275, ×2.82); неодобрение, переговоры; https://hits961.iheart.com/content/2026-12-16-new-charges-filed-against-actor-timothy-busfield/
-- страна: Eritrea: 583 статей (было 132, ×3.97); переговоры, принуждение; https://www.africa-newsroom.com/press/eritrea-golden-jubilee-commemoration-of-revolution-school-1
-- ROMANIAN: 459 статей (было 102, ×3.93); заявления, отказ; https://www.romaniapress.com/news=198843
-- CHANDIGARH: 479 статей (было 140, ×3.12); боевые действия, переговоры; https://www.moneycontrol.com/news/india/punjab-congress-leader-kamal-kishore-shot-dead-in-chandigarh-14105406.html
-- страна: Bosnia-Herzegovina: 239 статей (было 10, ×8.63); переговоры, намерения сотрудничать; https://www.justsecurity.org/167212/myanmar-judgment-changes-law-genocide/
-- OREGON: 699 статей (было 333, ×2.04); переговоры, заявления; https://dailyastorian.com/2026/12/16/letter-to-the-editor-8/
-- FOREIGN NATIONAL: 589 статей (было 243, ×2.32); заявления, переговоры; https://www.aol.com/articles/nvidia-ceo-huang-disclosed-more-004017000.html
-- ARMENIAN: 674 статей (было 319, ×2.05); переговоры, дипломатическое сотрудничество; https://en.apa.az/europe/four-armenians-arrested-in-us-over-suspected-3-million-cargo-theft-and-illegal-resale-scheme-542704
+## GDELT: резко выросло за 24 ч (файлов 190, нет 2)
+- BAHAMA: 1177 статей (было 337, ×3.35); переговоры, намерения сотрудничать; https://700wlw.iheart.com/content/2026-12-17-ntsb-releases-preliminary-report-into-deadly-florida-plane-crash/
+- ALBERTA: 668 статей (было 123, ×4.81); переговоры, намерения сотрудничать; https://newsroomamerica.com/tag/canadian_senate
+- страна: Peru: 1262 статей (было 542, ×2.28); переговоры, дипломатическое сотрудничество; https://www.koreaherald.com/article/10972132
+- страна: Samoa: 648 статей (было 124, ×4.64); переговоры, дипломатическое сотрудничество; https://www.samoaobserver.ws/category/samoa/123677
+- NATO: 1252 статей (было 605, ×2.04); переговоры, намерения сотрудничать; http://www.gazettextra.com/news/nation_world/finland-says-russian-intelligence-targeted-government-workers-signal-accounts/article_6750b0ee-762e-5d9d-8e36-cb7355ff3c0d.html
+- страна: South Sudan: 1025 статей (было 473, ×2.12); переговоры, неодобрение; https://www.unocha.org:443/news/todays-top-news-yemen-occupied-palestinian-territory-somalia-south-sudan-democratic-republic
+- JETBLUE: 344 статей (было 20, ×9.1); ухудшение отношений (санкции, разрыв), переговоры; https://97kicksfm.iheart.com/content/2026-12-17-over-25-of-flights-were-delayed-last-december-these-airlines-had-the-most-delays/
+- NEPALI: 586 статей (было 191, ×2.87); боевые действия, заявления; https://ianslive.in/nepal-confirms-four-peacekeepers-killed-in-syria-attack-11-injured--20261217103352
+- страна: Guyana: 854 статей (было 407, ×2.05); дипломатическое сотрудничество, заявления; https://www.euro-petrole.com/sbm-offshore-awarded-contracts-for-the-longtail-fpso-in-guyana-n-i-31147
+- страна: Grenada: 349 статей (было 63, ×4.45); переговоры, заявления; https://www.aol.com/articles/norwegian-cruise-ship-rescues-person-164305000.html
+- страна: Djibouti: 560 статей (было 222, ×2.4); переговоры, помощь; http://www.caribbeanherald.com/news/279508365/four-crew-members-missing-after-tanker-sinks-following-attack-off-djibouti
+- SETTLER: 565 статей (было 227, ×2.37); заявления, принуждение; https://www.ghanamma.com/2026/12/17/israels-new-government-condemned-for-advancing-plans-for-3000-settler-homes/
+- страна: Malta: 676 статей (было 324, ×2.02); переговоры, заявления; https://cbs6albany.com/news/local/new-york-state-police-open-new-saratoga-barracks-in-malta-new-facility-saratoga-barracks-dunning-street-state-route-9-county-communities-surrounding-communities-cbs6-wrgb
+- GENERAL ASSEMBLY: 550 статей (было 241, ×2.18); дипломатическое сотрудничество, призывы; https://www.news4jax.com/news/world/2026/12/16/with-time-running-out-un-fails-to-agree-on-a-successor-to-guterres-for-the-11th-time/
+- FIRST LADY: 577 статей (было 268, ×2.07); переговоры, дипломатическое сотрудничество; https://www.myjoyonline.com/first-lady-consoles-families-of-jema-gas-tanker-explosion-victims/
 
 ## GDELT: больше всего пишут
-- страна: United States: 168790 статей; переговоры, заявления
-- страна: India: 32905 статей; переговоры, заявления
-- страна: United Kingdom: 32162 статей; переговоры, заявления
-- страна: China: 18439 статей; переговоры, заявления
-- страна: Russia: 17492 статей; переговоры, заявления
-- страна: Israel: 16421 статей; переговоры, заявления
-- страна: Canada: 16080 статей; переговоры, заявления
-- страна: Australia: 15680 статей; переговоры, заявления
-- страна: Ukraine: 15398 статей; переговоры, уступки
-- страна: Nigeria: 12645 статей; заявления, переговоры
-- страна: Pakistan: 9190 статей; переговоры, заявления
-- страна: Iran: 7438 статей; переговоры, заявления
-- страна: Ghana: 7338 статей; переговоры, заявления
-- THE US: 6546 статей; переговоры, намерения сотрудничать
-- страна: France: 6243 статей; переговоры, заявления
+- страна: United States: 165515 статей; переговоры, заявления
+- страна: India: 34081 статей; переговоры, заявления
+- страна: United Kingdom: 30630 статей; переговоры, заявления
+- страна: China: 20830 статей; переговоры, заявления
+- страна: Israel: 19899 статей; переговоры, заявления
+- страна: Canada: 18319 статей; переговоры, заявления
+- страна: Australia: 15868 статей; переговоры, заявления
+- страна: Nigeria: 14931 статей; переговоры, заявления
+- страна: Russia: 12695 статей; переговоры, заявления
+- страна: Ukraine: 11202 статей; переговоры, заявления
+- страна: Iran: 8624 статей; переговоры, заявления
+- страна: Pakistan: 8434 статей; переговоры, заявления
+- страна: Ghana: 6925 статей; заявления, переговоры
+- страна: France: 6880 статей; переговоры, заявления
+- THE US: 5970 статей; переговоры, дипломатическое сотрудничество
 
 ## Википедия: интерес вырос
-- Avengers: Doomsday: 595017 просмотров (позавчера 193043, ×3.07)
-- Raoni Metuktire: 85061 просмотров (позавчера 9232, ×8.41)
-- King (2026 film): 108216 просмотров (позавчера 23744, ×4.41)
-- Jeff Bezos: 124754 просмотров (позавчера 59370, ×2.08)
-- Warren Buffett: 81524 просмотров (позавчера 30648, ×2.61)
+- Ah Meng: 383741 просмотров (позавчера 0, ×384.74)
+- Avengers: Doomsday: 1499071 просмотров (позавчера 595017, ×2.52)
+- Bucky Irving: 160013 просмотров (позавчера 22320, ×6.9)
+- Anna Anderson: 61643 просмотров (позавчера 0, ×62.64)
+- Anna's Archive: 174912 просмотров (позавчера 44399, ×3.87)
+- James McConnell (footballer, born 2004): 54212 просмотров (позавчера 0, ×55.21)
+- Avengers: Secret Wars: 163040 просмотров (позавчера 53871, ×2.99)
+- Robert Downey Jr.: 83047 просмотров (позавчера 34132, ×2.39)
 
 ## NewsAPI.ai: крупнейшие события
-- Paris St-Germain 2-0 Mamelodi Sundowns: European champions win Intercontinental Cup: 1044 статей
-- With Each Pro-Russia Move by Trump, Ukrainians' Faith in Talks Evaporates: 1005 статей
-- Colombia expels Cuban, Nicaraguan diplomats on deadline as Trump warns of 'failed nation': 701 статей
-- Israeli Fire Kills Two Peacekeepers in Southern Syria, U.N. Says: 693 статей
-- Common goals fuel the new India-EU bonhomie: 639 статей
-- Trump's Envoys, Witkoff and Kushner, Observe Russia-Ukraine Prisoner Swap: 599 статей
-- New York Attorney General Letitia James investigating Nvidia, source says: 574 статей
-- Minnesota Charges Immigration Agent With Murder: 573 статей
-- El Al and Endeavor Air planes clip tails at New York's JFK: 555 статей
-- Queen Camilla May Not Be Prince Harry's Royal Roadblock After All -- Author: 498 статей
-- Tesla's self-driving features approved for whole of EU: 491 статей
-- Harry Brook's request to pursue £3.9m Pakistan T20 league deal rejected by ECB: 484 статей
-- Equestrian, field hockey, water polo among nine Olympic sports at risk of being cut for 2032: 448 статей
-- Brazil, Canada And Mexico Launch New Strategic Partnership At G20 Summit: 403 статей
-- The Coca-Cola Company Elects Howard G. Buffett to Board of Directors, Increasing Board Size to 13: 400 статей
+- House Is Set to Vote on Overriding Trump's Veto of Epstein Bill: Live Updates: 2529 статей
+- Lutnick Blames Everyone but Himself for Advanced Chips Being Sold to China: 975 статей
+- Initial IDF probe of Syria strike finds shell deviated almost a mile from target, reason unclear: 853 статей
+- TikTok Fined a Record $2 Billion in Europe Over 'Addictive Design': 820 статей
+- Lutnick Says Indictments Coming for Alice Huang and Kang Wei: 688 статей
+- ECB December Meeting: Rate Expectations and Their Potential Implications for the E: 643 статей
+- India coal mine blast toll rises to 18, hopes of survivors fade: 558 статей
+- UK Announces New Household Fee for BBC as Viewers Head Elsewhere: 549 статей
+- Google Agrees to Pay $1 Billion and Let Students Search Online Without A.I.: 525 статей
+- Brazil backs Infantino's FIFA re-election bid: 509 статей
+- Cristiano Ronaldo Scripts History, Matches 89-Year-Old World Record With Al-Nassr Brace: 497 статей
+- What Is the UK's House of Lords and Why Does Burnham Want to Abolish It?: 461 статей
+- EU prosecutors raid Madrid HQ of far-right Vox party amid fraud inquiry: 400 статей
+- HBO 'Harry Potter' series draws early criticism for blending real-world figures into wizard lore: 353 статей
+- Another Jensen Huang Bombshell: 348 статей

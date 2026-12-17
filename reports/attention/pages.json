@@ -159,6 +159,12 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-09"
  },
+ "AGNC.US": {
+  "name": "AGNC Investment Corp.",
+  "page": null,
+  "почему": "страница с таким именем в Википедии не нашлась",
+  "проверено": "2026-12-17"
+ },
  "AIG.US": {
   "name": "American International Group Inc",
   "page": "American_International_Group",
@@ -3059,6 +3065,12 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-12"
  },
+ "MBB.US": {
+  "name": "iShares MBS ETF",
+  "page": null,
+  "почему": "тип ETF — у фонда нет «страницы толпы»",
+  "проверено": "2026-12-17"
+ },
  "MCD.US": {
   "name": "McDonald’s Corporation",
   "page": "McDonald’s",
@@ -3249,6 +3261,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-12"
  },
+ "MSI.US": {
+  "name": "Motorola Solutions Inc",
+  "page": "Motorola_Solutions",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-17"
+ },
  "MSTR.US": {
   "name": "Strategy Inc",
   "page": "Strategy",
@@ -3389,6 +3408,13 @@
   "page": null,
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-12"
+ },
+ "NLY.US": {
+  "name": "Annaly Capital Management, Inc.",
+  "page": "Annaly_Capital_Management",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-17"
  },
  "NNE.US": {
   "name": "Nano Nuclear Energy Inc. Common Stock",
@@ -3674,6 +3700,12 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-12-12"
  },
+ "PFSI.US": {
+  "name": "PennyMac Finl Svcs Inc",
+  "page": null,
+  "почему": "страница с таким именем в Википедии не нашлась",
+  "проверено": "2026-12-17"
+ },
  "PG.US": {
   "name": "Procter & Gamble Company",
   "page": "Procter_&_Gamble_Company",
@@ -3908,6 +3940,13 @@
   "page": null,
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-12"
+ },
+ "RF.US": {
+  "name": "Regions Financial Corporation",
+  "page": "Regions_Financial",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-17"
  },
  "RGA.US": {
   "name": "Reinsurance Group of America",
@@ -4532,6 +4571,13 @@
   "type": "Common Stock",
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-13"
+ },
+ "TENB.US": {
+  "name": "Tenable Holdings Inc",
+  "page": "Tenable_Holdings",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-17"
  },
  "TER.US": {
   "name": "Teradyne Inc",
