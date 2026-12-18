@@ -573,3 +573,10 @@ def test_no_bet_names_ticker_and_no_zero_ratio():
     t = _AP.no_bet_text("2026-12-09", {"просмотрено": 15, "разведка": 0}, "CLF.US_L", "выигрыш/потеря 0.0 < 2")
     assert "CLF (Cleveland-Cliffs)" in t and "0,0 раза" not in t and "выигрыша нет вовсе" in t
     assert "(компанию не опознал)" in _AP._named("ZZZQ.US_L")
+
+
+def test_owner_held_and_discussed_tickers_are_named():
+    """Машинист 18.12: 16.12 владелец получил «Ближе всех была MU (компанию не опознал)» — про свой же Micron."""
+    from orchestrator import autopilot as _AP
+    assert _AP._named("MU.US_S") == "MU (Micron)"
+    assert _AP._named("BRK-B.US_L") == "BRK-B (Berkshire Hathaway)"
