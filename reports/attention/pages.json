@@ -1002,6 +1002,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-09"
  },
+ "CNC.US": {
+  "name": "Centene Corp",
+  "page": "Centene",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-18"
+ },
  "CNI.US": {
   "name": "Canadian National Railway Company",
   "page": "Canadian_National_Railway_Company",
@@ -1244,6 +1251,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-10"
  },
+ "CYH.US": {
+  "name": "Community Health Systems Inc",
+  "page": "Community_Health_Systems",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-18"
+ },
  "D.US": {
   "name": "Dominion Energy Inc",
   "page": "Dominion_Energy",
@@ -1427,6 +1441,13 @@
   "type": "Common Stock",
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-10"
+ },
+ "DUOL.US": {
+  "name": "Duolingo Inc",
+  "page": "Duolingo",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-18"
  },
  "DVN.US": {
   "name": "Devon Energy Corporation",
@@ -4598,6 +4619,13 @@
   "type": "Common Stock",
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-13"
+ },
+ "THC.US": {
+  "name": "Tenet Healthcare Corporation",
+  "page": "Tenet_Healthcare",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-18"
  },
  "THD.US": {
   "name": "iShares MSCI Thailand ETF",

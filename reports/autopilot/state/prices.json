@@ -1,6 +1,14 @@
 {
- "дата": "2026-12-17",
+ "дата": "2026-12-18",
  "цены": {
+  "mistralai/mistral-5-flash": [
+   8.4e-08,
+   2.4e-07
+  ],
+  "mistralai/mistral-5-nano": [
+   4.2e-08,
+   1.2e-07
+  ],
   "google/lyria-4": [
    0.0,
    0.0
@@ -21,6 +29,10 @@
    5e-08,
    1.5e-07
   ],
+  "deepseek/deepseek-v4.1-flash-1214:tee": [
+   6e-07,
+   1.45e-06
+  ],
   "openai/gpt-6.3-astra": [
    8e-06,
    4e-05
@@ -38,12 +50,12 @@
    3.5e-07
   ],
   "qwen/qwen4-35b-a3b": [
-   2e-08,
-   1.5e-07
+   6e-08,
+   3.6e-07
   ],
   "qwen/qwen4-35b-a3b:tee": [
-   2.9e-08,
-   1.75e-07
+   3.6e-08,
+   2.2e-07
   ],
   "minimax/minimax-m4": [
    8e-07,
@@ -62,12 +74,12 @@
    4.4e-06
   ],
   "amazon/ergo-1.0": [
-   1e-06,
-   3e-06
+   7.8e-07,
+   2.34e-06
   ],
   "amazon/ergo-1.0:tee": [
-   6.375e-07,
-   1.9875e-06
+   8.5e-07,
+   2.65e-06
   ],
   "scaledown/toolcall:free": [
    0.0,
@@ -86,7 +98,7 @@
    1.5e-05
   ],
   "~moonshotai/kimi-pro-latest": [
-   2.1e-07,
+   2.07e-07,
    8.1e-06
   ],
   "stepfun/step-5": [
@@ -114,16 +126,16 @@
    1e-06
   ],
   "thinkingmachines/inkling-2-mini": [
-   7.5e-08,
-   3e-07
+   2.475e-08,
+   9.9e-08
   ],
   "thinkingmachines/inkling-2-mini:tee": [
-   2.41e-08,
-   9.65e-08
+   6e-08,
+   2.4e-07
   ],
   "radixark/daisyrose-27b": [
-   1.5e-07,
-   1.875e-06
+   2e-07,
+   2.5e-06
   ],
   "mistralai/pixtral-large-2502": [
    2e-06,
@@ -294,7 +306,7 @@
    2.5e-06
   ],
   "moonshotai/kimi-k3.1-pro": [
-   2.1e-07,
+   2.07e-07,
    8.1e-06
   ],
   "moonshotai/kimi-k3.1-pro:batch": [
@@ -306,8 +318,8 @@
    6e-07
   ],
   "deepseek/deepseek-v4.1-flash-1017": [
-   4.5e-08,
-   2.5e-07
+   1e-07,
+   4e-07
   ],
   "deepseek/deepseek-v4.1-flash-1017:batch": [
    3.5e-08,
@@ -322,8 +334,8 @@
    3e-06
   ],
   "reflection/beam-1.0-501b-a23b": [
-   2.6e-07,
-   1e-06
+   1.25e-07,
+   4e-07
   ],
   "prism-ml/ternary-bonsai-2-9b": [
    8e-08,
@@ -526,8 +538,8 @@
    4.6e-07
   ],
   "~deepseek/deepseek-flash-latest:tee": [
-   3e-07,
-   1.2e-06
+   6e-07,
+   1.45e-06
   ],
   "inference-net/schematron-v2-turbo": [
    3e-08,
@@ -593,10 +605,6 @@
    1.15e-06,
    3.45e-06
   ],
-  "meta/muse-spark-1.3-contributor": [
-   1e-07,
-   2e-07
-  ],
   "meta/muse-spark-1.3": [
    1.25e-06,
    4.25e-06
@@ -645,10 +653,6 @@
    8e-08,
    5e-07
   ],
-  "meta/muse-spark-1.2-contributor": [
-   1e-07,
-   2e-07
-  ],
   "deepseek/deepseek-v4-flash-vision-exp": [
    2.156e-07,
    6.468e-07
@@ -686,16 +690,16 @@
    0.0
   ],
   "qwen/qwen3.8-27b": [
-   3.5e-08,
-   1.5e-06
+   4e-08,
+   1.35e-06
   ],
   "qwen/qwen3.8-27b:batch": [
    1.6e-07,
    2e-06
   ],
   "qwen/qwen3.8-27b:tee": [
-   6e-08,
-   1.25e-06
+   7.5e-08,
+   1.56e-06
   ],
   "google/gemini-3.7-flash": [
    7.5e-07,
@@ -1058,8 +1062,8 @@
    3.2e-06
   ],
   "qwen/qwen3.6-27b:tee": [
-   2.49e-07,
-   2.43e-06
+   3.1e-07,
+   3.04e-06
   ],
   "openai/gpt-5.5-pro": [
    3e-05,
@@ -1114,16 +1118,16 @@
    2.95e-06
   ],
   "google/gemma-4-26b-a4b-it": [
-   9e-08,
-   2.7e-07
+   3.2878e-08,
+   1.20553e-07
   ],
   "google/gemma-4-26b-a4b-it:free": [
    0.0,
    0.0
   ],
   "google/gemma-4-26b-a4b-it:tee": [
-   3.2e-08,
-   1.17e-07
+   4e-08,
+   1.46e-07
   ],
   "google/gemma-4-31b-it": [
    2e-07,
@@ -1134,8 +1138,8 @@
    0.0
   ],
   "google/gemma-4-31b-it:tee": [
-   9.6e-08,
-   2.96e-07
+   1.2e-07,
+   3.7e-07
   ],
   "qwen/qwen3.6-plus": [
    3.25e-07,
@@ -1246,8 +1250,8 @@
    2.6e-06
   ],
   "qwen/qwen3.5-27b:tee": [
-   1.8e-07,
-   1.5e-06
+   2.25e-07,
+   1.88e-06
   ],
   "qwen/qwen3.5-122b-a10b": [
    2.6e-07,
@@ -1338,8 +1342,8 @@
    1.4e-05
   ],
   "z-ai/glm-4.7": [
-   4e-07,
-   1.75e-06
+   6e-07,
+   2.2e-06
   ],
   "google/gemini-3-flash-preview": [
    5e-07,
@@ -1414,8 +1418,8 @@
    7.5e-07
   ],
   "deepseek/deepseek-v3.2": [
-   2.8e-07,
-   4.2e-07
+   2.6e-07,
+   3.8e-07
   ],
   "anthropic/claude-opus-4.5": [
    5e-06,
@@ -1621,10 +1625,6 @@
    8e-07,
    1.2e-06
   ],
-  "morph/morph-v3-fast:batch": [
-   4e-07,
-   6e-07
-  ],
   "mistralai/mistral-small-3.2-24b-instruct": [
    7.5e-08,
    2e-07
@@ -1750,8 +1750,8 @@
    1.4e-07
   ],
   "deepseek/deepseek-chat": [
-   2.574e-07,
-   1.0287e-06
+   3.2e-07,
+   8.9e-07
   ],
   "cohere/command-r7b-12-2024": [
    3.75e-08,
