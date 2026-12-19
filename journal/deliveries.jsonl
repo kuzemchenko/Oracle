@@ -246,3 +246,6 @@
 {"ts": "2026-12-18T17:00:36+00:00", "kind": "заметка: табло автопилота", "ref": "notices#221", "sha256": "f8f68ed6ee7a41de1115088f34cbcc281b64b78054c88df42a8f6c96051826b7", "chars": 686, "buttons": false, "lint_ok": null, "message_id": 1283}
 {"ts": "2026-12-18T18:00:16+00:00", "kind": "заметка: дозор", "ref": "notices#222", "sha256": "2093cd14929609a709590cff693824edbcea4103ccfecad4d07f1618dddf99b5", "chars": 1151, "buttons": false, "lint_ok": null, "message_id": 1284}
 {"ts": "2026-12-18T21:15:25+00:00", "kind": "заметка: дозор", "ref": "notices#223", "sha256": "0e5403d596e663f649d6ee39aaaa043c745a7ab90e5d94b63c236a68912808ce", "chars": 491, "buttons": false, "lint_ok": null, "message_id": 1285}
+{"ts": "2026-12-19T00:00:04+00:00", "kind": "бот жив", "ref": "2026-12-19", "sha256": null, "chars": 0, "buttons": false, "lint_ok": null, "message_id": null}
+{"ts": "2026-12-19T05:01:57+00:00", "kind": "что покопать", "ref": "dig_20261219T050015Z.json", "sha256": "6dd8709dc81b2dc40f54dda83d91b1ade023ee49b2484dc7f1cda0f404c1d21f", "chars": 3328, "buttons": true, "lint_ok": true, "message_id": 1286, "предложений": 2}
+{"ts": "2026-12-19T05:58:07+00:00", "kind": "заметка: scenario_watch", "ref": "notices#224", "sha256": "990b67a567aa20a5f1955ab458a46ef2668c862c1be11ac92a7b4ae9e9d8f392", "chars": 3076, "buttons": false, "lint_ok": null, "message_id": 1287}
