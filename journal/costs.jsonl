@@ -11124,3 +11124,4 @@
 {"ts": "2026-12-18T07:17:29Z", "mode": "live", "agent": "event_mapper", "model": "anthropic/claude-opus-4.8", "prompt_tokens": 724, "completion_tokens": 631, "cost_usd": 0.019395, "ok": true, "run_id": "ap_2026-12-18_scan"}
 {"ts": "2026-12-18T07:17:52Z", "mode": "live", "agent": "event_mapper", "model": "anthropic/claude-opus-4.8", "prompt_tokens": 734, "completion_tokens": 349, "cost_usd": 0.012395, "ok": true, "run_id": "ap_2026-12-18_scan"}
 {"ts": "2026-12-19T05:01:39Z", "mode": "live", "agent": "dig_scout", "model": "anthropic/claude-fable-5", "prompt_tokens": 19816, "completion_tokens": 5789, "cost_usd": 0.48761, "ok": true, "run_id": "dig_20261219T050015Z"}
+{"ts": "2026-12-20T05:01:13Z", "mode": "live", "agent": "dig_scout", "model": "anthropic/claude-fable-5", "prompt_tokens": 19660, "completion_tokens": 3918, "cost_usd": 0.3925, "ok": true, "run_id": "dig_20261220T050012Z"}
