@@ -538,6 +538,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-09"
  },
+ "BEN.US": {
+  "name": "Franklin Templeton Inc.",
+  "page": "Franklin_Templeton",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-22"
+ },
  "BG.US": {
   "name": "Bunge Global SA",
   "page": "Bunge_Global",
@@ -1951,6 +1958,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-12-12"
  },
+ "FISV.US": {
+  "name": "Fiserv, Inc.",
+  "page": "Fiserv",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-22"
+ },
  "FIVE.US": {
   "name": "Five Below Inc",
   "page": "Five_Below",
@@ -2699,6 +2713,13 @@
   "type": "Common Stock",
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-11"
+ },
+ "JD.US": {
+  "name": "JD.com Inc Adr",
+  "page": "JD.com",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-22"
  },
  "JDST.US": {
   "name": "Direxion Daily Junior Gold Miners Index Bear 2X Shares",
@@ -5035,6 +5056,12 @@
   "page": null,
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-13"
+ },
+ "VOO.US": {
+  "name": "Vanguard S&P 500 ETF",
+  "page": null,
+  "почему": "тип ETF — у фонда нет «страницы толпы»",
+  "проверено": "2026-12-22"
  },
  "VOX.US": {
   "name": "Vanguard Communication Services Index Fund ETF Shares",

@@ -1,6 +1,22 @@
 {
- "дата": "2026-12-21",
+ "дата": "2026-12-22",
  "цены": {
+  "openai/gpt-6.2-cyber": [
+   4e-05,
+   0.0002
+  ],
+  "anthropic/claude-opus-5.6": [
+   4e-06,
+   2e-05
+  ],
+  "anthropic/claude-sonnet-5.6": [
+   2e-06,
+   1e-05
+  ],
+  "subquadratic/subq-savant-1.5": [
+   5e-08,
+   2.5e-07
+  ],
   "prime-intellect/intellect-4": [
    1e-07,
    4e-07
@@ -51,11 +67,11 @@
   ],
   "deepseek/deepseek-v4.1-flash-1214": [
    3.4e-08,
-   6e-07
+   4.6e-07
   ],
   "deepseek/deepseek-v4.1-flash-1214:batch": [
    4.5e-08,
-   1.91e-07
+   1.6e-07
   ],
   "deepseek/deepseek-v4.1-flash-1214:tee": [
    5.5e-07,
@@ -110,8 +126,8 @@
    3e-06
   ],
   "amazon/ergo-1.0:batch": [
-   5e-07,
-   1.5e-06
+   4e-07,
+   1.25e-06
   ],
   "amazon/ergo-1.0:tee": [
    8.5e-07,
@@ -130,8 +146,12 @@
    1.5e-05
   ],
   "~moonshotai/kimi-pro-latest": [
-   2.07e-07,
-   8.1e-06
+   2.298e-07,
+   8.991e-06
+  ],
+  "~moonshotai/kimi-pro-latest:tee": [
+   4e-06,
+   2e-05
   ],
   "stepfun/step-5": [
    1e-06,
@@ -342,12 +362,16 @@
    2.5e-06
   ],
   "moonshotai/kimi-k3.1-pro": [
-   2.07e-07,
-   8.1e-06
+   2.298e-07,
+   8.991e-06
   ],
   "moonshotai/kimi-k3.1-pro:batch": [
    3.72e-07,
    5.583e-06
+  ],
+  "moonshotai/kimi-k3.1-pro:tee": [
+   4e-06,
+   2e-05
   ],
   "minimax/minimax-m3.1-flash": [
    1.5e-07,
@@ -571,7 +595,7 @@
   ],
   "~deepseek/deepseek-flash-latest": [
    3.4e-08,
-   6e-07
+   4.6e-07
   ],
   "~deepseek/deepseek-flash-latest:tee": [
    5.5e-07,
@@ -666,8 +690,8 @@
    1.5e-07
   ],
   "~z-ai/glm-flash-latest": [
-   4.2e-08,
-   1.84e-07
+   1.1e-07,
+   6e-07
   ],
   "~z-ai/glm-flash-latest:tee": [
    8e-08,
@@ -678,8 +702,8 @@
    4.7e-07
   ],
   "z-ai/glm-5.3-flash": [
-   4.2e-08,
-   1.84e-07
+   1.1e-07,
+   6e-07
   ],
   "z-ai/glm-5.3-flash:batch": [
    2.3e-08,
@@ -709,13 +733,17 @@
    0.0,
    0.0
   ],
+  "~z-ai/glm-latest:tee": [
+   1.8e-06,
+   5.75e-06
+  ],
   "tencent/hy-mt2-7b": [
    7.4e-08,
    2.95e-07
   ],
   "z-ai/glm-5.3": [
-   6.97e-08,
-   1.4e-06
+   7.74e-08,
+   1.554e-06
   ],
   "z-ai/glm-5.3:batch": [
    2.8e-07,
@@ -724,6 +752,10 @@
   "z-ai/glm-5.3:free": [
    0.0,
    0.0
+  ],
+  "z-ai/glm-5.3:tee": [
+   1.8e-06,
+   5.75e-06
   ],
   "qwen/qwen3.8-27b": [
    6e-08,
@@ -1578,8 +1610,8 @@
    4e-07
   ],
   "openai/gpt-oss-120b": [
-   3.7e-08,
-   1.7e-07
+   9e-08,
+   3.6e-07
   ],
   "openai/gpt-oss-120b:batch": [
    2.96e-08,
@@ -1638,8 +1670,8 @@
    8e-07
   ],
   "cognitivecomputations/dolphin-mistral-24b-venice-edition": [
-   2e-07,
-   9e-07
+   1e-07,
+   4.5e-07
   ],
   "tngtech/deepseek-r1t2-chimera": [
    1e-06,
@@ -1722,8 +1754,8 @@
    5.55e-07
   ],
   "google/gemma-3-4b-it": [
-   5e-08,
-   1e-07
+   4e-08,
+   5e-08
   ],
   "google/gemma-3-12b-it": [
    5e-08,
