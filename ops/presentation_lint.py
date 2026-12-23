@@ -158,6 +158,11 @@ def _bare_tickers(text):
         before = text[max(0, m.start() - 2):m.start()]
         after = text[m.end():m.end() + 40]
         ok = before.endswith("(") or UNKNOWN_NAME_MARK in after
+        if ok and before.endswith("("):
+            # испытатель 22.12: «IGOV (IGOV.US)» — тикер вместо имени перед скобкой не считается названием
+            prev = re.findall(r"[\w.&'-]+", text[max(0, m.start() - 40):m.start() - 1].rstrip(" ("))
+            if prev and prev[-1].upper() == m.group(0).split(".")[0]:
+                ok = False
         if not ok:
             bad.append(m.group(0))
     return sorted(set(bad))

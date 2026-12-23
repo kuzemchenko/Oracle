@@ -6,6 +6,7 @@
 его делает bot.py. Так логика тестируется без Telegram.
 """
 import re
+import datetime
 import json
 import html
 import pathlib
@@ -512,14 +513,73 @@ def _fundamentals_human(ticker, db_path=None):
     return res
 
 
+NAMES_CACHE = ROOT / ".cache" / "asset_names.json"
+NAME_MISS_TTL_DAYS = 7
+
+
+def _eodhd_name(ticker):
+    """Q-имена-бумаг (испытатель 22.12): имя бумаги из EODHD fundamentals General::Name — для тех, кого нет ни в
+    словаре, ни в таблице fundamentals сервера (OLED — Universal Display, MATX — Matson). Ключ — EODHD_API_KEY
+    окружения сервера; без ключа сети нет. Ответ (и промах — на неделю) кэшируется в .cache/asset_names.json.
+    → (имя, тип, сектор, отрасль) | None."""
+    import json as _json
+    import os as _os
+    try:
+        cache = _json.loads(NAMES_CACHE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cache = {}
+    hit = cache.get(ticker)
+    today = datetime.date.today().isoformat()
+    if hit is not None:
+        if hit.get("name"):
+            return hit["name"], hit.get("type"), hit.get("sector"), hit.get("industry")
+        if hit.get("miss_until", "") >= today:
+            return None
+    key = _os.environ.get("EODHD_API_KEY")
+    if not key:
+        return None
+    rec = None
+    try:
+        import urllib.parse
+        import urllib.request
+        sym = ticker if "." in ticker else ticker + ".US"
+        url = (f"https://eodhd.com/api/fundamentals/{urllib.parse.quote(sym)}?"
+               + urllib.parse.urlencode({"filter": "General", "fmt": "json", "api_token": key}))
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "oracle/1.0"}), timeout=10) as r:
+            g = _json.loads(r.read().decode("utf-8", "ignore"))
+        if isinstance(g, dict) and str(g.get("Name") or "").strip():
+            rec = {"name": str(g["Name"]).strip(), "type": g.get("Type"), "sector": g.get("Sector"),
+                   "industry": g.get("Industry"), "got": today}
+    except Exception:                                            # noqa: BLE001 — без repr: в нём URL с ключом
+        rec = None
+    cache[ticker] = rec or {"miss_until": (datetime.date.today() + datetime.timedelta(days=NAME_MISS_TTL_DAYS)).isoformat()}
+    try:
+        NAMES_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        NAMES_CACHE.write_text(_json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    except OSError:
+        pass
+    return (rec["name"], rec.get("type"), rec.get("sector"), rec.get("industry")) if rec else None
+
+
+def _named(name, typ, sector, industry):
+    short = _trunc(re.split(r",?\s+(?:Inc|Incorporated|Corp|Corporation|Company|Ltd|Limited|PLC|LP|Holdings|Group|Co)\b",
+                            name)[0].strip(" .,"), 40) or name
+    kind = "фонд" if str(typ or "").upper() in ("ETF", "FUND") else "акции"
+    tail = " · ".join(x for x in (_SECTOR_RU.get(sector, sector), industry) if x)
+    return short, f"{kind} {name}" + (f" — {tail}" if tail else "")
+
+
 def _asset_human(ticker):
-    """(имя, описание) для тикера: курируемый словарь → БД фундаментала → честная заглушка.
+    """(имя, описание) для тикера: курируемый словарь → БД фундаментала → EODHD (кэш) → честная заглушка.
     Никогда не выдумываем суть: незнакомца помечаем явно и зовём за разбором (П8)."""
     if ticker in _ASSET:
         return _ASSET[ticker]
     fb = _fundamentals_human(ticker)
     if fb:
         return fb
+    got = _eodhd_name(ticker)
+    if got:
+        return _named(*got)
     return (ticker, f"инструмент {ticker} — компанию пока не опознал; разбор по запросу «разбери {ticker}»")
 
 

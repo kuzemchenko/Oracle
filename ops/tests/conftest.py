@@ -159,6 +159,14 @@ def _no_battle_journal_writes(tmp_path, monkeypatch):
         except Exception:                                    # noqa: BLE001
             continue
         monkeypatch.setattr(lg, "TRADES", tmp_path / "guard_trades.jsonl")
+    # 23.12: имена бумаг из EODHD — под тестами без сети и без общего кэша
+    for name in ("ops.bot_reports", "bot_reports"):
+        try:
+            br = importlib.import_module(name)
+        except Exception:                                    # noqa: BLE001
+            continue
+        monkeypatch.setattr(br, "NAMES_CACHE", tmp_path / "guard_asset_names.json")
+    monkeypatch.delenv("EODHD_API_KEY", raising=False)
     # 02.12: свежий якорь записи разговора — под тестами без сети
     for name in ("ops.chat_seal", "chat_seal"):
         try:
