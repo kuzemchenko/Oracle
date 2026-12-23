@@ -149,16 +149,45 @@ def upsert(con, symbol, rows):
     return len(rows)
 
 
+ADJ_OVERLAP_DAYS = 30      # Q-распределения-в-ценах (испытатель 22.12): докачка захватывает 30 дней назад
+ADJ_TOL = 1e-4             # относительное расхождение скорректированной цены, после которого история перекачивается
+
+
+def adjustment_changed(con, symbol, rows, tol=ADJ_TOL):
+    """Пересчитал ли EODHD прошлую скорректированную историю (выплата фонда, дивиденд, дробление после нашей
+    загрузки)? Сравниваем adjusted_close пришедших строк с тем, что лежит в базе на те же даты.
+    IGOV 18.12: в базе 17.12 = 39.31 (старый пересчёт), у EODHD — 38.04 → ступенька −3.6% вместо −0.4%."""
+    have = dict(con.execute("SELECT date, adjusted_close FROM quotes WHERE symbol=? AND adjusted_close IS NOT NULL",
+                            (symbol,)).fetchall())
+    for r in rows or []:
+        old, new = have.get(r.get("date")), r.get("adjusted_close")
+        if old is None or new is None:
+            continue
+        if abs(float(new) - float(old)) > tol * max(abs(float(old)), 1e-9):
+            return r.get("date")
+    return None
+
+
 def sync_symbol(con, symbol, api_key, history_from, full=False):
     today = datetime.date.today().isoformat()
     start = history_from
     if not full:
         ld = last_date(con, symbol)
+        if ld and ld >= today:
+            return 0, "актуально"
         if ld:
-            start = (datetime.date.fromisoformat(ld) + datetime.timedelta(days=1)).isoformat()
+            # не last_date+1, а 30 дней внахлёст: так видно, пересчитал ли EODHD прошлую историю (выплата),
+            # и база не держит старый пересчёт со ступенькой на дату выплаты
+            start = (datetime.date.fromisoformat(ld) - datetime.timedelta(days=ADJ_OVERLAP_DAYS)).isoformat()
     if start > today:
         return 0, "актуально"
     rows = fetch_eod(symbol, api_key, start, today)
+    if not full and rows:
+        changed = adjustment_changed(con, symbol, rows)
+        if changed:
+            rows = fetch_eod(symbol, api_key, history_from, today)
+            n = upsert(con, symbol, rows) if rows else 0
+            return n, f"{history_from}..{today} (перекачано целиком: EODHD пересчитал историю, расхождение с {changed})"
     n = upsert(con, symbol, rows) if rows else 0
     return n, f"{start}..{today}"
 
