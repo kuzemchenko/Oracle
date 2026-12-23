@@ -258,6 +258,12 @@
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-09"
  },
+ "AMN.US": {
+  "name": "AMN Healthcare Services Inc",
+  "page": null,
+  "почему": "страница с таким именем в Википедии не нашлась",
+  "проверено": "2026-12-23"
+ },
  "AMSC.US": {
   "name": "American Superconductor Corporation",
   "page": "American_Superconductor",
@@ -2169,6 +2175,13 @@
   "type": "Common Stock",
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-11"
+ },
+ "GILD.US": {
+  "name": "Gilead Sciences Inc",
+  "page": "Gilead_Sciences",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-23"
  },
  "GIS.US": {
   "name": "General Mills Inc",
@@ -4401,6 +4414,13 @@
   "как": "имя компании → название страницы, просмотры есть",
   "проверено": "2026-11-13"
  },
+ "SNY.US": {
+  "name": "Sanofi ADR",
+  "page": "Sanofi",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-23"
+ },
  "SOFI.US": {
   "name": "SoFi Technologies Inc.",
   "page": null,
@@ -4870,6 +4890,13 @@
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-13"
  },
+ "UHS.US": {
+  "name": "Universal Health Services Inc",
+  "page": "Universal_Health_Services",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-23"
+ },
  "UL.US": {
   "name": "Unilever PLC ADR",
   "page": null,
@@ -4998,6 +5025,13 @@
   "page": null,
   "почему": "тип ETF — у фонда нет «страницы толпы»",
   "проверено": "2026-11-13"
+ },
+ "VEEV.US": {
+  "name": "Veeva Systems Inc Class A",
+  "page": "Veeva_Systems",
+  "type": "Common Stock",
+  "как": "имя компании → название страницы, просмотры есть",
+  "проверено": "2026-12-23"
  },
  "VFC.US": {
   "name": "VF Corporation",

@@ -258,3 +258,6 @@
 {"ts": "2026-12-22T00:00:09+00:00", "kind": "бот жив", "ref": "2026-12-22", "sha256": null, "chars": 0, "buttons": false, "lint_ok": null, "message_id": null}
 {"ts": "2026-12-22T05:01:36+00:00", "kind": "что покопать", "ref": "dig_20261222T050020Z.json", "sha256": "03c60761693156a72b6cc8c0be5c0e67c02d290a98adb82a828f46e3f2c1b939", "chars": 3362, "buttons": true, "lint_ok": true, "message_id": 1292, "предложений": 2}
 {"ts": "2026-12-22T07:30:22+00:00", "kind": "идея дня (автопилот): без ставки", "ref": "autopilot/2026-12-22", "sha256": "082d62720c603e1c589577909e76b378a49740c831386586e72029e4af09f4d2", "chars": 556, "buttons": false, "lint_ok": true, "message_id": 1293}
+{"ts": "2026-12-23T00:00:03+00:00", "kind": "бот жив", "ref": "2026-12-23", "sha256": null, "chars": 0, "buttons": false, "lint_ok": null, "message_id": null}
+{"ts": "2026-12-23T05:02:05+00:00", "kind": "что покопать", "ref": "dig_20261223T050024Z.json", "sha256": "751e1588f901744bc9c87ed3b3abe6bfd6955f2817589c5885745fcf343a7e68", "chars": 3441, "buttons": true, "lint_ok": true, "message_id": 1294, "предложений": 2}
+{"ts": "2026-12-23T07:30:04+00:00", "kind": "идея дня (автопилот): без ставки", "ref": "autopilot/2026-12-23", "sha256": "8cb7cba019063020defa8f9aa67366c6381103c6031fbb2851705b0d78733a4c", "chars": 562, "buttons": false, "lint_ok": true, "message_id": 1295}
