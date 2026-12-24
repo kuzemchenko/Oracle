@@ -1,105 +1,98 @@
-# Меню событий — 2026-12-23T21:00:23+00:00
+# Меню событий — 2026-12-24T21:00:15+00:00
 
 Что это: сырьё для режима «Круги на воде» — о чём больше всего пишет мировая пресса, что резко выросло за сутки, к чему вырос интерес людей. Выбор 3–5 событий и «почему горячее» — в разговоре.
 
-## Рынок: резкие движения (цены закрытия на 2026-12-22)
+## Рынок: резкие движения (цены закрытия на 2026-12-23)
 Как читать: резкое движение — ход за день или за 5 торговых дней не меньше 3 обычных колебаний этой же бумаги за последний год и не меньше 2%. Считает код по базе котировок. Заголовки — из базы новостей за 5 дней: они показывают, что пишут о бумаге, а причину движения не доказывают.
-Измерено бумаг и фондов: 820; резкое движение у 14 (вниз 2, вверх 12).
+Измерено бумаг и фондов: 827; резкое движение у 5 (вниз 1, вверх 4).
 
 Широкий рынок:
-- фонд широкого рынка США S&P 500 (SPY.US) — РЕЗКОЕ, вверх: за день −0.4% — это 0.4 обычного дневного колебания; за 5 торговых дней +6.2% — это 3.1 обычного недельного колебания
-  - «Tech stocks fall and help break Wall Street's 4-day winning streak» — https://www.jhnewsandguide.com/jackson_hole_daily/state_and_regional/tech-stocks-fall-and-help-break-wall-streets-4-day-winning-streak/article_3e00ea6f-2cae-5472-82cc-250e82d222a6.html
-  - «Wall Street Is Betting On A Big 2027 For Stocks - Mike McGlone Says Bitcoin Is Sending A Warning» — https://www.tradingview.com/news/stocktwits:fe4400ae5094b:0-wall-street-is-betting-on-a-big-2027-for-stocks-mike-mcglone-says-bitcoin-is-sending-a-warning/
-  - «S&P 500 Stock in Focus: Freeport-McMoRan (NYSE:FCX) Awaits an Indonesia Deal on Grasberg» — https://kalkinemedia.com/us/stocks/metal-and-mining/sp-500-stock-in-focus-freeport-mcmoran-nysefcx-awaits-an-indonesia-deal-on-grasberg
-- фонд крупных технологических компаний Nasdaq 100 (QQQ.US) — без резких движений: за день −1.3% — это 0.8 обычного дневного колебания; за 5 торговых дней +7.0% — это 2.3 обычного недельного колебания
+- фонд широкого рынка США S&P 500 (SPY.US) — без резких движений: за день +0.8% — это 0.8 обычного дневного колебания; за 5 торговых дней +5.8% — это 2.9 обычного недельного колебания
+- фонд крупных технологических компаний Nasdaq 100 (QQQ.US) — без резких движений: за день +1.2% — это 0.8 обычного дневного колебания; за 5 торговых дней +6.2% — это 2.0 обычного недельного колебания
 
 Секторы (резкое движение у 0 из 16):
 - без резких движений: технологии, чипы и оборудование для них, кибербезопасность, нефть и газ, добыча нефти и газа, электроэнергетика и коммунальные, промышленность, оборона и авиакосмос, сырьё и материалы, редкоземельные и критические металлы, уран и атомное топливо, финансы, здравоохранение, товары не первой необходимости, товары повседневного спроса, недвижимость
 
-Отдельные компании (резкое движение у 10 из 627; показаны 6 самых сильных):
-- Cogent Communications (CCOI.US) — РЕЗКОЕ, вверх: за день +1.2% — это 0.2 обычного дневного колебания; за 5 торговых дней +69.5% — это 5.4 обычного недельного колебания
+Отдельные компании (резкое движение у 4 из 634):
+- Blink Charging (BLNK.US) — РЕЗКОЕ, вверх: за день +23.0% — это 3.8 обычного дневного колебания; за 5 торговых дней +70.2% — это 5.7 обычного недельного колебания
   - причина в базе новостей не найдена
-- Cadence Design Systems (CDNS.US) — РЕЗКОЕ, вниз: за день −13.9% — это 5.0 обычного дневного колебания; за 5 торговых дней −8.1% — это 1.4 обычного недельного колебания
+- ChargePoint (CHPT.US) — РЕЗКОЕ, вверх: за день −0.5% — это 0.1 обычного дневного колебания; за 5 торговых дней +53.0% — это 4.7 обычного недельного колебания
   - причина в базе новостей не найдена
-- Jabil (JBL.US) — РЕЗКОЕ, вверх: за день −4.2% — это 1.2 обычного дневного колебания; за 5 торговых дней +25.7% — это 4.0 обычного недельного колебания
-  - «Jabil (NYSE:JBL) Keeps Its Long Run Of Consecutive Quarterly Dividends Going» — https://kalkinemedia.com/us/stocks/technology/jabil-nysejbl-keeps-its-long-run-of-consecutive-quarterly-dividends-going
-  - «From AI Ambition to Earnings Acceleration: Is Wall Street Underpricing Jabil?» — https://www.investing.com/analysis/from-ai-ambition-to-earnings-acceleration-is-wall-street-underpricing-jabil-200693826
-- ChargePoint (CHPT.US) — РЕЗКОЕ, вверх: за день −0.9% — это 0.2 обычного дневного колебания; за 5 торговых дней +44.8% — это 4.0 обычного недельного колебания
+- Evgo (EVGO.US) — РЕЗКОЕ, вверх: за день +18.6% — это 4.4 обычного дневного колебания; за 5 торговых дней +31.2% — это 3.5 обычного недельного колебания
   - причина в базе новостей не найдена
-- CarMax (KMX.US) — РЕЗКОЕ, вверх: за день +0.2% — это 0.1 обычного дневного колебания; за 5 торговых дней +22.9% — это 3.9 обычного недельного колебания
-  - причина в базе новостей не найдена
-- Synopsys (SNPS.US) — РЕЗКОЕ, вниз: за день −10.7% — это 3.6 обычного дневного колебания; за 5 торговых дней −5.6% — это 0.9 обычного недельного колебания
+- CarMax (KMX.US) — РЕЗКОЕ, вверх: за день +1.2% — это 0.4 обычного дневного колебания; за 5 торговых дней +21.0% — это 3.6 обычного недельного колебания
   - причина в базе новостей не найдена
 
-Другие фонды (резкое движение у 3 из 175; показаны 2 самых сильных):
-- фонд iShares MSCI USA Quality Factor ETF (QUAL.US) — РЕЗКОЕ, вверх: за день −0.2% — это 0.3 обычного дневного колебания; за 5 торговых дней +5.7% — это 3.2 обычного недельного колебания
-  - причина в базе новостей не найдена
-- фонд Vanguard S&P 500 ETF (VOO.US) — РЕЗКОЕ, вверх: за день −0.4% — это 0.4 обычного дневного колебания; за 5 торговых дней +6.2% — это 3.1 обычного недельного колебания
+Другие фонды (резкое движение у 1 из 175):
+- фонд Vanguard Total International Bond Index Fund ETF Shares (BNDX.US) — РЕЗКОЕ, вниз: за день 0.0% — это 0.1 обычного дневного колебания; за 5 торговых дней −2.3% — это 4.6 обычного недельного колебания
   - причина в базе новостей не найдена
 
 Ход измерен не полностью из-за разрыва в ряду цен (похоже на дробление акций без поправки прежних цен): The Hain Celestial (HAIN.US)
 
 ## GDELT: резко выросло за 24 ч (файлов 192, нет 0)
-- страна: Finland: 2174 статей (было 345, ×6.01); боевые действия, переговоры; https://www.dunmowbroadcast.co.uk/news/national/26843542.fighter-jets-shoot-suspected-drone-flying-finlands-airspace/
-- страна: Afghanistan: 3125 статей (было 1506, ×2.06); боевые действия, неодобрение; https://www.chicoer.com/2026/12/23/afghan-american-businessman-dead-taliban-dna/
-- страна: Brazil: 2859 статей (было 1367, ×2.08); переговоры, заявления; http://www.sitkasentinel.com/stories/brazilian-police-target-alleged-plot-to-attack-capital-ahead-of-lulas-inauguration,195221
-- CHINOOK: 690 статей (было 15, ×20.29); переговоры, намерения сотрудничать; https://www.huntspost.co.uk/news/national/26843937.pm-set-january-meeting-families-killed-1994-chinook-crash/
-- HAMAS: 1460 статей (было 704, ×2.04); заявления, намерения сотрудничать; https://www.delawarepublic.org/npr-headlines/2026-12-23/trump-says-he-and-israels-eisenkot-have-no-immediate-plan-for-new-military-action-against-iran
-- FINNISH: 548 статей (было 88, ×5.26); боевые действия, расследования; https://english.news.cn/20261223/e4fd235fc321453e915fa6f7bb3469e6/c.html
-- страна: Bulgaria: 720 статей (было 210, ×3.22); переговоры, намерения сотрудничать; https://www.ghanamma.com/2026/12/23/deadly-factory-blast-in-serbia-puts-spotlight-on-complex-relations-with-russia/
-- BANDIT: 442 статей (было 55, ×6.16); боевые действия, нападения; https://medafricatimes.com/47605-zamfara-bandit-attacks-kill-30-villagers-59-abducted-in-northwestern-nigeria.html
-- страна: Panama: 1004 статей (было 465, ×2.11); переговоры, неодобрение; https://www.plenglish.com/news/2026/12/23/panamas-organization-rejects-us-threats-of-aggression-against-cuba/
-- TALIBAN: 708 статей (было 234, ×2.87); неодобрение, боевые действия; https://www.morungexpress.com/pakistan-airstrike-kills-12-civilians-injures-20-in-afghanistans-paktika
-- MAGAZINE: 770 статей (было 318, ×2.34); переговоры, заявления; https://www.kgw.com/article/news/nation-world/norad-santa-christmas-tracker-where-is-santa-now-2026/507-6014ece4-0629-4fc3-bf3d-59f17836bcd4
-- страна: Mozambique: 835 статей (было 387, ×2.1); переговоры, нападения; https://news.crossmap.com/2026/12/23/indian-archbishop-denies-urging-christians-to-join-political-party-after-interview-row/
-- FIGHTER JET: 408 статей (было 74, ×4.55); боевые действия, уступки; https://www.dunmowbroadcast.co.uk/news/national/26843542.fighter-jets-shoot-suspected-drone-flying-finlands-airspace/
-- BEIRUT: 621 статей (было 251, ×2.37); боевые действия, переговоры; https://www.livemint.com/global/hizbullah-is-challenging-lebanon-s-government-11798038291487.html
-- PRESS ASSOCIATION: 327 статей (было 56, ×4.57); заявления, принуждение; https://www.salisburyjournal.co.uk/news/national/26841475.calls-rape-fantasy-website-ban-police-hunt-seventh-joanne-young-abuser/
+- страна: Guyana: 1439 статей (было 452, ×3.09); переговоры, дипломатическое сотрудничество; https://www.virginislandsnewsonline.com/en/news/vi-extends-best-wishes-to-outgoing-un-secretary-general-guterres/
+- BARA: 369 статей (было 20, ×9.72); боевые действия, переговоры; https://www.hillingdontimes.co.uk/news/national/26845667.least-27-mourners-killed-suicide-bomber-detonates-device-funeral/
+- BUSAN: 284 статей (было 0, ×15.2); намерения сотрудничать, переговоры; https://fox56.com/news/nation-world/trump-says-us-china-extend-trade-truce-for-6-months-busan-agreement-chinese-leader-xi-jinping-tariffs-exports-politics-president-donald-trump
+- страна: Democratic Republic Of The Congo: 838 статей (было 338, ×2.4); переговоры, боевые действия; https://www.africa-newsroom.com/press/ituri-united-nations-organization-stabilization-mission-in-the-democratic-republic-of-the-congo-monusco-peacekeepers-repel-an-attack-by-cooperative-for-the-development-of-the-congo-codeco-militiamen-in-drodro
+- TRAVELLER: 805 статей (было 316, ×2.46); угрозы, переговоры; https://www.northweststar.com.au/story/9411472/kidney-stone-on-a-plane-what-to-do-if-pain-strikes-mid-air/
+- GENERAL ASSEMBLY: 668 статей (было 222, ×2.84); призывы, уступки; https://www.telegraphherald.com/news/national_world/article_27c7eb1f-67bd-4614-b3e1-b96cac3a1df1.html
+- VENEZUELAN: 397 статей (было 58, ×5.35); боевые действия, уступки; https://fox17.com/news/local/venezuelan-national-inidcted-on-rape-charges-of-autistic-nashville-uber-passenger
+- страна: Lesotho: 348 статей (было 51, ×5.18); заявления, призывы; https://lestimes.com/?p=92282
+- SUICIDE BOMBER: 247 статей (было 10, ×8.9); нападения, переговоры; https://www.winnipegsun.com/news/world/suicide-bomber-kills-at-least-27-in-northwest-pakistan/article_0be20b5c-f1a0-58d1-9fb7-d1a4acf24318.html
+- страна: Angola: 316 статей (было 82, ×3.29); дипломатическое сотрудничество, переговоры; https://english.news.cn/africa/20261225/271e28d0d54a4b26a56fd71e04fe116d/c.html
+- BOEING: 321 статей (было 90, ×3.1); переговоры, дипломатическое сотрудничество; http://www.srilankasource.com/news/279521895/thank-you-for-buying-boeing-trump-hails-air-india-new-787-9-aircraft-deployment-on-mumbai-new-york-route
+- AFRICAN UNION: 431 статей (было 182, ×2.23); дипломатическое сотрудничество, помощь; https://www.channelafrica.co.za/channelafrica/news/au-welcomes-appointment-of-interim-un-secretary-general/
+- MAKKAH: 167 статей (было 8, ×6.68); переговоры, дипломатическое сотрудничество; https://dunyanews.tv/en/Pakistan/989993-dar-saudi-counterpart-reaffirm-commitment-to-diplomacy-for-regional-p
+- MONK: 160 статей (было 5, ×7.2); заявления, переговоры; https://www.dailystar.co.uk/news/latest-news/tourist-who-threw-rock-endangered-38011362
+- LAKSHADWEEP: 172 статей (было 15, ×5.49); протесты, принуждение; http://www.bignewsnetwork.com/news/279522193/no-blockade-on-lakshadweep-administration-counters-unloading-allegations-with-cargo-gst-and-ecological-facts
 
 ## GDELT: больше всего пишут
-- страна: United States: 134631 статей; переговоры, заявления
-- страна: Israel: 27061 статей; переговоры, заявления
-- страна: India: 25945 статей; переговоры, заявления
-- страна: United Kingdom: 24414 статей; переговоры, заявления
-- страна: Nigeria: 15793 статей; заявления, переговоры
-- страна: Iran: 14979 статей; переговоры, заявления
-- страна: China: 13314 статей; переговоры, заявления
-- страна: Canada: 12491 статей; переговоры, заявления
-- страна: Russia: 11659 статей; переговоры, боевые действия
-- страна: Pakistan: 9846 статей; переговоры, заявления
-- страна: Australia: 9801 статей; переговоры, заявления
-- страна: Ukraine: 8406 статей; боевые действия, переговоры
-- страна: Ireland: 5918 статей; переговоры, призывы
-- страна: Ghana: 5735 статей; заявления, переговоры
-- ISRAELI: 5341 статей; переговоры, намерения сотрудничать
+- страна: United States: 106686 статей; переговоры, заявления
+- страна: India: 26458 статей; переговоры, заявления
+- страна: United Kingdom: 19079 статей; переговоры, заявления
+- страна: Israel: 15019 статей; переговоры, заявления
+- страна: China: 13704 статей; переговоры, заявления
+- страна: Nigeria: 12878 статей; заявления, переговоры
+- страна: Russia: 12809 статей; переговоры, боевые действия
+- страна: Pakistan: 11023 статей; заявления, переговоры
+- страна: Ukraine: 10621 статей; боевые действия, переговоры
+- страна: Canada: 10195 статей; переговоры, заявления
+- страна: Australia: 8481 статей; переговоры, заявления
+- страна: Iran: 7903 статей; переговоры, заявления
+- страна: Afghanistan: 4954 статей; заявления, переговоры
+- страна: Bangladesh: 4910 статей; переговоры, заявления
+- страна: France: 4866 статей; переговоры, призывы
 
 ## Википедия: интерес вырос
-- Tommy DeVito (American football): 241253 просмотров (позавчера 0, ×242.25)
-- The Legend of Zelda (film): 183252 просмотров (позавчера 0, ×184.25)
-- Rav Wilding: 121790 просмотров (позавчера 0, ×122.79)
-- PMSF: 98887 просмотров (позавчера 0, ×99.89)
-- Bo Bragason: 94089 просмотров (позавчера 0, ×95.09)
-- Benjamin Evan Ainsworth: 82425 просмотров (позавчера 0, ×83.42)
-- Uli Latukefu: 75873 просмотров (позавчера 0, ×76.87)
-- Amanda Bynes: 75144 просмотров (позавчера 0, ×76.14)
-- Richard Portnow: 158334 просмотров (позавчера 21870, ×6.97)
-- Sean P. Stellato: 51189 просмотров (позавчера 0, ×52.19)
-- Sam Neill: 84979 просмотров (позавчера 7596, ×10.0)
-- Lauren Boebert: 81547 просмотров (позавчера 16878, ×4.62)
+- Clint Eastwood: 4144898 просмотров (позавчера 11078, ×343.26)
+- Clint Eastwood filmography: 643320 просмотров (позавчера 0, ×644.32)
+- Scott Eastwood: 350912 просмотров (позавчера 0, ×351.91)
+- Sondra Locke: 349810 просмотров (позавчера 0, ×350.81)
+- Personal life of Clint Eastwood: 286401 просмотров (позавчера 0, ×287.4)
+- Francesca Eastwood: 228492 просмотров (позавчера 0, ×229.49)
+- Frances Fisher: 225857 просмотров (позавчера 0, ×226.86)
+- Kyle Eastwood: 203809 просмотров (позавчера 0, ×204.81)
+- Alison Eastwood: 188980 просмотров (позавчера 0, ×189.98)
+- Dina Eastwood: 173560 просмотров (позавчера 0, ×174.56)
+- Carmel-by-the-Sea, California: 152361 просмотров (позавчера 0, ×153.36)
+- HTTP: 119830 просмотров (позавчера 0, ×120.83)
+- Juror No. 2: 114437 просмотров (позавчера 0, ×115.44)
+- Dina Ruiz: 111431 просмотров (позавчера 0, ×112.43)
+- Unforgiven: 108838 просмотров (позавчера 0, ×109.84)
 
 ## NewsAPI.ai: крупнейшие события
-- Clint Eastwood's kids urged him to 'chill out' weeks before his death at 96: 2155 статей
-- Mayor Eastwood? He Ran for Office to Make Ice Cream Great Again.: 1795 статей
-- Eisenkot Strikes a New Tone to Reset Israel's Relationship With the U.S.: 1594 статей
-- SpaceX Successfully Snags Starship in First 'Double Catch' Landing: 1326 статей
-- The verdict into Diego Maradona's death. Plus: How USMNT went from Guardiola to Martinez: 1046 статей
-- Brazilian police raid home and office of Flavio Bolsonaro in money-laundering probe: 534 статей
-- Peru: At least 23 killed in second deadly mudslide near the Andes: 442 статей
-- Prosecutors Drop Charges Against Author Whose Vampire Novel They Say Inspired a Murder: 417 статей
-- Luis Rubiales sexual assault conviction upheld by Spain's Supreme Court: 404 статей
-- Weather Maps and Snow Tracker: Storms Make for a Messy Christmas Travel Week: 387 статей
-- The Legend of Zelda" movie: Release date, cast, and first trailer for the live-action adaptation: 378 статей
-- The NBA is headed to Vegas. How expansion draft, salary caps and more will (probably) work: 371 статей
-- Clint Eastwood Directed His Final Film in His 90s. Critics Loved It.: 367 статей
-- El Niño to peak in January and remain 'very strong' for months, says UN agency: 322 статей
-- Finland air force shoots down unmanned object: 314 статей
+- Opinion | Eastwood's Life and Legacy Beyond the Movie Myths: 3441 статей
+- Eisenkot Strikes a New Tone to Reset Israel's Relationship With the U.S.: 1649 статей
+- Putin calls victory in Ukraine certain, Faridaily reports: 995 статей
+- Largest supermoon since 2018 lights up Christmas Eve sky: 803 статей
+- Christmas Truce in Ukraine Mostly Holds, So Far: 609 статей
+- SpaceX Throttled Starlink in Ukraine Over Unauthorized Drone Use: 517 статей
+- Sale of Meta smart glasses banned in Netherlands: 438 статей
+- Finland air force shoots down unmanned object: 427 статей
+- Suicide Bombing Kills at Least 21 at Funeral in Pakistan: 395 статей
+- Brazil Police Probe Plans for Violence Around Lula Inauguration: 352 статей
+- Bangladesh Tightens Security After Sheikh Hasina, Exiled Former Leader, Vows to Return: 350 статей
+- Spain boycotts 2027 Eurovision song contest over Israel's participation: 349 статей
+- Pak rejects Afghan Taliban's 'frivolous' claim of airstrikes in Khyber Pakhtunkhwa: 336 статей
+- LeBron James says he's staying with Nike, selling stake in Futures Basketball League: 333 статей
+- Santa Tracker 2026: Where Is Santa Claus Right Now? How To Track His Journey Live: 329 статей
