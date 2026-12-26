@@ -251,10 +251,32 @@ def build_from_db(chain, shock0, *, horizon_days, con, db=None, promotions=None,
                            " ORDER BY date DESC LIMIT ?", args).fetchall()
         return [float(r[0]) for r in reversed(rows)]
 
+    def _distributions(sym, d_from, d_to):
+        try:
+            return dict(con.execute("SELECT ex_date, value FROM distributions WHERE symbol=? AND ex_date>? "
+                                    "AND ex_date<=?", (sym, d_from, d_to)).fetchall())
+        except Exception:                                    # noqa: BLE001 — нет таблицы (старая база) = нет выплат
+            return {}
+
     def realized_fn(sym, h):
         # §R2.1: реализованное = реакция терминала за ОКНО СОБЫТИЯ (не за горизонт) — выровнено с
         # шоком корня, который тоже меряется за это окно. Иначе несоосность горизонтов (прошлый баг).
-        return CAS.window_return(_closes(sym, CAS.EVENT_WINDOW_DAYS + 1))
+        # Q-выплаты-в-каскаде (26.12): если в окне есть выплата (фонды в декабре), ход — полная доходность по СЫРЫМ
+        # закрытиям с выплатой: скорректированный ряд EODHD бывает сдвинут на день (UUP 18→21.12) и даёт ложное
+        # «движение уже прошло». Без выплат в окне — прежний расчёт, байт в байт.
+        w = CAS.EVENT_WINDOW_DAYS
+        args = (sym, asof, w + 1) if asof else (sym, w + 1)
+        raw = con.execute("SELECT date, close FROM quotes WHERE symbol=? AND close IS NOT NULL" + _asof_sql +
+                          " ORDER BY date DESC LIMIT ?", args).fetchall()
+        raw = [(str(d)[:10], float(c)) for d, c in reversed(raw)]
+        if len(raw) == w + 1:
+            divs = _distributions(sym, raw[0][0], raw[-1][0])
+            if divs:
+                from mathlib import market_moves as MM
+                tr = MM.total_return(raw, divs, w, digits=None)
+                if tr is not None and tr > -1:
+                    return round(math.log(1 + tr), 6)
+        return CAS.window_return(_closes(sym, w + 1))
 
     def vol_fn(sym):
         cl = _closes(sym, 61)

@@ -164,7 +164,7 @@ def summary(closes, rules=None):
 # «доллар упал на 2.6%», хотя индекс доллара −0.1%). Поэтому каждое «резкое» движение перепроверяется ПОЛНОЙ
 # доходностью по сырым закрытиям с прибавлением выплат: (close_t + div_t) / close_{t-1} − 1 за каждый день окна.
 
-def total_return(raw, divs, days, end=None):
+def total_return(raw, divs, days, end=None, digits=4):
     """raw — [(дата, сырое закрытие)] по возрастанию; divs — {ex_date: выплата на акцию}; окно — последние `days`
     торговых дней (до `end` включительно, если задан). → доля или None (мало строк, нулевые цены)."""
     rows = [(str(d)[:10], float(c)) for d, c in (raw or []) if c is not None and float(c) > 0]
@@ -175,7 +175,7 @@ def total_return(raw, divs, days, end=None):
     acc = 1.0
     for (d0, c0), (d1, c1) in zip(rows[-days - 1:-1], rows[-days:]):
         acc *= (c1 + float((divs or {}).get(d1, 0.0))) / c0
-    return round(acc - 1, 4)
+    return round(acc - 1, digits) if digits is not None else acc - 1
 
 
 def recheck_with_distributions(sm, raw, divs, rules=None):

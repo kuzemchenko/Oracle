@@ -38,6 +38,16 @@ CREATE TABLE IF NOT EXISTS quotes (
 CREATE INDEX IF NOT EXISTS idx_quotes_symbol ON quotes(symbol);
 CREATE INDEX IF NOT EXISTS idx_quotes_date   ON quotes(date);
 
+-- Выплаты на акцию по датам отсечки (EODHD /div): для полной доходности по СЫРЫМ ценам — скорректированный ряд
+-- EODHD бывает сдвинут на день (UUP 18→21.12), Q-выплаты-в-каскаде.
+CREATE TABLE IF NOT EXISTS distributions (
+    symbol      TEXT NOT NULL,
+    ex_date     TEXT NOT NULL,
+    value       REAL,
+    fetched_at  TEXT,
+    PRIMARY KEY (symbol, ex_date)
+);
+
 -- Фундаментал (EODHD /fundamentals): структура владения/оценка для поведенческого,
 -- фундаментального и анти-манип. агентов. Храним извлечённые скаляры + полный JSON.
 CREATE TABLE IF NOT EXISTS fundamentals (
@@ -168,6 +178,43 @@ def adjustment_changed(con, symbol, rows, tol=ADJ_TOL):
     return None
 
 
+def fetch_distributions(symbol, api_key, date_from):
+    url = f"{EODHD}/div/{symbol}?api_token={api_key}&fmt=json&from={date_from}"
+    req = urllib.request.Request(url, headers={"User-Agent": "oracle/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = json.loads(r.read().decode("utf-8", "ignore"))
+    return data if isinstance(data, list) else []
+
+
+def sync_distributions(con, symbol, api_key, date_from):
+    """Выплаты бумаги с date_from → таблица distributions. Сбой — не падаем (цены важнее): (0, причина)."""
+    try:
+        rows = fetch_distributions(symbol, api_key, date_from)
+    except Exception as e:                                       # noqa: BLE001
+        return 0, f"выплаты не получены: {type(e).__name__}"
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    vals = []
+    for x in rows:
+        try:
+            v = x.get("value") if x.get("value") is not None else x.get("unadjustedValue")
+            vals.append((symbol, str(x["date"])[:10], float(v), now))
+        except (KeyError, TypeError, ValueError):
+            continue
+    if vals:
+        con.executemany("INSERT OR REPLACE INTO distributions (symbol, ex_date, value, fetched_at) VALUES (?,?,?,?)", vals)
+        con.commit()
+    return len(vals), "ок"
+
+
+def distributions_between(con, symbol, d_from, d_to):
+    """{ex_date: выплата} из базы за (d_from, d_to]; таблицы нет (старая база) — пусто."""
+    try:
+        return dict(con.execute("SELECT ex_date, value FROM distributions WHERE symbol=? AND ex_date>? AND ex_date<=?",
+                                (symbol, str(d_from)[:10], str(d_to)[:10])).fetchall())
+    except sqlite3.Error:
+        return {}
+
+
 def sync_symbol(con, symbol, api_key, history_from, full=False):
     today = datetime.date.today().isoformat()
     start = history_from
@@ -182,6 +229,7 @@ def sync_symbol(con, symbol, api_key, history_from, full=False):
     if start > today:
         return 0, "актуально"
     rows = fetch_eod(symbol, api_key, start, today)
+    sync_distributions(con, symbol, api_key, start)
     if not full and rows:
         changed = adjustment_changed(con, symbol, rows)
         if changed:
