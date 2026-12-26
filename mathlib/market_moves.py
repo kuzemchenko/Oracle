@@ -157,3 +157,52 @@ def summary(closes, rules=None):
     return {"день": ms["день"], "неделя": ms["неделя"], "резкое": bool(sharp), "окно": lead,
             "сила": abs(ms[lead]["кратность"]), "вниз": ms[lead]["ход"] < 0,
             "дата": (ms["день"] or ms["неделя"])["дата"]}
+
+
+# ── Q-распределения-в-ценах (испытатель 22.12, машинист 25.12) ────────────────────────────────────────────────────
+# Скорректированный ряд EODHD бывает сдвинут на день (UUP: выплата $0.71 с ex-date 21.12, а поправка стоит на 18.12 —
+# «доллар упал на 2.6%», хотя индекс доллара −0.1%). Поэтому каждое «резкое» движение перепроверяется ПОЛНОЙ
+# доходностью по сырым закрытиям с прибавлением выплат: (close_t + div_t) / close_{t-1} − 1 за каждый день окна.
+
+def total_return(raw, divs, days, end=None):
+    """raw — [(дата, сырое закрытие)] по возрастанию; divs — {ex_date: выплата на акцию}; окно — последние `days`
+    торговых дней (до `end` включительно, если задан). → доля или None (мало строк, нулевые цены)."""
+    rows = [(str(d)[:10], float(c)) for d, c in (raw or []) if c is not None and float(c) > 0]
+    if end:
+        rows = [r for r in rows if r[0] <= str(end)[:10]]
+    if len(rows) < days + 1:
+        return None
+    acc = 1.0
+    for (d0, c0), (d1, c1) in zip(rows[-days - 1:-1], rows[-days:]):
+        acc *= (c1 + float((divs or {}).get(d1, 0.0))) / c0
+    return round(acc - 1, 4)
+
+
+def recheck_with_distributions(sm, raw, divs, rules=None):
+    """Сводка summary() → та же сводка, где ход каждого срока заменён полной доходностью (выплаты внутри окна учтены,
+    обычное колебание прежнее). Если после этого движение перестало быть резким — «резкое» = False и пометка
+    «выплата». raw пусто → None (проверить нечем: решает вызывающий)."""
+    if not sm or not raw:
+        return None
+    out = dict(sm)
+    end = sm.get("дата")
+    had_div = False
+    for name, days in WINDOWS:
+        m = sm.get(name)
+        if not m:
+            continue
+        tr = total_return(raw, divs, days, end)
+        if tr is None:
+            continue
+        rows = [str(d)[:10] for d, _c in raw if not end or str(d)[:10] <= str(end)[:10]][-days:]
+        if any(d in (divs or {}) for d in rows):
+            had_div = True
+        out[name] = dict(m, ход=tr, кратность=round(tr / m["обычное"], 2) if m.get("обычное") else m["кратность"])
+    sharp = [n for n, _ in WINDOWS if is_sharp(out.get(n), rules)]
+    pool = sharp or [n for n, _ in WINDOWS if out.get(n)]
+    lead = max(pool, key=lambda n: abs(out[n]["кратность"]))
+    out.update(резкое=bool(sharp), окно=lead, сила=abs(out[lead]["кратность"]), вниз=out[lead]["ход"] < 0,
+               выплата_в_окне=had_div, проверено_полной_доходностью=True)
+    if sm.get("резкое") and not sharp:
+        out["снято"] = "движение — выплата фонда/дивиденд, а не рынок (полная доходность по сырым ценам)"
+    return out

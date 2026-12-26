@@ -460,13 +460,83 @@ def _market_item(sym, kind, label, sm):
             "сила": sm["сила"], "вниз": sm["вниз"], "словами": move_words(sm)}
 
 
-def market_menu(today=None, db_path=None, data=None, rules=None, fund_name=None, pages=None, curated=None):
+def read_raw_closes(syms, since, db_path=None):
+    """Сырые закрытия (без поправок EODHD) из базы котировок, только чтение → {бумага: [(дата, close)]}."""
+    p = pathlib.Path(db_path or MARKET_DB)
+    out = collections.defaultdict(list)
+    if not syms or not p.exists():
+        return {}
+    try:
+        con = sqlite3.connect(f"file:{p}?mode=ro", uri=True, timeout=30)
+        try:
+            q = ",".join("?" * len(syms))
+            for sym, d, c in con.execute(f"select symbol, date, close from quotes where symbol in ({q}) and date>=? "
+                                         "and close is not null order by symbol, date", (*syms, since)):
+                out[sym].append((d, float(c)))
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return {}
+    return dict(out)
+
+
+def fetch_distributions(sym, since):
+    """Выплаты на акцию по датам отсечки из EODHD /div (сервер: EODHD_API_KEY; облако: ключ подставляет сеть).
+    → {ex_date: сумма} или None (не получили — проверить нечем)."""
+    import json as _json
+    import urllib.parse
+    import urllib.request
+    params = {"from": since, "fmt": "json"}
+    if os.environ.get("EODHD_API_KEY"):
+        params["api_token"] = os.environ["EODHD_API_KEY"]
+    url = f"https://eodhd.com/api/div/{urllib.parse.quote(sym)}?" + urllib.parse.urlencode(params)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "oracle/1.0"}), timeout=20) as r:
+            data = _json.loads(r.read().decode("utf-8", "ignore"))
+    except Exception:                                            # noqa: BLE001 — без repr: в нём URL с ключом
+        return None
+    if not isinstance(data, list):
+        return None
+    out = {}
+    for x in data:
+        try:
+            out[str(x["date"])[:10]] = float(x.get("value") if x.get("value") is not None else x.get("unadjustedValue"))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def verify_sharp(measured, today, db_path=None, raw=None, divs_fn=None):
+    """Q-распределения-в-ценах (машинист 25.12): каждое «резкое» движение перепроверяется полной доходностью по сырым
+    закрытиям с выплатами — скорректированный ряд EODHD бывает сдвинут на день (UUP 18→21.12). Снятое движение
+    остаётся в сводке с пометкой «снято»; выплаты получить не удалось — пометка «выплаты не проверены»."""
+    MM = _market_deps()
+    syms = [s for s, sm in measured.items() if sm.get("резкое")]
+    if not syms:
+        return measured
+    since = (today - datetime.timedelta(days=40)).isoformat()
+    raw = read_raw_closes(syms, since, db_path) if raw is None else raw
+    divs_fn = divs_fn or fetch_distributions
+    for s in syms:
+        divs = divs_fn(s, since)
+        if divs is None or not raw.get(s):
+            measured[s] = dict(measured[s], выплаты_не_проверены=True)
+            continue
+        fixed = MM.recheck_with_distributions(measured[s], raw[s], divs)
+        if fixed:
+            measured[s] = fixed
+    return measured
+
+
+def market_menu(today=None, db_path=None, data=None, rules=None, fund_name=None, pages=None, curated=None,
+                verify=None):
     """Раздел «Рынок: резкие движения». Всё считает код: цены — база котировок, «резкое» — mathlib/market_moves,
     заголовки — база новостей за MARKET_NEWS_DAYS дней. data=(closes, news) подставляется в тестах.
     Нет базы / цены устарели → {'ошибка': …} (П8: честное «нет данных»)."""
     MM = _market_deps()
     today = today or datetime.datetime.now(datetime.timezone.utc).date()
     head = {"источник": "цены закрытия из нашей базы котировок (EODHD) и заголовки из нашей базы новостей; расчёт — код"}
+    data_from_db = data is None
     if data is None:
         data, err = read_market_data(today, db_path)
         if data is None:
@@ -533,6 +603,11 @@ def market_menu(today=None, db_path=None, data=None, rules=None, fund_name=None,
             if sm is None:
                 continue
         measured[sym] = sm
+    # по умолчанию перепроверка идёт только на боевых данных из базы (в тестах data= подставляется — без сети)
+    if verify is None:
+        verify = data_from_db
+    if verify:
+        verify_sharp(measured, today, db_path, **(verify if isinstance(verify, dict) else {}))
 
     def items(syms, limit=None, sharp_only=True):
         rows = [(s, measured[s]) for s in syms if s in measured and (measured[s]["резкое"] or not sharp_only)]
